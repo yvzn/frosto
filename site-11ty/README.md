@@ -151,8 +151,15 @@ Inherited from the former sites and kept during the zero-diff migration. Free to
 
 ## CI
 
-`azure-pipelines-checks.yml` runs on every PR touching `site-11ty/`: `npm test`, then `npm run build` of both
-sites. It deploys nothing.
+`azure-pipelines-lighthouse.yml` runs Lighthouse CI against the live production home pages on the first day
+of every month at 03:00 UTC and can also be triggered manually. It audits Performance, Accessibility, Best
+Practices and SEO three times per site and evaluates the median score. French and English run in independent
+jobs, so one site's failure does not cancel the other; warnings currently report category scores below 0.9
+without failing the job. The HTML and JSON reports are retained as separate `lighthouse-<site>` pipeline
+artifacts in `.lighthouseci/`.
+
+Lighthouse lab data is simulated and automated accessibility checks cover only part of the WCAG requirements.
+In particular, the results do not provide field data or INP, and a score of 100 does not guarantee accessibility.
 
 ## Deployment
 

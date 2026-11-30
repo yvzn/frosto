@@ -1,0 +1,49 @@
+# Audits the deployed sites monthly and on manual runs. Each site has its own
+# job so a failure for one does not prevent the other from running.
+
+parameters:
+- name: sites
+  type: object
+  default:
+  - name: fr
+  - name: en
+
+trigger: none
+pr: none
+
+schedules:
+- cron: "0 3 1 * *"
+  displayName: Monthly on the first day at 3am UTC
+  branches:
+    include:
+    - main
+  always: true
+
+pool:
+  vmImage: ubuntu-latest
+
+jobs:
+- ${{ each site in parameters.sites }}:
+  - job: lighthouse_${{ site.name }}
+    displayName: 'Lighthouse ${{ site.name }}'
+    steps:
+    - task: UseNode@1
+      inputs:
+        version: '26'
+      displayName: 'Install Node.js'
+
+    - script: npm ci
+      displayName: 'npm ci'
+      workingDirectory: 'site-11ty'
+
+    - script: npx lhci autorun --config=lighthouserc.${{ site.name }}.json
+      displayName: 'Audit production site'
+      workingDirectory: 'site-11ty'
+
+    - task: PublishPipelineArtifact@1
+      displayName: 'Publish Lighthouse reports'
+      condition: always()
+      inputs:
+        targetPath: 'site-11ty/.lighthouseci'
+        publishLocation: 'pipeline'
+        artifact: 'lighthouse-${{ site.name }}'
