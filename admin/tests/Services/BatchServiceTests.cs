@@ -29,7 +29,7 @@ public class BatchServiceTests
 	}
 
 	[Fact]
-	public async Task CreateBatches_AssignsStableDayAndTimezoneAdjustedSlot()
+	public async Task CreateBatches_WhenPreferredLocalTimeIsSet_UsesItForTargetSlot()
 	{
 		var fixture = new BatchServiceFixture(
 			[Location("FR", "Paris", utcOffsetMinutes: 60, preferredLocalTimeMinutes: 8 * 60)]);
@@ -42,6 +42,17 @@ public class BatchServiceTests
 		Assert.Equal("FR", assignment.PartitionKey);
 		Assert.Equal("Paris", assignment.RowKey);
 		Assert.Equal(1, result);
+	}
+
+	[Fact]
+	public async Task CreateBatches_WhenPreferredLocalTimeIsUnset_UsesHashJitterFallback()
+	{
+		var fixture = new BatchServiceFixture(
+			[Location("FR", "Paris")]);
+
+		await fixture.Service.CreateBatches(3, 1.2, CancellationToken.None);
+
+		Assert.Equal(15, Assert.Single(fixture.UpsertedAssignments).slot_index);
 	}
 
 	[Fact]
