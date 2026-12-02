@@ -22,18 +22,22 @@ if (banner && supportUrl) {
 				const title = banner.querySelector('[data-restricted-title]');
 				const description = banner.querySelector('[data-restricted-description]');
 				const domainList = banner.querySelector('[data-restricted-domains]');
+				const help = banner.querySelector('[data-restricted-help]');
 
 				title.textContent = language === 'fr'
-					? 'Alertes temporairement indisponibles pour certains domaines. '
-					: 'Alerts temporarily unavailable for some email domains. ';
+					? 'Certaines adresses e-mail ne peuvent pas recevoir nos alertes pour le moment. '
+					: 'Some email addresses can’t receive our alerts right now. ';
 				description.textContent = language === 'fr'
-					? 'Nous traitons actuellement ce problème de délivrabilité. Domaines concernés : '
-					: 'We are addressing the delivery issue. Affected domains: ';
+					? 'Si la vôtre se termine par l’une des suivantes, votre inscription est conservée et les alertes reprendront dès que le problème sera réglé : '
+					: 'If yours ends with one of the following, you stay subscribed and alerts will resume as soon as it’s fixed: ';
+				help.textContent = language === 'fr'
+					? 'Comment nous aider à régler le problème'
+					: 'How you can help fix this';
 				domains.forEach((domain, index) => {
 					if (index > 0) domainList.append(', ');
 					const element = document.createElement('strong');
 					element.className = 'restricted-domain';
-					element.textContent = domain;
+					element.textContent = `@${domain}`;
 					domainList.append(element);
 				});
 				banner.hidden = false;
