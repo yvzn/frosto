@@ -2,4 +2,5 @@
   <Project Path="../weather-forecast/weather-forecast.csproj" />
   <Project Path="../entities/src/entities.csproj" />
   <Project Path="batch.csproj" />
+  <Project Path="tests/batch.Tests.csproj" />
 </Solution>

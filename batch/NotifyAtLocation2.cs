@@ -20,7 +20,11 @@ using System.Globalization;
 
 namespace batch;
 
-public class NotifyAtLocation2(IHttpClientFactory httpClientFactory, IAzureClientFactory<TableClient> azureClientFactory, ILogger<NotifyAtLocation2> logger)
+public class NotifyAtLocation2(
+	IHttpClientFactory httpClientFactory,
+	IAzureClientFactory<TableClient> azureClientFactory,
+	RestrictedEmailDomainReader restrictedEmailDomainReader,
+	ILogger<NotifyAtLocation2> logger)
 {
 	private static readonly (string, string) FromFrench = ("Yvan de AlerteGelee.fr", "eXZhbkBhbGVydGVnZWxlZXMuZnI=");
 	private static readonly (string, string) FromEnglish = ("Yvan from FrostAlert.net", "eXZhbkBmcm9zdGFsZXJ0Lm5ldA==");
@@ -52,7 +56,7 @@ public class NotifyAtLocation2(IHttpClientFactory httpClientFactory, IAzureClien
 
 		try
 		{
-			await NotifyAtLocationAsync(location.Value);
+			await NotifyAtLocationAsync(location.Value, req.HttpContext.RequestAborted);
 			return new OkResult();
 		}
 		catch (Exception)
@@ -72,13 +76,33 @@ public class NotifyAtLocation2(IHttpClientFactory httpClientFactory, IAzureClien
 		=> !string.IsNullOrWhiteSpace(entityKey.PartitionKey)
 			&& !string.IsNullOrWhiteSpace(entityKey.RowKey);
 
-	private async Task NotifyAtLocationAsync(LocationEntity location)
+	private async Task NotifyAtLocationAsync(LocationEntity location, CancellationToken cancellationToken)
 	{
 		var users = location.users?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 		if (users is null || users.Length == 0)
 		{
 			logger.LogWarning("Skipping location {City} {Country} because no user configured", location.city, location.country);
 			return;
+		}
+
+		var restrictedDomains = await restrictedEmailDomainReader.GetAsync(cancellationToken);
+		var eligibleUsers = FilterRestrictedUsers(users, restrictedDomains);
+		if (eligibleUsers.Length == 0)
+		{
+			logger.LogWarning(
+				"Skipping location {City} {Country} because all users are at restricted email domains",
+				location.city,
+				location.country);
+			return;
+		}
+
+		if (eligibleUsers.Length != users.Length)
+		{
+			logger.LogWarning(
+				"Suppressing {SuppressedRecipientCount} user(s) at restricted email domains for location {City} {Country}",
+				users.Length - eligibleUsers.Length,
+				location.city,
+				location.country);
 		}
 
 		var forecastsBelowThreshold = await GetWeatherForecastsAsync(location);
@@ -88,7 +112,7 @@ public class NotifyAtLocation2(IHttpClientFactory httpClientFactory, IAzureClien
 		}
 
 		var notification = BuildNotification(forecastsBelowThreshold, location);
-		notification.to = users;
+		notification.to = eligibleUsers;
 
 		string channel = "default";
 		if (!string.IsNullOrEmpty(location.channel) && SendNotification2.channels.Contains(location.channel))
@@ -100,6 +124,11 @@ public class NotifyAtLocation2(IHttpClientFactory httpClientFactory, IAzureClien
 
 		_ = ScheduleMonitoringAsync(forecastsBelowThreshold, location);
 	}
+
+	internal static string[] FilterRestrictedUsers(
+		IEnumerable<string> users,
+		IReadOnlySet<string> restrictedDomains) =>
+		RestrictedEmailDomains.ExcludeRestricted(users, restrictedDomains);
 
 	private async Task<List<weather.Forecast>> GetWeatherForecastsAsync(LocationEntity location)
 	{

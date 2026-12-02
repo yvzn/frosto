@@ -13,10 +13,6 @@
   clip-path: inset(50%);
 }
 
-.restricted-domains-banner-slot {
-  min-height: 4.75rem;
-}
-
 .restricted-domain {
   overflow-wrap: anywhere;
 }

@@ -8,7 +8,7 @@ using Microsoft.Extensions.Azure;
 
 namespace support;
 
-public class RestrictedEmailDomains(IAzureClientFactory<TableClient> azureClientFactory)
+public class RestrictedEmailDomainsFunction(IAzureClientFactory<TableClient> azureClientFactory)
 {
 	private readonly TableClient _tableClient =
 		azureClientFactory.CreateClient("restricteddomainTableClient");
@@ -18,20 +18,12 @@ public class RestrictedEmailDomains(IAzureClientFactory<TableClient> azureClient
 		[HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "restricted-email-domains")]
 		HttpRequest request)
 	{
-		var domains = new HashSet<string>(StringComparer.Ordinal);
+		IReadOnlySet<string> domains = new HashSet<string>(StringComparer.Ordinal);
 		try
 		{
-			await foreach (var entity in _tableClient.QueryAsync<RestrictedEmailDomainEntity>(
-				filter: entity => entity.PartitionKey == "restricted",
-				cancellationToken: request.HttpContext.RequestAborted))
-			{
-				if (Frosto.Entities.RestrictedEmailDomains.TryNormalizeDomain(
-					entity.domain ?? entity.RowKey,
-					out var domain))
-				{
-					domains.Add(domain);
-				}
-			}
+			domains = await RestrictedEmailDomains.ReadAsync(
+				_tableClient,
+				request.HttpContext.RequestAborted);
 		}
 		catch (RequestFailedException ex) when (ex.Status == StatusCodes.Status404NotFound)
 		{

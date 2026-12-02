@@ -5,13 +5,15 @@ const banner = document.querySelector('#restricted-domains-banner');
 const supportUrl = import.meta.env.VITE_SUPPORT_URL;
 
 if (banner && supportUrl) {
-	try {
-		const endpoint = new URL('/api/restricted-email-domains', supportUrl);
-		endpoint.searchParams.set('_', Date.now());
-		const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
-		if (response.ok) {
-			const data = await response.json();
-			const domains = Array.isArray(data.domains)
+	const endpoint = new URL('/api/restricted-email-domains', supportUrl);
+	endpoint.searchParams.set('_', Date.now());
+	fetch(endpoint, {
+		headers: { Accept: 'application/json' },
+		signal: AbortSignal.timeout(5_000),
+	})
+		.then(response => response.ok ? response.json() : null)
+		.then(data => {
+			const domains = Array.isArray(data?.domains)
 				? data.domains.filter(domain => typeof domain === 'string' && domain.length > 0)
 				: [];
 
@@ -36,8 +38,8 @@ if (banner && supportUrl) {
 				});
 				banner.hidden = false;
 			}
-		}
-	} catch {
-		// The static home page remains available when the status endpoint is temporarily unavailable.
-	}
+		})
+		.catch(() => {
+			// The static home page remains available when the status endpoint is temporarily unavailable.
+		});
 }

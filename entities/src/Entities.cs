@@ -140,6 +140,7 @@ public class RestrictedEmailDomainEntity : EntityBase
 
 public static class RestrictedEmailDomains
 {
+    public const string PartitionKey = "restricted";
     private static readonly IdnMapping Idn = new();
 
     public static bool TryNormalizeDomain(string? value, out string domain)
@@ -192,6 +193,37 @@ public static class RestrictedEmailDomains
         IEnumerable<string> recipients,
         IReadOnlySet<string> restrictedDomains) =>
         recipients.Where(email => !IsRestricted(email, restrictedDomains)).ToArray();
+
+    public static async Task<HashSet<string>> ReadAsync(
+        TableClient tableClient,
+        CancellationToken cancellationToken)
+    {
+        var entries = await ReadEntriesAsync(tableClient, cancellationToken);
+        return new HashSet<string>(
+            entries.Select(entry => entry.domain!),
+            StringComparer.Ordinal);
+    }
+
+    public static async Task<List<RestrictedEmailDomainEntity>> ReadEntriesAsync(
+        TableClient tableClient,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(tableClient);
+
+        var result = new List<RestrictedEmailDomainEntity>();
+        await foreach (var entity in tableClient.QueryAsync<RestrictedEmailDomainEntity>(
+            filter: entity => entity.PartitionKey == PartitionKey,
+            cancellationToken: cancellationToken))
+        {
+            if (TryNormalizeDomain(entity.domain ?? entity.RowKey, out var domain))
+            {
+                entity.domain = domain;
+                result.Add(entity);
+            }
+        }
+
+        return result;
+    }
 }
 
 public static class EntityTableExtensions
