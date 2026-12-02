@@ -1,5 +1,6 @@
 using Azure;
 using Azure.Data.Tables;
+using System.Globalization;
 
 namespace Frosto.Entities;
 
@@ -127,6 +128,102 @@ public class FeedbackEntity : EntityBase
     public string? locationPartitionKey { get; set; }
     public string? locationRowKey { get; set; }
     public int? duration { get; set; }
+}
+
+public class RestrictedEmailDomainEntity : EntityBase
+{
+    public string? domain { get; set; }
+    public string? reason { get; set; }
+    public DateTimeOffset? startedAt { get; set; }
+    public DateTimeOffset? reviewAt { get; set; }
+}
+
+public static class RestrictedEmailDomains
+{
+    public const string PartitionKey = "restricted";
+    private static readonly IdnMapping Idn = new();
+
+    public static bool TryNormalizeDomain(string? value, out string domain)
+    {
+        domain = string.Empty;
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return false;
+        }
+
+        var candidate = value.Trim();
+        if (candidate.Contains('@') || candidate.Contains('/') || candidate.EndsWith('.'))
+        {
+            return false;
+        }
+
+        try
+        {
+            candidate = Idn.GetAscii(candidate).ToLowerInvariant();
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+
+        if (!candidate.Contains('.') ||
+            Uri.CheckHostName(candidate) != UriHostNameType.Dns ||
+            candidate.Length > 253 ||
+            candidate.Split('.').Any(label => label.Length is 0 or > 63))
+        {
+            return false;
+        }
+
+        domain = candidate;
+        return true;
+    }
+
+    public static bool IsRestricted(string email, IReadOnlySet<string> restrictedDomains)
+    {
+        ArgumentNullException.ThrowIfNull(email);
+        ArgumentNullException.ThrowIfNull(restrictedDomains);
+
+        var separator = email.LastIndexOf('@');
+        return separator > 0 &&
+            TryNormalizeDomain(email[(separator + 1)..], out var domain) &&
+            restrictedDomains.Contains(domain);
+    }
+
+    public static string[] ExcludeRestricted(
+        IEnumerable<string> recipients,
+        IReadOnlySet<string> restrictedDomains) =>
+        recipients.Where(email => !IsRestricted(email, restrictedDomains)).ToArray();
+
+    public static async Task<HashSet<string>> ReadAsync(
+        TableClient tableClient,
+        CancellationToken cancellationToken)
+    {
+        var entries = await ReadEntriesAsync(tableClient, cancellationToken);
+        return new HashSet<string>(
+            entries.Select(entry => entry.domain!),
+            StringComparer.Ordinal);
+    }
+
+    public static async Task<List<RestrictedEmailDomainEntity>> ReadEntriesAsync(
+        TableClient tableClient,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(tableClient);
+
+        var result = new List<RestrictedEmailDomainEntity>();
+        await foreach (var entity in tableClient.QueryAsync<RestrictedEmailDomainEntity>(
+            filter: entity => entity.PartitionKey == PartitionKey,
+            cancellationToken: cancellationToken))
+        {
+            if (TryNormalizeDomain(entity.domain ?? entity.RowKey, out var domain))
+            {
+                entity.domain = domain;
+                result.Add(entity);
+            }
+        }
+
+        return result;
+    }
 }
 
 public static class EntityTableExtensions

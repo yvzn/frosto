@@ -18,7 +18,7 @@ builder.Services
 		Environment.GetEnvironmentVariable("ALERTS_CONNECTION_STRING"))
 	.AddAzureClients(clientBuilder =>
 		{
-			string[] tableNames = ["checksubscription", "unsubscribe", "feedback"];
+			string[] tableNames = ["checksubscription", "unsubscribe", "feedback", "restricteddomain"];
 			foreach (var tableName in tableNames)
 			{
 				clientBuilder

@@ -9,6 +9,15 @@ homeLabel: Home page
 
 {% block main %}
 	<main>
+		<div class="restricted-domains-banner-slot">
+			<aside id="restricted-domains-banner" class="container py-3 alert alert-warning mb-0" role="status"
+				aria-live="polite" hidden>
+				<strong data-restricted-title></strong>
+				<span data-restricted-description></span>
+				<span data-restricted-domains></span>
+				<a class="alert-link d-block mt-2" data-restricted-help href="./help.html#spam-folder"></a>
+			</aside>
+		</div>
 		<section class="container py-5">
 			<div class="row flex-lg-row-reverse align-items-center py-lg-5">
 				<article class="col-10 col-sm-8 col-lg-6 p-4 p-md-5">

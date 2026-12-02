@@ -8,6 +8,15 @@
 	<h1 class="display-4">Sign-ups</h1>
 </div>
 
+@if (Model.RestrictedDomainCount > 0)
+{
+	<div class="alert alert-warning" role="alert">
+		<strong>@Model.RestrictedDomainCount email domain@(Model.RestrictedDomainCount == 1 ? "" : "s") currently restricted.</strong>
+		Review delivery restrictions regularly, investigate the provider issue and unblock only after confirmation.
+		<a asp-page="/RestrictedEmailDomains" class="alert-link">Manage restrictions</a>.
+	</div>
+}
+
 @if (!string.IsNullOrWhiteSpace(Model.Message))
 {
 	<div class="alert alert-success" role="alert">

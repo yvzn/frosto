@@ -17,3 +17,7 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+.restricted-domain {
+  overflow-wrap: anywhere;
+}

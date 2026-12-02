@@ -106,4 +106,65 @@ public class EntityRoundTripTests
         Assert.Equal("abc123", tableEntity["token"] as string);
         Assert.Equal("France|Paris", tableEntity["locid"] as string);
     }
+
+    [Fact]
+    public void RestrictedEmailDomain_RoundTripsReviewInformation()
+    {
+        var startedAt = DateTimeOffset.Parse("2026-12-01T08:00:00Z");
+        var reviewAt = DateTimeOffset.Parse("2026-12-08T08:00:00Z");
+        var entity = new RestrictedEmailDomainEntity
+        {
+            PartitionKey = "restricted",
+            RowKey = "example.com",
+            domain = "example.com",
+            reason = "550 spam detected",
+            startedAt = startedAt,
+            reviewAt = reviewAt,
+        };
+
+        var tableEntity = entity.ToTableEntity();
+
+        Assert.Equal("example.com", tableEntity["domain"]);
+        Assert.Equal("550 spam detected", tableEntity["reason"]);
+        Assert.Equal(startedAt, tableEntity["startedAt"]);
+        Assert.Equal(reviewAt, tableEntity["reviewAt"]);
+    }
+
+    [Theory]
+    [InlineData(" Example.COM ", "example.com")]
+    [InlineData("bücher.example", "xn--bcher-kva.example")]
+    public void TryNormalizeDomain_NormalizesValidDomains(string input, string expected)
+    {
+        Assert.True(RestrictedEmailDomains.TryNormalizeDomain(input, out var actual));
+        Assert.Equal(expected, actual);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("localhost")]
+    [InlineData("user@example.com")]
+    [InlineData("https://example.com")]
+    [InlineData("example.com.")]
+    public void TryNormalizeDomain_RejectsNonDomains(string input)
+    {
+        Assert.False(RestrictedEmailDomains.TryNormalizeDomain(input, out _));
+    }
+
+    [Fact]
+    public void ExcludeRestricted_UsesExactNormalizedDomainMatching()
+    {
+        var recipients = new[]
+        {
+            "Alice@Example.com",
+            " bob@example.com ",
+            "allowed@notexample.com",
+            "allowed@sub.example.com",
+        };
+
+        var result = RestrictedEmailDomains.ExcludeRestricted(
+            recipients,
+            new HashSet<string>(StringComparer.Ordinal) { "example.com" });
+
+        Assert.Equal(["allowed@notexample.com", "allowed@sub.example.com"], result);
+    }
 }

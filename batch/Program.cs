@@ -13,6 +13,8 @@ var host = new HostBuilder()
 	.ConfigureFunctionsWebApplication()
 	.ConfigureServices(services =>
 	{
+		services.AddMemoryCache();
+
 		services.AddHttpClient("default", client =>
 		{
 			client.DefaultRequestHeaders.UserAgent.ParseAdd(
@@ -28,7 +30,7 @@ var host = new HostBuilder()
 
 		services.AddAzureClients(clientBuilder =>
 		{
-			string[] tableNames = ["validlocation", "batch", "locationbatch", "monitoring", "feedback"];
+			string[] tableNames = ["validlocation", "batch", "locationbatch", "monitoring", "feedback", "restricteddomain"];
       
 			foreach (var tableName in tableNames)
 			{
@@ -40,6 +42,7 @@ var host = new HostBuilder()
 		});
 
 		services.AddSingleton<Unsubscribe>();
+		services.AddSingleton<RestrictedEmailDomainReader>();
 		services.AddKeyedScoped<IMailSender, SmtpMailSender>("smtp");
 		services.AddKeyedScoped<IMailSender, ScalewayMailSender>("scaleway");
 		services.AddKeyedScoped<IMailSender, ScalewayMailSender>("default");
