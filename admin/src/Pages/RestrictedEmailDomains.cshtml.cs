@@ -8,7 +8,9 @@ namespace admin.Pages;
 public class RestrictedEmailDomainsModel(RestrictedEmailDomainService service) : PageModel
 {
 	public IList<RestrictedEmailDomain> Domains { get; private set; } = [];
-	public string? Message { get; private set; }
+
+	[TempData]
+	public string? Message { get; set; }
 
 	public async Task OnGetAsync() => await LoadDomainsAsync();
 
@@ -22,8 +24,7 @@ public class RestrictedEmailDomainsModel(RestrictedEmailDomainService service) :
 		Message = normalizedDomain is null
 			? "Enter a valid domain, reason and review date that is not in the past."
 			: $"{normalizedDomain} restricted.";
-		await LoadDomainsAsync();
-		return Page();
+		return RedirectToPage();
 	}
 
 	public async Task<IActionResult> OnPostUnblockAsync(string domain, bool reviewed)
@@ -35,8 +36,7 @@ public class RestrictedEmailDomainsModel(RestrictedEmailDomainService service) :
 		Message = normalizedDomain is null
 			? "Review is required before unblocking a domain."
 			: $"{normalizedDomain} unblocked.";
-		await LoadDomainsAsync();
-		return Page();
+		return RedirectToPage();
 	}
 
 	private async Task LoadDomainsAsync() =>
