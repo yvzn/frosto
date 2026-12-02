@@ -12,7 +12,7 @@ public class RestrictedEmailDomainService(IAzureClientFactory<TableClient> azure
 
 	public async Task<IList<RestrictedEmailDomain>> GetAsync(CancellationToken cancellationToken)
 	{
-		var domainEntities = new List<RestrictedEmailDomainEntity>();
+		List<RestrictedEmailDomainEntity> domainEntities;
 		try
 		{
 			domainEntities = await RestrictedEmailDomains.ReadEntriesAsync(
