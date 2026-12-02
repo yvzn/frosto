@@ -17,6 +17,14 @@ public class SignUpModel(
 	IConfiguration configuration,
 	ILogger<SignUpModel> logger) : PageModel
 {
+	public static IReadOnlyDictionary<string, string> GeocodingCountryTranslations { get; } =
+		new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+		{
+			["united states"] = "United states of america",
+			["belgium"] = "Belgique",
+			["germany"] = "Deutschland"
+		};
+
 	[BindProperty]
 	public Location ValidLocation { get; set; } = new();
 
@@ -24,6 +32,8 @@ public class SignUpModel(
 	public bool ConfirmDuplicate { get; set; }
 
 	public string? ValidLocationExists { get; set; }
+
+	public bool ScrollToConfirmDuplicate { get; set; }
 
 	public SelectList ChannelOptions { get; set; } = new(ChannelService.GetChannelList());
 
@@ -85,6 +95,7 @@ public class SignUpModel(
 				ModelState.AddModelError(nameof(ValidLocation),
 					LocationDuplicateValidator.GetDuplicateMessage(ValidLocation, existingLocation.Id));
 				ValidLocationExists = existingLocation.Id;
+				ScrollToConfirmDuplicate = true;
 				await PopulateReferenceDataAsync(HttpContext.RequestAborted);
 				return Page();
 			}
