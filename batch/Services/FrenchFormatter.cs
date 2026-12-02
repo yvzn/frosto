@@ -66,7 +66,7 @@ internal static class FrenchHtmlFormatter
 <p>Cordialement,
 <br>Yvan de Alertegelee.fr
 
-<p><|feedback_links|><a href=""{5}share.html"" target=""_blank"">Recommander le service</a>
+<p><|feedback_links|>
 
 <hr>
 
@@ -124,8 +124,7 @@ internal static class FrenchHtmlFormatter
 				location.country,
 				table.ToString(),
 				applicationInvite,
-				$"{AppSettings.SiteFrUrl}open-meteo.html",
-				AppSettings.SiteFrUrl
+				$"{AppSettings.SiteFrUrl}open-meteo.html"
 			);
 	}
 
@@ -172,7 +171,7 @@ Les prévisions de température des prochains jours ({0}, {1}):
 Cordialement,
 Yvan de Alertegelee.fr
 
-<|feedback_links|>Recommander le service : {4}share.html
+<|feedback_links|>
 
 __________
 
@@ -241,8 +240,7 @@ Weather data by Open-Meteo.com";
 				location.city,
 				location.country,
 				table.ToString(),
-				applicationInvite.ToString(),
-				AppSettings.SiteFrUrl
+				applicationInvite.ToString()
 			);
 	}
 }
