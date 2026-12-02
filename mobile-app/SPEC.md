@@ -1,0 +1,245 @@
+# Frost alert Android app: specification
+
+Status: draft, 2026-12-01
+
+## 1. Goal
+
+A native Android companion app that:
+
+- lets new users sign up, and existing subscribers link their subscription, entirely inside the app, with no copy-pasting of identifiers;
+- shows the weather forecast and the frost threshold for each of the user's locations;
+- delivers frost alerts as **push notifications** (Firebase Cloud Messaging), computed by the existing batch.
+
+The Vue prototype in `app/` is replaced by this app. The website and the email alerts keep working as today.
+
+## 2. Decisions
+
+| # | Topic | Decision |
+|---|---|---|
+| D1 | App technology | Native Kotlin + Jetpack Compose, in `mobile-app/android`. No PWA (users don't know how to install them, and service worker upgrades are unreliable), no Capacitor. |
+| D2 | Notification model | Push (FCM), sent by `batch`. No polling from the phone. |
+| D3 | Backend for the app | New Azure Function App `mobile-api`, with its own lifecycle, separate from `api` and `support`. |
+| D4 | Identity | The user is identified by a **verified email address** (6-digit code sent by email). Devices are linked to the email, **not** to a location key. |
+| D5 | Code emails | Sent directly from `mobile-api` through Scaleway. |
+| D6 | Channels | Existing subscribers get email + push. New users who sign up in the app get push only, with an email fallback when they have no active device. |
+| D7 | Forecast | New authenticated endpoint in `mobile-api`. The app does not use the anonymous `p`/`r` endpoint of `api`. |
+| D8 | Account deletion | Available in the app (required by Google Play policy for apps that create accounts). |
+
+### Why devices are linked to the email (D4)
+
+When an admin validates a signup, they either create a new valid location (keeping the signup's `RowKey`), or, when the location already exists, add the email to the `users` field of the existing location. In the second case the signup's `RowKey` never becomes a valid location. The `PartitionKey` can also change when the country is edited.
+
+The `users` field of `validlocation` is the only stable link between a person and their locations, so the app and the batch both go through the email.
+
+## 3. User flows
+
+### 3.1 Shared first step: verify the email
+
+1. The user enters their email and accepts the terms.
+2. The app calls `POST /auth/code`. `mobile-api` sends a 6-digit code by email.
+3. The user enters the code (autofill or App Link from the email, when available).
+4. The app calls `POST /auth/verify` and receives a device token.
+5. The app asks for the notification permission (Android 13+), explaining why.
+6. The app registers its FCM token with `PUT /me/device`.
+7. The app calls `GET /me/locations`:
+   - at least one valid location: **existing user**, go to 3.2;
+   - only pending signups: go to the "pending" screen (3.3, step 3);
+   - nothing: **new user**, go to 3.3.
+
+### 3.2 Existing user
+
+- Locations are shown immediately, with forecasts.
+- The user is set to `channels = both`: they keep receiving emails and also get push.
+
+### 3.3 New user
+
+1. Signup form: city, zip code, country, temperature unit. The email is already known and cannot be edited.
+2. The app calls `POST /me/signup`. The user is set to `channels = push`.
+3. "Pending" screen: the request is waiting for validation, the user will get a notification when it is active.
+4. The admin validates the signup (new location or merge into an existing one, as today).
+5. The admin app sends an "activated" push to the user's devices (and an email if they have no active device).
+6. Opening the notification shows the locations.
+
+### 3.4 Frost alert
+
+1. `batch` runs as today (`LocationLoop2` → `NotifyAtLocation2`).
+2. For each email in the location's `users`:
+   - send push to every active device of that email;
+   - send the email unless the user is `channels = push` **and** has at least one active device.
+3. Opening the notification shows the forecast for that location.
+
+### 3.5 New phone / reinstall
+
+Same as 3.1. The email verification gives a new device token. The old device row is cleaned up later (see 5.4).
+
+### 3.6 Account deletion
+
+1. Settings → "Delete my account", with a confirmation screen.
+2. The app calls `DELETE /me`.
+3. `mobile-api` immediately deletes the user's devices, the `appuser` row and pending codes: push stops right away.
+4. `mobile-api` creates an entry in the existing `unsubscribe` table (`origin = "app"`), so the admin removes the email from `users` as today.
+5. The screen says that email alerts, if any, stop once the request has been processed.
+6. The existing website unsubscribe page is used as the web link required by Google Play.
+
+## 4. `mobile-api` (new Function App)
+
+### 4.1 General
+
+- Base URL: `https://frostalertmobileapi-c2b0d8h3heamesh9.westeurope-01.azurewebsites.net` (keep it in build config, not hard-coded, so a custom domain can replace it later).
+- .NET isolated worker, same conventions as `api` (Table clients named `{tableName}TableClient`, `AppSettings`, Azure Pipelines file).
+- JSON in and out. Errors as `application/problem+json`.
+- Authenticated endpoints take `Authorization: Bearer <deviceToken>`. A middleware hashes the token, looks it up in `device`, and puts the email and `installId` in the function context. Unknown or revoked token → `401`.
+- Language (`fr` / `en`) is sent by the app and stored on the device, for emails and push texts.
+
+### 4.2 Endpoints
+
+| Method and route | Auth | Body | Response | Notes |
+|---|---|---|---|---|
+| `POST /auth/code` | Play Integrity | `{email, lang, userConsent}` | `202` always | Creates a code and sends it by email. Never says whether the email is known. |
+| `POST /auth/verify` | Play Integrity | `{email, code, installId}` | `200 {deviceToken}` / `400` | Max 5 tries per code, then the code is invalidated. Creates or replaces the `device` row for `(email, installId)`. Creates the `appuser` row if missing. |
+| `PUT /me/device` | Bearer | `{fcmToken, lang, appVersion}` | `204` | Idempotent. Called after verification, on `onNewToken`, and by the monthly refresh. Updates `lastSeen`. |
+| `DELETE /me/device` | Bearer | | `204` | Logout on this phone. |
+| `GET /me/locations` | Bearer | | `200 {locations: [...], pending: [...]}` | Valid locations whose `users` contain the email, and pending signups made with that email. See 4.4. |
+| `GET /me/locations/{id}/forecast` | Bearer | | `200` (same payload as `api` `weather-forecast`) / `404` | `id` is the location `RowKey`. Checks that the email is in that location's `users`; otherwise `404`. |
+| `POST /me/signup` | Bearer + Play Integrity | `{city, zipCode, country, temperatureUnit, lang}` | `201 {signupId}` | Writes `location`, `user` and `signup` rows like `api` `SignUp`, with the email from the token. Sets `appuser.channels = push` if the user has no valid location yet. |
+| `DELETE /me` | Bearer | `{reason?}` | `204` | See 3.6. |
+
+### 4.3 Tables
+
+| Table | PartitionKey | RowKey | Fields |
+|---|---|---|---|
+| `authcode` | SHA-256 of normalized email | code id (GUID) | `codeHash`, `expiresAt` (10 min), `attempts`, `lang` |
+| `device` | normalized email | `installId` | `tokenHash`, `fcmToken`, `lang`, `appVersion`, `createdAt`, `lastSeen` |
+| `appuser` | normalized email | `"appuser"` | `channels` (`push` / `both`), `createdAt` |
+| `ratelimit` | `email:<hash>` or `ip:<ip>` | time window (e.g. `2026120114`) | `count` |
+
+Normalized email: trimmed, lowercased. The same normalization must be used by `batch` and `admin`.
+
+Device tokens are random 32 bytes, base64url-encoded, and stored only as a hash. The batch needs to find devices by email, so `device` is partitioned by email. A small `devicetoken` index table (PK = token hash) can be added if looking up by token hash with a filter becomes too slow.
+
+### 4.4 Finding locations by email
+
+`validlocation.users` is a comma-separated string, so the lookup scans the table and filters in code. This is acceptable at the current size. If needed later, add an `emaillocation` index table (PK = normalized email, RK = location `RowKey`) kept up to date by `admin`.
+
+### 4.5 Rate limiting and spam protection
+
+- **Play Integrity API** on `/auth/code`, `/auth/verify` and `/me/signup`: the app sends an integrity token in a header, `mobile-api` checks it with Google and rejects requests that do not come from the genuine app. Allow a configurable bypass for debug builds.
+- **Counters** in `ratelimit`: by default 3 codes per hour per email, 20 requests per hour per IP on `/auth/*`. Over the limit → `429` with `Retry-After`.
+- Codes: 6 digits, single use, 10 minutes, 5 tries.
+- `/auth/code` always answers `202`, so it cannot be used to check whether an email is subscribed.
+
+### 4.6 Code emails
+
+- Sent directly through Scaleway (same provider and sender identity as `batch`: FrostAlert.net / AlerteGelee.fr depending on `lang`).
+- Plain text + HTML, French and English. Subject contains the code, so it is visible in the notification.
+- Later (not version 1): an App Link (`https://www.frostalerts.net/app/verify?...`) that opens the app with the code filled in. Requires `https://www.frostalerts.net/.well-known/assetlinks.json` (exact host, with the Play App Signing key fingerprint) and a fallback web page.
+
+## 5. Changes to existing components
+
+### 5.1 `batch`
+
+- New `fcm` sender alongside `smtp` / `scaleway` / `api`, using the FCM HTTP v1 API (service account key in app settings, see 7.1).
+- `NotifyAtLocation2`:
+  - read `device` and `appuser` rows for each email in `users`;
+  - send the push to every **active** device (seen in the last 60 days);
+  - keep the email unless `channels = push` and at least one device is active.
+- Push payload: short title and body (same formatters as the email subject), data `{locationId}`.
+- On FCM `UNREGISTERED` / `404`: delete that `device` row.
+- **Last device lost**: when a `channels = push` user has no active device left, send **one** email offering to keep alerts by email (switch to `both`) or to unsubscribe. Record that it was sent so it is not repeated.
+
+### 5.2 `admin`
+
+- After `AddValidLocationAsync`: send the "activated" push to every email in `users`.
+- After `UpdateValidLocationAsync`: compare `users` before and after, and send the "activated" push only to newly added emails (merge case).
+- Unsubscribe requests with `origin = "app"` are processed like the others.
+- Optional: show registered devices on the find-by-email page.
+
+### 5.3 `api`, `support`, websites
+
+No change required. The anonymous `weather-forecast` endpoint stays for the website.
+
+### 5.4 Device lifecycle
+
+Firebase does not reliably report uninstalls. The app does the following:
+
+- the app refreshes its FCM token and calls `PUT /me/device` about once a month (WorkManager periodic job);
+- devices not seen for 60 days are considered inactive by `batch`;
+- devices not seen for 270 days are deleted (FCM expires their tokens anyway);
+- `UNREGISTERED` answers from FCM delete the row immediately.
+
+## 6. Android app (`mobile-app/android`)
+
+### 6.1 Stack
+
+- Kotlin, Jetpack Compose, Material 3, Navigation Compose.
+- Retrofit or Ktor client + kotlinx.serialization.
+- DataStore for settings. Device token encrypted with an Android Keystore key.
+- Firebase Cloud Messaging. No Firebase Analytics.
+- Play Integrity API.
+- WorkManager for the monthly token refresh and retries of `PUT /me/device`.
+- `minSdk` 23 (Android 6.0): the lowest level still supported by current AndroidX, Compose, Firebase and Google Play services. `targetSdk` = latest required by Google Play.
+- Core library desugaring enabled (for `java.time` below API 26).
+- Android 7.1 and older do not trust the Let's Encrypt root (ISRG Root X1). The current `*.azurewebsites.net` base URL is fine. If `mobile-api` moves to a custom domain, its certificate must chain to a widely trusted root (Azure managed certificates do), or the app must bundle the root through a network security config.
+- French and English resources.
+
+### 6.2 Screens
+
+1. **Welcome**: what the app does, "Get started".
+2. **Email**: email field, consent checkbox, link to the legal page.
+3. **Code**: 6-digit field with autofill, resend (with countdown), change email.
+4. **Notification permission**: explanation, then the system prompt.
+5. **Locations**: list of locations with the next nights' forecast and the threshold. Pull to refresh.
+6. **Location detail**: forecast per day, threshold, unit.
+7. **Signup**: city, zip code, country, temperature unit.
+8. **Pending**: request received, waiting for validation.
+9. **Settings**: language, notification state (with a link to system settings if disabled), log out, delete my account, version.
+
+### 6.3 Background and notifications
+
+- `FirebaseMessagingService`:
+  - `onNewToken` → enqueue `PUT /me/device`;
+  - `onMessageReceived` → show the notification; tapping it opens the location detail (or the locations list for "activated").
+- Notification channels: **Frost alerts** (high importance) and **Account** (default importance).
+- If the notification permission is denied, show a banner on the locations screen.
+
+### 6.4 Session
+
+- After `/auth/verify`, store the device token. Every API call sends it.
+- `401` from `mobile-api` → clear local data and go back to the welcome screen.
+- `installId`: random UUID created on first launch, kept until uninstall.
+
+## 7. Security and privacy
+
+- A location's keys are never shown to the user and are not needed by the app.
+- The forecast endpoint checks that the location belongs to the caller.
+- Codes and device tokens are stored only as hashes.
+- Logs never contain codes, device tokens or full FCM tokens.
+- The Google Play data safety form must declare: email address, approximate location (city), device identifiers (FCM token), used for app functionality only.
+- Account deletion is available in the app and on the web (3.6).
+
+### 7.1 Firebase
+
+- The Firebase project is owned by the maintainer's personal Google account.
+- `google-services.json` (project identification, not secret) is committed in `mobile-app/android/app/`. Restrict its API key to the Android app (package name + signing certificate) in the Google Cloud console.
+- The FCM service account key (secret) is stored in the app settings of `batch` and `admin` only, never in the repository. `mobile-api` does not send push and does not need it.
+- Give the service account only the role needed to send messages (Firebase Cloud Messaging API Admin), not project owner.
+
+## 8. Delivery order
+
+1. `mobile-api` skeleton: `/auth/code`, `/auth/verify`, rate limiting, Scaleway email, tables.
+2. App: email and code screens, session storage.
+3. `GET /me/locations` + forecast endpoint; app locations screens (existing users can use the app at this point).
+4. FCM: `PUT /me/device`, `fcm` sender in `batch`, notification handling in the app.
+5. Signup in the app + "activated" push from `admin`.
+6. Push-only channel logic and last-device email in `batch`.
+7. Account deletion, Play Integrity, Play Store listing and data safety form.
+
+## 9. Open questions
+
+None at this time.
+
+## 10. Out of scope
+
+- Switching from email + push to push only from the app settings (existing users keep both).
+- App Links (after version 1): domain `www.frostalerts.net` (the extra "s" is intended), path `/app/...`. Code entry with autofill is enough for version 1.
+- Adding or removing locations from the app. Users with a valid location who want another one go through the website and admin.
