@@ -10,15 +10,6 @@ namespace support;
 
 public class RestrictedEmailDomains(IAzureClientFactory<TableClient> azureClientFactory)
 {
-	private static readonly HashSet<string> AllowedOrigins =
-	[
-		"https://alertegelee.fr",
-		"https://www.alertegelee.fr",
-		"https://frostalert.net",
-		"https://www.frostalert.net",
-		"http://localhost:5180",
-		"http://localhost:5181",
-	];
 	private readonly TableClient _tableClient =
 		azureClientFactory.CreateClient("restricteddomainTableClient");
 
@@ -46,12 +37,6 @@ public class RestrictedEmailDomains(IAzureClientFactory<TableClient> azureClient
 		{
 		}
 
-		var origin = request.Headers.Origin.ToString();
-		if (AllowedOrigins.Contains(origin))
-		{
-			request.HttpContext.Response.Headers.AccessControlAllowOrigin = origin;
-			request.HttpContext.Response.Headers.Vary = "Origin";
-		}
 		request.HttpContext.Response.Headers.CacheControl = "no-store";
 		return new OkObjectResult(new { domains = domains.Order(StringComparer.Ordinal) });
 	}

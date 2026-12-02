@@ -8,18 +8,14 @@ const englishHome = readFileSync(new URL('../src/content/en/index.njk', import.m
 const frenchHome = readFileSync(new URL('../src/content/fr/index.njk', import.meta.url), 'utf8');
 
 test('home-page restriction banner is placed between navigation and main content', () => {
-	assert.ok(
-		base.indexOf('restricted-domains-banner') > base.indexOf('include "partials/header.njk"'),
-		'banner follows navigation',
-	);
-	assert.ok(
-		base.indexOf('restricted-domains-banner') < base.indexOf('{%- block main %}'),
-		'banner precedes page content',
-	);
-	assert.match(base, /pagePath == '\/'/);
-	assert.match(base, /restricted-domains-banner-slot/);
-	assert.match(englishHome, /<h1[^>]*>Anticipate frost<\/h1>/);
-	assert.match(frenchHome, /<h1[^>]*>Anticipez les gelées<\/h1>/);
+	assert.doesNotMatch(base, /restricted-domains-banner/, 'base layout does not own home content');
+	for (const [site, source] of Object.entries({ en: englishHome, fr: frenchHome })) {
+		assert.ok(
+			source.indexOf('restricted-domains-banner') < source.indexOf('<h1'),
+			`${site} banner precedes the hero heading`,
+		);
+		assert.match(source, /restricted-domains-banner-slot/, `${site} reserved banner slot`);
+	}
 });
 
 test('restriction status is fetched live and localized without trusting HTML', () => {

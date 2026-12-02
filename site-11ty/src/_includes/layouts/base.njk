@@ -69,16 +69,6 @@
 {%- else %}
 	{% include "partials/header.njk" %}
 {%- endif %}
-{%- if pagePath == '/' %}
-	<div class="restricted-domains-banner-slot">
-		<aside id="restricted-domains-banner" class="container py-3 alert alert-warning mb-0" role="status"
-			aria-live="polite" hidden>
-			<strong data-restricted-title></strong>
-			<span data-restricted-description></span>
-			<span data-restricted-domains></span>
-		</aside>
-	</div>
-{%- endif %}
 {%- block main %}{% endblock %}
 
 	<script type="module" src="./{{ script }}.js"></script>
