@@ -4,6 +4,11 @@
   font-size: 2em;
 }
 
+/* Smaller hero illustration, height follows the aspect ratio. */
+.hero-img-compact {
+  max-width: 60%;
+}
+
 /* Secondary form field, kept out of the form layout. */
 .form-aside {
   position: absolute;
