@@ -11,4 +11,5 @@ public static class TableNames
     public const string Batch = "batch";
     public const string CheckSubscription = "checksubscription";
     public const string Unsubscribe = "unsubscribe";
+    public const string RestrictedEmailDomain = "restricteddomain";
 }

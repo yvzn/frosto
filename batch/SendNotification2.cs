@@ -10,6 +10,10 @@ using System.Collections.Generic;
 using Microsoft.Azure.Functions.Worker;
 using batch.Services.SendMail;
 using Microsoft.Extensions.DependencyInjection;
+using Azure;
+using Azure.Data.Tables;
+using Frosto.Entities;
+using Microsoft.Extensions.Azure;
 
 namespace batch;
 
@@ -17,6 +21,7 @@ public class SendNotification2(
 	[FromKeyedServices("smtp")] IMailSender smtpMailSender,
 	[FromKeyedServices("scaleway")] IMailSender scalewayMailSender,
 	[FromKeyedServices("default")] IMailSender defaultMailSender,
+	IAzureClientFactory<TableClient> azureClientFactory,
 	ILogger<SendNotification2> logger)
 {
 	internal static ISet<string> channels = new HashSet<string>() { "default", "smtp", "scaleway" };
@@ -27,6 +32,8 @@ public class SendNotification2(
 		{ "scaleway", scalewayMailSender },
 		{ "default", defaultMailSender }
 	};
+	private readonly TableClient restrictedDomainTableClient =
+		azureClientFactory.CreateClient("restricteddomainTableClient");
 
 	[Function("SendNotification2")]
 	public async Task<IActionResult> RunAsync(
@@ -58,7 +65,7 @@ public class SendNotification2(
 
 		try
 		{
-			_ = SendNotificationAsync(notification, channel);
+			await SendNotificationAsync(notification, channel);
 			return new OkResult();
 		}
 		catch (Exception)
@@ -89,6 +96,26 @@ public class SendNotification2(
 	private async Task<bool> SendNotificationAsync(Notification notification, string channel)
 	{
 		var locationId = notification.rowKey;
+		var restrictedDomains = await GetRestrictedDomainsAsync();
+		var originalRecipients = notification.to.ToArray();
+		notification.to = RestrictedEmailDomains.ExcludeRestricted(originalRecipients, restrictedDomains);
+		var suppressedCount = originalRecipients.Length - notification.to.Count;
+
+		if (suppressedCount > 0)
+		{
+			logger.LogWarning(
+				"Suppressed {SuppressedRecipientCount} notification recipient(s) for location {LocationId} because their email domain is restricted",
+				suppressedCount,
+				locationId);
+		}
+
+		if (notification.to.Count == 0)
+		{
+			logger.LogInformation(
+				"Skip sending notification for location {LocationId}: all recipients are at restricted email domains",
+				locationId);
+			return true;
+		}
 
 		logger.LogInformation("Sending notification for location {LocationId} ({RecipientCount} recipients) on {ChannelName} channel", locationId, notification.to.Count, channel);
 
@@ -112,6 +139,28 @@ public class SendNotification2(
 		}
 
 		return success;
+	}
+
+	private async Task<HashSet<string>> GetRestrictedDomainsAsync()
+	{
+		var result = new HashSet<string>(StringComparer.Ordinal);
+		try
+		{
+			await foreach (var entity in restrictedDomainTableClient.QueryAsync<RestrictedEmailDomainEntity>(
+				filter: entity => entity.PartitionKey == "restricted"))
+			{
+				if (RestrictedEmailDomains.TryNormalizeDomain(entity.domain ?? entity.RowKey, out var domain))
+				{
+					result.Add(domain);
+				}
+			}
+		}
+		catch (RequestFailedException ex) when (ex.Status == StatusCodes.Status404NotFound)
+		{
+			logger.LogInformation("Restricted email domain table does not exist yet");
+		}
+
+		return result;
 	}
 
 	private IMailSender BuildMailSender(string channel)

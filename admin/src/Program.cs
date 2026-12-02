@@ -9,7 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages();
 builder.Services.AddMemoryCache();
 
-string[] azureStorageTableNames = ["location", "validlocation", "batch", "locationbatch", "signup", "user", "checksubscription", "unsubscribe", "monitoring", "feedback"];
+string[] azureStorageTableNames = ["location", "validlocation", "batch", "locationbatch", "signup", "user", "checksubscription", "unsubscribe", "monitoring", "feedback", "restricteddomain"];
 
 builder.Services.AddAlertsTableServiceClient(
 	builder.Configuration["Alerts:TableEndpoint"],
@@ -37,6 +37,7 @@ builder.Services.AddScoped<UnsubscribeRequestService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<MonitoringService>();
 builder.Services.AddScoped<FeedbackService>();
+builder.Services.AddScoped<RestrictedEmailDomainService>();
 builder.Services.AddSingleton<JwtValidationService>();
 builder.Services.AddScoped<SmtpMailSender>();
 builder.Services.AddScoped<MailTemplates>();

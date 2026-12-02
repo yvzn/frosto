@@ -1,0 +1,61 @@
+@page
+@model admin.Pages.RestrictedEmailDomainsModel
+@{
+	ViewData["Title"] = "Restricted email domains";
+}
+
+<h1 class="display-6">Restricted email domains</h1>
+<p class="text-muted">Alerts are withheld for every subscriber at these domains. Subscriptions are preserved and future alerts resume after an explicit review and unblock.</p>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+	<div class="alert alert-info" role="status">@Model.Message</div>
+}
+
+<form method="post" asp-page-handler="Add" class="row g-3 align-items-end mb-5">
+	<div class="col-md-3">
+		<label for="domain" class="form-label">Domain</label>
+		<input id="domain" name="domain" class="form-control" placeholder="example.com" required />
+	</div>
+	<div class="col-md-3">
+		<label for="reason" class="form-label">Reason</label>
+		<input id="reason" name="reason" class="form-control" placeholder="Provider rejection" required />
+	</div>
+	<div class="col-md-3">
+		<label for="reviewDate" class="form-label">Review date</label>
+		<input id="reviewDate" name="reviewDate" type="date" class="form-control" required />
+	</div>
+	<div class="col-md-3">
+		<button type="submit" class="btn btn-danger">Restrict alerts</button>
+	</div>
+</form>
+
+<div class="table-responsive">
+	<table class="table align-middle">
+		<caption>@Model.Domains.Count restricted domains</caption>
+		<thead>
+			<tr><th>Domain</th><th>Reason</th><th>Started</th><th>Review</th><th></th></tr>
+		</thead>
+		<tbody>
+		@foreach (var item in Model.Domains)
+		{
+			<tr>
+				<td><code>@item.Domain</code></td>
+				<td>@item.Reason</td>
+				<td>@item.StartedAt.ToString("yyyy-MM-dd")</td>
+				<td>@item.ReviewAt.ToString("yyyy-MM-dd")</td>
+				<td>
+					<form method="post" asp-page-handler="Unblock" class="d-flex gap-2 align-items-center justify-content-end">
+						<input type="hidden" name="domain" value="@item.Domain" />
+						<div class="form-check text-start">
+							<input class="form-check-input" type="checkbox" name="reviewed" value="true" id="reviewed-@item.Domain" required />
+							<label class="form-check-label small" for="reviewed-@item.Domain">Reviewed</label>
+						</div>
+						<button type="submit" class="btn btn-sm btn-outline-success">Unblock</button>
+					</form>
+				</td>
+			</tr>
+		}
+		</tbody>
+	</table>
+</div>

@@ -28,7 +28,7 @@ var host = new HostBuilder()
 
 		services.AddAzureClients(clientBuilder =>
 		{
-			string[] tableNames = ["validlocation", "batch", "locationbatch", "monitoring", "feedback"];
+			string[] tableNames = ["validlocation", "batch", "locationbatch", "monitoring", "feedback", "restricteddomain"];
       
 			foreach (var tableName in tableNames)
 			{

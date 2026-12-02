@@ -1,5 +1,6 @@
 using Azure;
 using Azure.Data.Tables;
+using System.Globalization;
 
 namespace Frosto.Entities;
 
@@ -127,6 +128,70 @@ public class FeedbackEntity : EntityBase
     public string? locationPartitionKey { get; set; }
     public string? locationRowKey { get; set; }
     public int? duration { get; set; }
+}
+
+public class RestrictedEmailDomainEntity : EntityBase
+{
+    public string? domain { get; set; }
+    public string? reason { get; set; }
+    public DateTimeOffset? startedAt { get; set; }
+    public DateTimeOffset? reviewAt { get; set; }
+}
+
+public static class RestrictedEmailDomains
+{
+    private static readonly IdnMapping Idn = new();
+
+    public static bool TryNormalizeDomain(string? value, out string domain)
+    {
+        domain = string.Empty;
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return false;
+        }
+
+        var candidate = value.Trim();
+        if (candidate.Contains('@') || candidate.Contains('/') || candidate.EndsWith('.'))
+        {
+            return false;
+        }
+
+        try
+        {
+            candidate = Idn.GetAscii(candidate).ToLowerInvariant();
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+
+        if (!candidate.Contains('.') ||
+            Uri.CheckHostName(candidate) != UriHostNameType.Dns ||
+            candidate.Length > 253 ||
+            candidate.Split('.').Any(label => label.Length is 0 or > 63))
+        {
+            return false;
+        }
+
+        domain = candidate;
+        return true;
+    }
+
+    public static bool IsRestricted(string email, IReadOnlySet<string> restrictedDomains)
+    {
+        ArgumentNullException.ThrowIfNull(email);
+        ArgumentNullException.ThrowIfNull(restrictedDomains);
+
+        var separator = email.LastIndexOf('@');
+        return separator > 0 &&
+            TryNormalizeDomain(email[(separator + 1)..], out var domain) &&
+            restrictedDomains.Contains(domain);
+    }
+
+    public static string[] ExcludeRestricted(
+        IEnumerable<string> recipients,
+        IReadOnlySet<string> restrictedDomains) =>
+        recipients.Where(email => !IsRestricted(email, restrictedDomains)).ToArray();
 }
 
 public static class EntityTableExtensions
