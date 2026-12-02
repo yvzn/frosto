@@ -65,7 +65,7 @@ public class SendNotification2(
 
 		try
 		{
-			await SendNotificationAsync(notification, channel);
+			_ = SendNotificationAsync(notification, channel);
 			return new OkResult();
 		}
 		catch (Exception)
