@@ -4,14 +4,36 @@ import './main.css';
 const banner = document.querySelector('#restricted-domains-banner');
 const supportUrl = import.meta.env.VITE_SUPPORT_URL;
 
+const MAX_ATTEMPTS = 3;
+const ATTEMPT_TIMEOUT_MS = 10_000;
+const RETRY_DELAY_MS = 2_000;
+
+// The support API is an Azure Function that may need a few seconds to boot from a cold start:
+// allow each attempt a generous timeout and retry (with a delay) before giving up.
+async function fetchRestrictedDomains(endpoint) {
+	for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+		try {
+			const response = await fetch(endpoint, {
+				headers: { Accept: 'application/json' },
+				signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),
+			});
+			if (response.ok) return await response.json();
+		} catch {
+			// Network error or timeout: try again below.
+		}
+
+		if (attempt < MAX_ATTEMPTS) {
+			await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS));
+		}
+	}
+
+	return null;
+}
+
 if (banner && supportUrl) {
 	const endpoint = new URL('/api/restricted-email-domains', supportUrl);
 	endpoint.searchParams.set('_', Date.now());
-	fetch(endpoint, {
-		headers: { Accept: 'application/json' },
-		signal: AbortSignal.timeout(5_000),
-	})
-		.then(response => response.ok ? response.json() : null)
+	fetchRestrictedDomains(endpoint)
 		.then(data => {
 			const domains = Array.isArray(data?.domains)
 				? data.domains.filter(domain => typeof domain === 'string' && domain.length > 0)
@@ -28,7 +50,7 @@ if (banner && supportUrl) {
 					? 'Certaines adresses e-mail ne peuvent pas recevoir nos alertes pour le moment. '
 					: 'Some email addresses can’t receive our alerts right now. ';
 				description.textContent = language === 'fr'
-					? 'Si la vôtre se termine par l’une des suivantes, votre inscription est conservée et les alertes reprendront dès que le problème sera réglé : '
+					? 'Si la vôtre se trouve dans la liste suivante, votre inscription est conservée et les alertes reprendront dès que le problème sera réglé : '
 					: 'If yours ends with one of the following, you stay subscribed and alerts will resume as soon as it’s fixed: ';
 				help.textContent = language === 'fr'
 					? 'Comment nous aider à régler le problème'
