@@ -44,6 +44,11 @@ jobs:
       displayName: 'Audit ${{ site.url }}'
       workingDirectory: 'lighthouse'
 
+    - script: node print-scores.mjs
+      displayName: 'Print median scores'
+      condition: succeededOrFailed()
+      workingDirectory: 'lighthouse'
+
     - task: PublishPipelineArtifact@1
       displayName: 'Publish Lighthouse reports'
       condition: succeededOrFailed()

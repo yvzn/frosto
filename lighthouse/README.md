@@ -36,6 +36,8 @@ times and the median score is compared with `0.9`:
 `azure-pipelines.yml` runs on the first day of every month at 03:00 UTC (`main`) and can be triggered manually.
 French and English run in independent jobs, so one site's failure does not cancel the other. Each job publishes its
 `lhci_reports/` as the `lighthouse-<site>` pipeline artifact, even when assertions fail.
+`print-scores.mjs` prints the median run's four scores in the job log and attaches them as a table to the run
+summary (Extensions tab); `lhci` itself only prints the assertions that fail or warn.
 
 The pipeline must be created once in Azure DevOps (New pipeline → existing YAML file →
 `lighthouse/azure-pipelines.yml`); schedules only run for registered pipelines.
