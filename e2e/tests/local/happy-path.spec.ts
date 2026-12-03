@@ -58,7 +58,7 @@ test('happy path: sign-up, alert, unsubscribe', async ({ page, request, lang, he
 		await page.locator('#valid-location-offset').fill(place.offset);
 
 		await page.getByRole('button', { name: 'Sign-up', exact: true }).click();
-		await expect(page.getByRole('alert').filter({ hasText: `Updated ${city}` })).toBeVisible();
+		await expect(page.getByRole('status').filter({ hasText: `Validated ${city}` })).toBeVisible();
 	});
 
 	await test.step('admin: mark the location as UAT (a debug batch only notifies those)', async () => {
@@ -73,7 +73,7 @@ test('happy path: sign-up, alert, unsubscribe', async ({ page, request, lang, he
 		await edit.click();
 		await page.getByRole('switch', { name: 'UAT' }).check();
 		await page.getByRole('button', { name: 'Update' }).click();
-		await expect(page.getByRole('alert').filter({ hasText: `Updated ${city}` })).toBeVisible();
+		await expect(page.getByRole('status').filter({ hasText: `Updated ${city}` })).toBeVisible();
 	});
 
 	await test.step('site: check the subscription', async () => {
