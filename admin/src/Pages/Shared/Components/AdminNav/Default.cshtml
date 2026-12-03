@@ -1,0 +1,70 @@
+@model admin.ViewComponents.AdminNavModel
+
+@functions {
+	string LinkClass(string page) => Model.IsActive(page) ? "nav-link text-nowrap active" : "nav-link text-nowrap";
+	string? Current(string page) => Model.IsActive(page) ? "page" : null;
+	string ItemClass(string page) => Model.IsActive(page) ? "dropdown-item active" : "dropdown-item";
+}
+
+@{
+	void Badge(int? count, string label)
+	{
+		if (count is null)
+		{
+			return;
+		}
+		var css = count > 0 ? "text-bg-danger" : "text-bg-light border";
+		<span class="badge rounded-pill @css ms-1">@count<span class="visually-hidden"> @label</span></span>
+	}
+}
+
+<ul class="navbar-nav me-auto">
+	<li class="nav-item">
+		<a class="@LinkClass("/Index")" aria-current="@Current("/Index")" asp-area="" asp-page="/Index">
+			Sign-ups @{ Badge(Model.SignUpCount, "pending"); }
+		</a>
+	</li>
+	<li class="nav-item">
+		<a class="@LinkClass("/CheckSubscription")" aria-current="@Current("/CheckSubscription")" asp-area="" asp-page="/CheckSubscription">
+			Registration checks @{ Badge(Model.CheckSubscriptionCount, "pending"); }
+		</a>
+	</li>
+	<li class="nav-item">
+		<a class="@LinkClass("/UnsubscribeRequest")" aria-current="@Current("/UnsubscribeRequest")" asp-area="" asp-page="/UnsubscribeRequest">
+			Unsubscribe requests @{ Badge(Model.UnsubscribeRequestCount, "pending"); }
+		</a>
+	</li>
+	<li class="nav-item">
+		<a class="@LinkClass("/Feedback")" aria-current="@Current("/Feedback")" asp-area="" asp-page="/Feedback">
+			Feedback @{ Badge(Model.FeedbackCount, "entries"); }
+		</a>
+	</li>
+</ul>
+
+<form class="d-flex my-2 my-lg-0 me-lg-2" role="search" method="get" action="@Url.Page("/FindByEmail")">
+	<input class="form-control form-control-sm" style="max-width: 11rem" type="search" name="Email" placeholder="Subscriber email"
+		aria-label="Find subscriber by email" autocomplete="off" />
+</form>
+
+<ul class="navbar-nav">
+	<li class="nav-item dropdown">
+		<a class="nav-link dropdown-toggle @(Model.IsMoreActive ? "active" : "")" href="#" id="moreDropdown" role="button"
+			data-bs-toggle="dropdown" aria-expanded="false">
+			More
+		</a>
+		<ul class="dropdown-menu dropdown-menu-end text-nowrap" aria-labelledby="moreDropdown">
+			<li><h6 class="dropdown-header">Email delivery</h6></li>
+			<li><a class="@ItemClass("/RestrictedEmailDomains")" asp-area="" asp-page="/RestrictedEmailDomains">Restricted email domains</a></li>
+			<li><a class="@ItemClass("/UnsubscribeEmail")" asp-area="" asp-page="/UnsubscribeEmail">Unsubscribe by email</a></li>
+			<li><hr class="dropdown-divider" /></li>
+			<li><h6 class="dropdown-header">Locations</h6></li>
+			<li><a class="@ItemClass("/Cities")" asp-area="" asp-page="/Cities">Cities</a></li>
+			<li><a class="@ItemClass("/Map")" asp-area="" asp-page="/Map">Map</a></li>
+			<li><a class="@ItemClass("/MonitoringMap")" asp-area="" asp-page="/MonitoringMap">Alert map</a></li>
+			<li><hr class="dropdown-divider" /></li>
+			<li><h6 class="dropdown-header">Maintenance</h6></li>
+			<li><a class="@ItemClass("/Batch")" asp-area="" asp-page="/Batch">Batches</a></li>
+			<li><a class="@ItemClass("/MonitoringCleanup")" asp-area="" asp-page="/MonitoringCleanup">Monitoring cleanup</a></li>
+		</ul>
+	</li>
+</ul>
