@@ -12,14 +12,19 @@ const RETRY_DELAY_MS = 2_000;
 // allow each attempt a generous timeout and retry (with a delay) before giving up.
 async function fetchRestrictedDomains(endpoint) {
 	for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+		// AbortController + setTimeout rather than AbortSignal.timeout(), which needs iOS 16 / Safari 16.
+		const controller = new AbortController();
+		const timer = setTimeout(() => controller.abort(), ATTEMPT_TIMEOUT_MS);
 		try {
 			const response = await fetch(endpoint, {
 				headers: { Accept: 'application/json' },
-				signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),
+				signal: controller.signal,
 			});
 			if (response.ok) return await response.json();
 		} catch {
 			// Network error or timeout: try again below.
+		} finally {
+			clearTimeout(timer);
 		}
 
 		if (attempt < MAX_ATTEMPTS) {
