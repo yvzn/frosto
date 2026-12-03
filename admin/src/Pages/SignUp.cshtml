@@ -221,6 +221,7 @@
 		<details>
 			<summary>Sensitive actions:</summary>
 			<input asp-for="ValidLocation.Id" />
+			<input type="hidden" name="ValidLocation.city" value="@Model.ValidLocation.city" />
 			<button type="submit" class="btn btn-danger mt-3" asp-page-handler="Discard">Discard</button>
 		</details>
 	</form>

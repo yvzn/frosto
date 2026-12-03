@@ -178,7 +178,8 @@ public class CheckSubscriptionModel(
 		logger.LogInformation("Marking check subscription request as completed {RequestId}", SelectedRequest.Id);
 		await checkSubscriptionService.DeleteCheckSubscriptionAsync(SelectedRequest.Id, HttpContext.RequestAborted);
 
-		return RedirectToPage("./CheckSubscription", new { m = $"Request completed and deleted for {SelectedRequest.email}" });
+		TempData.SetStatusMessage($"Request completed and deleted for {SelectedRequest.email}.");
+		return RedirectToPage("./CheckSubscription");
 	}
 
 	private async Task LoadCheckSubscriptionRequestsAsync(CancellationToken cancellationToken)

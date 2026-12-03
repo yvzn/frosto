@@ -164,6 +164,7 @@
 			<details>
 				<summary>Mark request as completed</summary>
 				<input type="hidden" name="SelectedRequest.Id" value="@Model.SelectedRequest.Id" />
+				<input type="hidden" name="SelectedRequest.email" value="@Model.SelectedRequest.email" />
 				<button type="submit" class="btn btn-danger mt-3" asp-page-handler="Complete">Complete &amp;
 					discard</button>
 			</details>

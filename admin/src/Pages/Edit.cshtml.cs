@@ -50,9 +50,10 @@ public class EditModel(
 		}
 
 		_logger.LogInformation("Saving valid location {LocationId}", ValidLocation?.Id);
-		await _locationService.UpdateValidLocationAsync(ValidLocation, HttpContext.RequestAborted);
+		var savedId = await _locationService.UpdateValidLocationAsync(ValidLocation, HttpContext.RequestAborted);
 
-		return RedirectToPage("./Index", new { m = $"Updated {ValidLocation?.city} ({ValidLocation?.RowKey})" });
+		TempData.SetStatusMessage($"Updated {ValidLocation?.city} ({ValidLocation?.RowKey}).");
+		return RedirectToPage("./Edit", new { id = savedId });
 	}
 
 	private string GetWeatherForecastUrl()

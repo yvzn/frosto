@@ -29,6 +29,7 @@ public class MonitoringCleanupModel : PageModel
 		}
 
 		var deleted = await _monitoringService.DeleteOldMonitoringRecordsAsync(OlderThanDays, HttpContext.RequestAborted);
-		return RedirectToPage("./Index", new { m = $"{deleted} monitoring record(s) deleted" });
+		TempData.SetStatusMessage($"{deleted} monitoring record(s) deleted.");
+		return RedirectToPage("./MonitoringCleanup");
 	}
 }
