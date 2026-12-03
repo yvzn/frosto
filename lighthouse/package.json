@@ -1,0 +1,14 @@
+{
+	"name": "frosto-lighthouse",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"test": "node --test *.test.mjs",
+		"audit:fr": "lhci autorun --collect.url=https://www.alertegelee.fr/",
+		"audit:en": "lhci autorun --collect.url=https://www.frostalert.net/"
+	},
+	"devDependencies": {
+		"@lhci/cli": "0.16.1"
+	}
+}

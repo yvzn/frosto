@@ -154,6 +154,9 @@ Inherited from the former sites and kept during the zero-diff migration. Free to
 `azure-pipelines-checks.yml` runs on every PR touching `site-11ty/`: `npm test`, then `npm run build` of both
 sites. It deploys nothing.
 
+Monthly Lighthouse audits of the deployed sites live in [`../lighthouse/`](../lighthouse/README.md), with their
+own dependencies and pipeline, so they never touch this site's build or deployment.
+
 ## Deployment
 
 `azure-pipelines.yml` builds and deploys both sites to production on every push to `main` touching
