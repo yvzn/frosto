@@ -115,11 +115,6 @@ public class UnsubscribeEmailModel(
 		var result = await unsubscribeService.UnsubscribeAsync(Email, confirmedValidLocation, confirmedLocation, confirmedUser, HttpContext.RequestAborted);
 		if (result.Success)
 		{
-			if (!string.IsNullOrWhiteSpace(RequestId))
-			{
-				return RedirectToPage("/UnsubscribeRequest", "Process", new { id = RequestId.Trim() });
-			}
-
 			ShowDeletionSummary = true;
 			SuccessMessage = result.Message;
 			DeletionSummary = [.. result.Changes];

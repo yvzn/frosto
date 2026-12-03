@@ -155,9 +155,13 @@ test('happy path: sign-up, alert, unsubscribe', async ({ page, request, lang, he
 			if (await options.count()) await options.first().check();
 		}
 		await page.getByRole('button', { name: 'Unsubscribe', exact: true }).click();
-		await expect(page).toHaveURL(/\/UnsubscribeRequest\?.*handler=Process/);
+		await expect(page.getByRole('heading', { name: 'Unsubscribe completed' })).toBeVisible();
+		await page.getByRole('button', { name: 'Send confirmation mail' }).click();
+		await expect(page.locator('#send-mail-result')).toContainText('Confirmation mail sent successfully');
 
-		// The unsubscribe is complete, but the request remains pending until explicitly discarded.
+		// Back to the same request, still pending until explicitly discarded.
+		await page.getByRole('link', { name: 'Back to request' }).click();
+		await expect(page).toHaveURL(processUrl);
 		await page.goto(`${urls.admin}/UnsubscribeRequest`);
 		await expect(requests).toHaveCount(1);
 		await page.goto(processUrl);

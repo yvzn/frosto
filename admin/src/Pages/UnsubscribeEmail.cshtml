@@ -116,7 +116,13 @@
 					{
 						<button type="submit" class="btn btn-primary" asp-page-handler="SendMail">Send confirmation mail</button>
 					}
-					<a class="btn btn-outline-secondary" asp-page="/UnsubscribeEmail" asp-route-requestId="@Model.RequestId">Unsubscribe another email</a>
+					<div class="d-flex gap-2">
+						@if (!string.IsNullOrWhiteSpace(Model.RequestId))
+						{
+							<a class="btn btn-success" asp-page="/UnsubscribeRequest" asp-page-handler="Process" asp-route-id="@Model.RequestId">Back to request</a>
+						}
+						<a class="btn btn-outline-secondary" asp-page="/UnsubscribeEmail">Unsubscribe another email</a>
+					</div>
 				</div>
 			</form>
 		</div>
