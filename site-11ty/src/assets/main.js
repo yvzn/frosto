@@ -35,6 +35,26 @@ async function fetchRestrictedDomains(endpoint) {
 	return null;
 }
 
+// The banner is overlaid at the bottom of the viewport (see main.css). Pad the end of the page by its height,
+// so the footer can still be scrolled into view: padding added at the very end moves no visible content.
+function showBanner() {
+	const reserveSpace = () => {
+		document.body.style.paddingBottom = banner.hidden ? '' : `${banner.offsetHeight}px`;
+	};
+	const observer = new ResizeObserver(reserveSpace);
+
+	banner.querySelector('[data-restricted-close]').addEventListener('click', () => {
+		banner.hidden = true;
+		observer.disconnect();
+		reserveSpace();
+	});
+
+	banner.hidden = false;
+	reserveSpace();
+	// Keep the padding in step with the banner height (viewport rotation, text zoom).
+	observer.observe(banner);
+}
+
 if (banner && supportUrl) {
 	const endpoint = new URL('/api/restricted-email-domains', supportUrl);
 	endpoint.searchParams.set('_', Date.now());
@@ -67,7 +87,7 @@ if (banner && supportUrl) {
 					element.textContent = `@${domain}`;
 					domainList.append(element);
 				});
-				banner.hidden = false;
+				showBanner();
 			}
 		})
 		.catch(() => {
