@@ -1,11 +1,19 @@
 @{
 	var statusText = TempData[StatusMessage.TextKey] as string;
+	var statusKind = StatusMessage.ParseKind(TempData[StatusMessage.KindKey]);
 	var statusLinkText = TempData[StatusMessage.LinkTextKey] as string;
 	var statusLinkUrl = TempData[StatusMessage.LinkUrlKey] as string;
+	var statusClass = statusKind switch
+	{
+		StatusMessageKind.Warning => "alert-warning",
+		StatusMessageKind.Danger => "alert-danger",
+		_ => "alert-success",
+	};
+	var statusRole = statusKind == StatusMessageKind.Danger ? "alert" : "status";
 }
 @if (!string.IsNullOrWhiteSpace(statusText))
 {
-	<div class="alert alert-success" role="status">
+	<div class="alert @statusClass" role="@statusRole">
 		@statusText
 		@if (!string.IsNullOrWhiteSpace(statusLinkText) && Url.IsLocalUrl(statusLinkUrl))
 		{

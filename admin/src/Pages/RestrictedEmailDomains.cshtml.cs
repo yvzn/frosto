@@ -9,9 +9,6 @@ public class RestrictedEmailDomainsModel(RestrictedEmailDomainService service) :
 {
 	public IList<RestrictedEmailDomain> Domains { get; private set; } = [];
 
-	[TempData]
-	public string? Message { get; set; }
-
 	public async Task OnGetAsync() => await LoadDomainsAsync();
 
 	public async Task<IActionResult> OnPostAddAsync(string domain, string reason, DateOnly reviewDate)
@@ -21,9 +18,14 @@ public class RestrictedEmailDomainsModel(RestrictedEmailDomainService service) :
 			reason,
 			reviewDate,
 			HttpContext.RequestAborted);
-		Message = normalizedDomain is null
-			? "Enter a valid domain, reason and review date that is not in the past."
-			: $"{normalizedDomain} restricted.";
+		if (normalizedDomain is null)
+		{
+			TempData.SetStatusMessage("Enter a valid domain, reason and review date that is not in the past.", StatusMessageKind.Danger);
+		}
+		else
+		{
+			TempData.SetStatusMessage($"{normalizedDomain} restricted.");
+		}
 		return RedirectToPage();
 	}
 
@@ -33,9 +35,14 @@ public class RestrictedEmailDomainsModel(RestrictedEmailDomainService service) :
 			domain,
 			reviewed,
 			HttpContext.RequestAborted);
-		Message = normalizedDomain is null
-			? "Review is required before unblocking a domain."
-			: $"{normalizedDomain} unblocked.";
+		if (normalizedDomain is null)
+		{
+			TempData.SetStatusMessage("Review is required before unblocking a domain.", StatusMessageKind.Danger);
+		}
+		else
+		{
+			TempData.SetStatusMessage($"{normalizedDomain} unblocked.");
+		}
 		return RedirectToPage();
 	}
 
