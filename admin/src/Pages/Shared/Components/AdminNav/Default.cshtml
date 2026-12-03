@@ -1,7 +1,7 @@
 @model admin.ViewComponents.AdminNavModel
 
 @functions {
-	string LinkClass(string page) => Model.IsActive(page) ? "nav-link active" : "nav-link";
+	string LinkClass(string page) => Model.IsActive(page) ? "nav-link text-nowrap active" : "nav-link text-nowrap";
 	string? Current(string page) => Model.IsActive(page) ? "page" : null;
 	string ItemClass(string page) => Model.IsActive(page) ? "dropdown-item active" : "dropdown-item";
 }
@@ -42,7 +42,7 @@
 </ul>
 
 <form class="d-flex my-2 my-lg-0 me-lg-2" role="search" method="get" action="@Url.Page("/FindByEmail")">
-	<input class="form-control form-control-sm" type="search" name="Email" placeholder="Subscriber email"
+	<input class="form-control form-control-sm" style="max-width: 11rem" type="search" name="Email" placeholder="Subscriber email"
 		aria-label="Find subscriber by email" autocomplete="off" />
 </form>
 
