@@ -1,12 +1,16 @@
-# Audits the deployed sites monthly and on manual runs. Each site has its own
-# job so a failure for one does not prevent the other from running.
+# Audits the deployed sites with Lighthouse CI, monthly and on manual runs.
+#
+# One job per site, so a failure for one does not prevent the other from running.
+# Shared thresholds live in lighthouserc.json; only the URL differs per site.
 
 parameters:
 - name: sites
   type: object
   default:
   - name: fr
+    url: 'https://www.alertegelee.fr/'
   - name: en
+    url: 'https://www.frostalert.net/'
 
 trigger: none
 pr: none
@@ -29,21 +33,21 @@ jobs:
     steps:
     - task: UseNode@1
       inputs:
-        version: '26'
+        version: '24'
       displayName: 'Install Node.js'
 
     - script: npm ci
       displayName: 'npm ci'
-      workingDirectory: 'site-11ty'
+      workingDirectory: 'lighthouse'
 
-    - script: npx lhci autorun --config=lighthouserc.${{ site.name }}.json
-      displayName: 'Audit production site'
-      workingDirectory: 'site-11ty'
+    - script: npx lhci autorun --collect.url=${{ site.url }}
+      displayName: 'Audit ${{ site.url }}'
+      workingDirectory: 'lighthouse'
 
     - task: PublishPipelineArtifact@1
       displayName: 'Publish Lighthouse reports'
-      condition: always()
+      condition: succeededOrFailed()
       inputs:
-        targetPath: 'site-11ty/.lighthouseci'
+        targetPath: 'lighthouse/lhci_reports'
         publishLocation: 'pipeline'
         artifact: 'lighthouse-${{ site.name }}'

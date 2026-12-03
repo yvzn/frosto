@@ -1,6 +1,5 @@
 node_modules/
 dist/
-.lighthouseci/
 .tmp/
 .11ty/
 *.local

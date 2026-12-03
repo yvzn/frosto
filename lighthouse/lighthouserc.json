@@ -1,7 +1,6 @@
 {
 	"ci": {
 		"collect": {
-			"url": "https://www.alertegelee.fr/",
 			"numberOfRuns": 3,
 			"settings": {
 				"onlyCategories": [
@@ -23,19 +22,19 @@
 					}
 				],
 				"categories:accessibility": [
-					"warn",
+					"error",
 					{
 						"minScore": 0.9
 					}
 				],
 				"categories:best-practices": [
-					"warn",
+					"error",
 					{
 						"minScore": 0.9
 					}
 				],
 				"categories:seo": [
-					"warn",
+					"error",
 					{
 						"minScore": 0.9
 					}
@@ -44,7 +43,7 @@
 		},
 		"upload": {
 			"target": "filesystem",
-			"outputDir": ".lighthouseci"
+			"outputDir": "lhci_reports"
 		}
 	}
 }
