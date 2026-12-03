@@ -1,0 +1,15 @@
+@{
+	var statusText = TempData[StatusMessage.TextKey] as string;
+	var statusLinkText = TempData[StatusMessage.LinkTextKey] as string;
+	var statusLinkUrl = TempData[StatusMessage.LinkUrlKey] as string;
+}
+@if (!string.IsNullOrWhiteSpace(statusText))
+{
+	<div class="alert alert-success" role="status">
+		@statusText
+		@if (!string.IsNullOrWhiteSpace(statusLinkText) && Url.IsLocalUrl(statusLinkUrl))
+		{
+			<a href="@statusLinkUrl" class="alert-link ms-1">@statusLinkText</a>
+		}
+	</div>
+}

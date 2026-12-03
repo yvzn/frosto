@@ -17,13 +17,6 @@
 	</div>
 }
 
-@if (!string.IsNullOrWhiteSpace(Model.Message))
-{
-	<div class="alert alert-success" role="alert">
-		@Model.Message
-	</div>
-}
-
 <table class="table">
 	<caption>@Model.NewSignUps.Count() items</caption>
 	<thead>

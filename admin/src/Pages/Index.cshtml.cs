@@ -11,7 +11,6 @@ public class IndexModel(
 {
 	public IList<SignUp> NewSignUps { get; private set; } = Array.Empty<SignUp>();
 	public int RestrictedDomainCount { get; private set; }
-	public string? Message { get; private set; } = string.Empty;
 
 	public async Task OnGetAsync()
 	{
@@ -24,6 +23,5 @@ public class IndexModel(
 		}
 
 		NewSignUps = [.. signUps.OrderByDescending(l => l.Timestamp)];
-		Message = Request.Query["m"];
 	}
 }

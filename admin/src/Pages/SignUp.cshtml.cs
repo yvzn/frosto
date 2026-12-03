@@ -107,17 +107,22 @@ public class SignUpModel(
 		}
 
 		logger.LogInformation("Saving location {LocationId}", ValidLocation?.Id);
-		await locationService.CreateValidLocationAsync(ValidLocation, HttpContext.RequestAborted);
+		var savedId = await locationService.CreateValidLocationAsync(ValidLocation, HttpContext.RequestAborted);
 		await signUpService.DeleteSignUpAsync(ValidLocation?.Id, HttpContext.RequestAborted);
 
-		return RedirectToPage("./Index", new { m = $"Updated {ValidLocation?.city} ({ValidLocation?.RowKey})" });
+		TempData.SetStatusMessage(
+			$"Validated {ValidLocation?.city} ({ValidLocation?.RowKey}).",
+			"Edit location",
+			Url.Page("./Edit", new { id = savedId }));
+		return RedirectToPage("./Index");
 	}
 
 	public async Task<IActionResult> OnPostDiscardAsync()
 	{
 		logger.LogInformation("Discarding sign-up {LocationId}", ValidLocation?.Id);
 		await signUpService.DeleteSignUpAsync(ValidLocation?.Id, HttpContext.RequestAborted);
-		return RedirectToPage("./Index", new { m = $"Sign-Up discarded {ValidLocation?.city} ({ValidLocation?.RowKey})" });
+		TempData.SetStatusMessage($"Discarded sign-up {ValidLocation?.city} ({ValidLocation?.RowKey}).");
+		return RedirectToPage("./Index");
 	}
 
 	private async Task<Location?> FindDuplicateLocationAsync(CancellationToken cancellationToken)

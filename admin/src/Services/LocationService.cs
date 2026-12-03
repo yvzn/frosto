@@ -105,7 +105,7 @@ public partial class LocationService(IAzureClientFactory<TableClient> azureClien
 		return default;
 	}
 
-	internal async Task<bool> CreateValidLocationAsync(Location? validLocation, CancellationToken cancellationToken)
+	internal async Task<string> CreateValidLocationAsync(Location? validLocation, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(validLocation);
 
@@ -134,10 +134,10 @@ public partial class LocationService(IAzureClientFactory<TableClient> azureClien
 
 		await _validLocationTableClient.AddEntityAsync(validLocationEntity, cancellationToken: cancellationToken);
 
-		return true;
+		return (validLocationEntity.PartitionKey, validLocationEntity.RowKey).ToId();
 	}
 
-	internal async Task<bool> UpdateValidLocationAsync(Location? validLocation, CancellationToken cancellationToken)
+	internal async Task<string> UpdateValidLocationAsync(Location? validLocation, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(validLocation);
 
@@ -179,7 +179,7 @@ public partial class LocationService(IAzureClientFactory<TableClient> azureClien
 			await _validLocationTableClient.DeleteEntityAsync(partitionKey, rowKey, originalETag, cancellationToken: cancellationToken);
 		}
 
-		return true;
+		return (validLocationEntity.PartitionKey, validLocationEntity.RowKey).ToId();
 	}
 
 	internal async Task<IList<Location>> GetValidLocationsAsync(CancellationToken cancellationToken)
