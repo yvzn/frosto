@@ -120,7 +120,7 @@
 			<button type="reset" class="btn btn-outline-secondary ">Reset</button>
 		</div>
 
-		@if (!string.IsNullOrWhiteSpace(Model.ValidLocation.Id))
+		@if (Model.CanMoveUsers)
 		{
 			<div class="border-top mt-4 pt-3 small">
 				<a asp-page="./MoveUsers" asp-route-id="@Model.ValidLocation.Id" class="link-secondary">
@@ -131,12 +131,6 @@
 	</form>
 
 	<section class="col-lg-6 p-5 mb-5">
-		@if (!string.IsNullOrWhiteSpace(Model.Message))
-		{
-			<div class="alert alert-success" role="alert">
-				@Model.Message
-			</div>
-		}
 		<h2 class="text-muted mb-3">Current coordinates</h2>
 		<div id="coordinates-map" class="w-100 border rounded-3 shadow-sm" style="height: 320px;"></div>
 	</section>

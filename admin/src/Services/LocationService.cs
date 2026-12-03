@@ -28,7 +28,7 @@ public partial class LocationService(IAzureClientFactory<TableClient> azureClien
 		return new(entity.PartitionKey, entity.RowKey, entity.ETag, ParseUsers(GetProperty<string>(entity, "users")));
 	}
 
-	public async Task<string> MoveValidLocationUsersAsync(
+	public async Task<ValidLocationMoveResult> MoveValidLocationUsersAsync(
 		string id,
 		string expectedETag,
 		IEnumerable<string> selectedEmails,
@@ -82,7 +82,7 @@ public partial class LocationService(IAzureClientFactory<TableClient> azureClien
 						new(TableTransactionActionType.Add, destination)
 					],
 					cancellationToken);
-				return $"{partitionKey}|{candidateRowKey}";
+				return new($"{partitionKey}|{candidateRowKey}", selectedInSourceOrder);
 			}
 			catch (RequestFailedException ex) when (ex.Status == 409 && attempt < 4)
 			{
@@ -412,14 +412,36 @@ public partial class LocationService(IAzureClientFactory<TableClient> azureClien
 		IEnumerable<string> selectedEmails,
 		CancellationToken cancellationToken)
 	{
-		foreach (var selectedEmail in selectedEmails)
+		var orderedEmails = selectedEmails.Select(email => email.Trim()).ToList();
+		if (orderedEmails.Count == 0)
 		{
-			await foreach (var user in _userTableClient.QueryAsync<UserEntity>(_ => true, cancellationToken: cancellationToken))
+			return null;
+		}
+
+		// Table Storage filters are case-sensitive, so scan the user table once and match
+		// case-insensitively, keeping the first user found for each selected email.
+		var partitionKeysByEmail = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+		var wanted = orderedEmails.ToHashSet(StringComparer.OrdinalIgnoreCase);
+		await foreach (var user in _userTableClient.QueryAsync<UserEntity>(_ => true, cancellationToken: cancellationToken))
+		{
+			var email = user.email?.Trim();
+			if (email is null || !wanted.Contains(email) || partitionKeysByEmail.ContainsKey(email))
 			{
-				if (string.Equals(user.email?.Trim(), selectedEmail.Trim(), StringComparison.OrdinalIgnoreCase))
-				{
-					return string.IsNullOrWhiteSpace(user.PartitionKey) ? null : user.PartitionKey;
-				}
+				continue;
+			}
+
+			partitionKeysByEmail[email] = user.PartitionKey;
+			if (string.Equals(email, orderedEmails[0], StringComparison.OrdinalIgnoreCase))
+			{
+				break;
+			}
+		}
+
+		foreach (var email in orderedEmails)
+		{
+			if (partitionKeysByEmail.TryGetValue(email, out var partitionKey))
+			{
+				return string.IsNullOrWhiteSpace(partitionKey) ? null : partitionKey;
 			}
 		}
 
@@ -567,6 +589,10 @@ public partial class LocationService(IAzureClientFactory<TableClient> azureClien
 		return null;
 	}
 }
+
+public sealed record ValidLocationMoveResult(
+	string DestinationId,
+	IReadOnlyList<string> MovedEmails);
 
 public sealed record ValidLocationMoveSource(
 	string PartitionKey,

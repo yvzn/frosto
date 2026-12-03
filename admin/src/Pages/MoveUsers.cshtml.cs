@@ -19,6 +19,14 @@ public class MoveUsersModel(LocationService locationService) : PageModel
 	[BindProperty]
 	public IList<string> SelectedEmails { get; set; } = [];
 
+	public bool CanMoveUsers => Users.Count >= 2;
+
+	public bool ShowMoveSummary { get; private set; }
+
+	public string? DestinationId { get; private set; }
+
+	public IReadOnlyList<string> MovedEmails { get; private set; } = Array.Empty<string>();
+
 	public async Task<IActionResult> OnGetAsync(string id)
 	{
 		SourceId = id;
@@ -38,17 +46,16 @@ public class MoveUsersModel(LocationService locationService) : PageModel
 		SourceId = id;
 		try
 		{
-			var destinationId = await _locationService.MoveValidLocationUsersAsync(
+			var result = await _locationService.MoveValidLocationUsersAsync(
 				id,
 				ExpectedETag,
 				SelectedEmails,
 				HttpContext.RequestAborted);
 
-			return RedirectToPage("./Edit", new
-			{
-				id = destinationId,
-				m = $"Moved {SelectedEmails.Count} user(s) from {id} to {destinationId}. Batch scheduling must be updated separately."
-			});
+			ShowMoveSummary = true;
+			DestinationId = result.DestinationId;
+			MovedEmails = result.MovedEmails;
+			return Page();
 		}
 		catch (ArgumentException ex)
 		{
