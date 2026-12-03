@@ -189,7 +189,7 @@ const support = await common(builder.addExecutable('support', 'func', at('suppor
 // With the smtp mock: batch and admin talk to the fake SMTP server on localhost:465 (any login).
 // With another mock but not smtp: placeholder values so they start (the smtp channel would fail).
 const smtp = mocked.has('smtp');
-const batch = await common(builder.addExecutable('batch', 'func', at('batch'), ['host', 'start', '--port', String(ports.batch)]), ports.batch)
+const batch = await common(builder.addExecutable('batch', 'func', at('batch', 'src'), ['host', 'start', '--port', String(ports.batch)]), ports.batch)
   .withEnvironment('SITE_FR_URL', url.siteFr)
   .withEnvironment('SITE_EN_URL', url.siteEn)
   .withEnvironment('UNSUBSCRIBE_URL', `${url.support}/api/unsubscribe`)

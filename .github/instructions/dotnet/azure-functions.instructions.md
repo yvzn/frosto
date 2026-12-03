@@ -24,18 +24,21 @@ api/
 └── src/                # Function trigger classes
 
 batch/
-├── batch.csproj        # References ../weather-forecast/
-├── batch.sln
-├── host.json
-├── local.settings.json # NEVER commit
-├── dkim_private.pem    # Placeholder only; real key injected by CI
-├── Program.cs          # DI/host setup
-├── LocationLoop2.cs    # Timer trigger: loops over subscriber locations
-├── NotifyAtLocation2.cs
-├── SendNotification2.cs
-├── Health.cs           # Health-check HTTP trigger
-├── Models/
-└── Services/
+├── batch.slnx
+├── src/
+│   ├── batch.csproj        # References ../../weather-forecast/
+│   ├── host.json
+│   ├── local.settings.json # NEVER commit
+│   ├── dkim_private.pem    # Placeholder only; real key injected by CI
+│   ├── Program.cs          # DI/host setup
+│   ├── LocationLoop2.cs    # Timer trigger: loops over subscriber locations
+│   ├── NotifyAtLocation2.cs
+│   ├── SendNotification2.cs
+│   ├── Health.cs           # Health-check HTTP trigger
+│   ├── Models/
+│   └── Services/
+└── tests/                  # xUnit test project (batch.Tests)
+
 
 weather-forecast/
 ├── weather-forecast.csproj   # Shared library; no Azure Functions dependency
@@ -56,8 +59,8 @@ dotnet restore api/api.sln
 dotnet build api/api.sln --configuration Release
 
 # batch
-dotnet restore batch/batch.sln
-dotnet build batch/batch.sln --configuration Release
+dotnet restore batch/batch.slnx
+dotnet build batch/batch.slnx --configuration Release
 # batch: fix ALL warnings — TreatWarningsAsErrors=true
 
 # weather-forecast (built transitively via api.sln / batch.sln)
@@ -70,8 +73,8 @@ dotnet build weather-forecast/weather-forecast.csproj
 - `api` and `batch` both reference `weather-forecast` via `<ProjectReference>` — changes to `weather-forecast` affect both
 - `MailKit` is used for email sending in `batch` and `admin`
 - `Polly.Core` is used for resilience/retry in `batch`
-- Dependency injection is configured in `batch/Program.cs`
+- Dependency injection is configured in `batch/src/Program.cs`
 - `local.settings.json` holds connection strings for local dev (Azure Tables via Azurite) — never commit
-- `dkim_private.pem` in `batch/` is a placeholder; the real DKIM key is downloaded by the CI secure-file task
+- `dkim_private.pem` in `batch/src/` is a placeholder; the real DKIM key is downloaded by the CI secure-file task
 - Always use `async`/`await` properly; avoid blocking `.Result` or `.Wait()`
 - Follow existing patterns: functions are in root or `Services/` directory, models in `Models/`

@@ -46,6 +46,7 @@
       "command": "dotnet",
       "args": [
         "publish",
+        "${workspaceFolder}/src/batch.csproj",
         "--configuration",
         "Release",
         "/property:GenerateFullPaths=true",
@@ -60,7 +61,9 @@
       "command": "dotnet",
       "args": [
         "run",
-        "--no-build"
+        "--no-build",
+        "--project",
+        "${workspaceFolder}/src/batch.csproj"
       ],
       "type": "process",
       "dependsOn": "build (functions)",
@@ -70,7 +73,7 @@
       "type": "func",
       "dependsOn": "build (functions)",
       "options": {
-        "cwd": "${workspaceFolder}/bin/Debug/net10.0"
+        "cwd": "${workspaceFolder}/src/bin/Debug/net10.0"
       },
       "command": "host start",
       "isBackground": true,
