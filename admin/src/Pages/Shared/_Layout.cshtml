@@ -12,6 +12,7 @@
 </head>
 
 <body>
+	<a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 p-2 bg-white border rounded z-3" href="#main-content">Skip to main content</a>
 	<header>
 		<nav class="navbar navbar-expand-lg navbar-toggleable-lg navbar-light bg-white border-bottom box-shadow mb-3">
 			<div class="container">
@@ -27,7 +28,7 @@
 		</nav>
 	</header>
 	<div class="container">
-		<main role="main" class="pb-3">
+		<main role="main" id="main-content" tabindex="-1" class="pb-3">
 			<partial name="_StatusMessage" />
 			@RenderBody()
 		</main>
