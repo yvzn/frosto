@@ -1,7 +1,7 @@
 @page
 @model admin.Pages.UnsubscribeEmailModel
 @{
-	ViewData["Title"] = "Unsubscribe";
+	ViewData["Title"] = "Unsubscribe by email";
 }
 
 @if (Model.ShowDeletionSummary)
@@ -132,7 +132,7 @@ else if (!Model.EmailSubmitted)
 {
 	<div class="row">
 		<form method="post" class="col-lg-6 p-5 mb-5 border rounded-3 bg-light">
-			<h2 class="text-muted mb-3">Unsubscribe by e-mail</h2>
+			<h2 class="text-muted mb-3">Unsubscribe by email</h2>
 			<input type="hidden" name="RequestId" value="@Model.RequestId" />
 
 			<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>

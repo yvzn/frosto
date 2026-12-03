@@ -1,14 +1,14 @@
 @page
 @model admin.Pages.UnsubscribeRequestModel
 @{
-	ViewData["Title"] = "Unsubscribe by link";
+	ViewData["Title"] = "Unsubscribe requests";
 	var hasEmail = !string.IsNullOrWhiteSpace(Model.CurrentRequest?.email);
 	var hasLocid = !string.IsNullOrWhiteSpace(Model.CurrentRequest?.locid);
 	var hasEmailScenario = hasEmail;
 }
 
 <div class="text-center">
-	<h1 class="display-4">Unsubscribe by link</h1>
+	<h1 class="display-4">Unsubscribe requests</h1>
 </div>
 
 @if (Model.IsProcessing)

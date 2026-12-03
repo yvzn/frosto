@@ -1,7 +1,7 @@
 ﻿@page
 @model IndexModel
 @{
-	ViewData["Title"] = "Home page";
+	ViewData["Title"] = "Sign-ups";
 }
 
 <div class="text-center">
@@ -62,9 +62,12 @@
 
 @if (Model.NewSignUps.Count() < 1)
 {
-	<div class="alert alert-secondary" role="alert">
-		All sign-ups completed. <a class="link-body-emphasis" asp-area="" asp-page="/Batch">Re-configure batches</a> if
-		necessary.
+	<div class="alert alert-success d-flex flex-wrap align-items-center gap-3" role="status">
+		<div class="flex-grow-1">
+			<strong>All sign-ups validated.</strong>
+			Next step: assign new subscribers to batches.
+		</div>
+		<a class="btn btn-primary" asp-area="" asp-page="/Batch">Configure batches</a>
 	</div>
 }
 
