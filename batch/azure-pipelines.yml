@@ -24,18 +24,18 @@ jobs:
   - task: DotNetCoreCLI@2
     inputs:
       command: 'build'
-      projects: 'batch/*.csproj'
+      projects: 'batch/src/*.csproj'
       arguments: '--configuration Release --arch x64 --os linux --no-self-contained'
   - task: DotNetCoreCLI@2
     inputs:
       command: 'publish'
       publishWebProjects: false
-      projects: 'batch/*.csproj'
+      projects: 'batch/src/*.csproj'
       nobuild: true
       arguments: '--configuration Release --arch x64 --os linux --no-self-contained'
   - task: PublishPipelineArtifact@1
     inputs:
-      targetPath: 'batch/bin/Release/net10.0/linux-x64/publish.zip'
+      targetPath: 'batch/src/bin/Release/net10.0/linux-x64/publish.zip'
       publishLocation: 'pipeline'
       artifact: 'batch'
 

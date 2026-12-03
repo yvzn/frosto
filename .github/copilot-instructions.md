@@ -80,8 +80,8 @@ frosto/
 dotnet restore api/api.sln
 dotnet build api/api.sln --configuration Release
 
-dotnet restore batch/batch.sln
-dotnet build batch/batch.sln --configuration Release
+dotnet restore batch/batch.slnx
+dotnet build batch/batch.slnx --configuration Release
 # NOTE: batch has TreatWarningsAsErrors=true — all compiler warnings fail the build
 
 dotnet restore admin/admin.slnx
@@ -171,7 +171,7 @@ Each sub-project has its own `azure-pipelines.yml`. The API, batch, admin, and s
 - Issues labeled `sample` (prefixed `[SAMPLE 1]`, `[SAMPLE 2]`) are onboarding references — never close, implement, or modify them.
 - `batch/` has `TreatWarningsAsErrors=true` — fix all warnings before committing.
 - `local.settings.json` files are gitignored and must never be committed.
-- `dkim_private.pem` in `batch/` and `admin/src/` contains a placeholder (not real key); real key is injected by CI secure file task.
+- `dkim_private.pem` in `batch/src/` and `admin/src/` contains a placeholder (not real key); real key is injected by CI secure file task.
 - The `weather-forecast/` library is shared — changes there affect both `api/` and `batch/`.
 - C# nullable reference types are enabled (`<Nullable>enable</Nullable>`) across all projects.
 

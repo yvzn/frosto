@@ -9,7 +9,6 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<InternalsVisibleTo Include="batch.Tests" />
-		<Compile Remove="tests/**/*.cs" />
 	</ItemGroup>
 	<ItemGroup>
 		<PackageReference Include="MailKit" Version="4.18.2" />
@@ -25,8 +24,8 @@
 		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
 	</ItemGroup>
 	<ItemGroup>
-		<ProjectReference Include="../weather-forecast/weather-forecast.csproj" />
-		<ProjectReference Include="../entities/src/entities.csproj" />
+		<ProjectReference Include="../../weather-forecast/weather-forecast.csproj" />
+		<ProjectReference Include="../../entities/src/entities.csproj" />
 	</ItemGroup>
 	<ItemGroup>
 		<None Update="host.json">
