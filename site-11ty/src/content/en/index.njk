@@ -9,13 +9,14 @@ homeLabel: Home page
 
 {% block main %}
 	<main>
-		<div class="restricted-domains-banner-slot">
-			<aside id="restricted-domains-banner" class="container py-3 alert alert-warning mb-0" role="status"
-				aria-live="polite" hidden>
+		<div class="restricted-domains-banner-slot" role="status">
+			<aside id="restricted-domains-banner" class="container py-3 alert alert-warning alert-dismissible shadow mb-0"
+				hidden>
 				<strong data-restricted-title></strong>
 				<span data-restricted-description></span>
 				<span data-restricted-domains></span>
 				<a class="alert-link d-block mt-2" data-restricted-help href="./help.html#spam-folder"></a>
+				<button type="button" class="btn-close" data-restricted-close aria-label="Close this message"></button>
 			</aside>
 		</div>
 		<section class="container py-5">

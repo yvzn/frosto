@@ -18,6 +18,18 @@
   clip-path: inset(50%);
 }
 
+/*
+ * Restricted-domains banner: overlaid at the bottom of the viewport, out of the page flow,
+ * so revealing it after the API answers moves no content (no layout shift).
+ * The wrapper is always rendered: it carries role="status", so the banner is announced when revealed.
+ */
+.restricted-domains-banner-slot {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1030;
+}
+
 .restricted-domain {
   overflow-wrap: anywhere;
 }
