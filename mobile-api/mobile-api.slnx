@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="../entities/src/entities.csproj" />
+  <Project Path="src/mobile-api.csproj" />
+  <Project Path="tests/mobile-api.Tests.csproj" />
+</Solution>
