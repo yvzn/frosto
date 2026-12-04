@@ -249,3 +249,46 @@ public static class EntityTableExtensions
         return new TableEntity(dictionary);
     }
 }
+
+/// <summary>Pending 6-digit code sent to verify an email (mobile app). PK = SHA-256 of the normalized email, RK = code id.</summary>
+public class AuthCodeEntity : EntityBase
+{
+    public string? codeHash { get; set; }
+    public DateTimeOffset? expiresAt { get; set; }
+    public int attempts { get; set; }
+    public string? lang { get; set; }
+}
+
+/// <summary>Mobile app installation linked to a verified email. PK = normalized email, RK = install id.</summary>
+public class DeviceEntity : EntityBase
+{
+    public string? tokenHash { get; set; }
+    public string? fcmToken { get; set; }
+    public string? lang { get; set; }
+    public string? appVersion { get; set; }
+    public DateTimeOffset? createdAt { get; set; }
+    public DateTimeOffset? lastSeen { get; set; }
+}
+
+/// <summary>Mobile app user. PK = normalized email, RK = <see cref="RowKeyValue"/>.</summary>
+public class AppUserEntity : EntityBase
+{
+    public const string RowKeyValue = "appuser";
+    public const string ChannelsPush = "push";
+    public const string ChannelsBoth = "both";
+
+    public string? channels { get; set; }
+    public DateTimeOffset? createdAt { get; set; }
+}
+
+/// <summary>Request counter for a time window. PK = <c>email:&lt;hash&gt;</c> or <c>ip:&lt;ip&gt;</c>, RK = window (yyyyMMddHH, UTC).</summary>
+public class RateLimitEntity : EntityBase
+{
+    public int count { get; set; }
+}
+
+public static class EmailAddress
+{
+    /// <summary>Normalization shared by mobile-api, batch and admin: trimmed, lowercased.</summary>
+    public static string Normalize(string email) => email.Trim().ToLowerInvariant();
+}
