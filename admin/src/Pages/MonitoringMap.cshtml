@@ -8,6 +8,7 @@
 {
 	<link rel="stylesheet" href="~/lib/azure-maps-control/dist/atlas.min.css" type="text/css">
 	<script src="~/lib/azure-maps-control/dist/atlas.min.js"></script>
+	<script src="~/lib/chart.js/dist/chart.umd.min.js"></script>
 }
 
 <div class="text-center">
@@ -29,6 +30,13 @@
 
 <div class="row">
 	<div id="monitoringMap" class="col-12" style="height: 75vh"></div>
+</div>
+
+<div class="row my-4">
+	<div class="col-12">
+		<h2>Alerts per day</h2>
+		<canvas id="alertsPerDayChart" height="60"></canvas>
+	</div>
 </div>
 
 @section Scripts
@@ -56,10 +64,15 @@
 			map.events.add('ready', () => {
 				map.sources.add(source)
 
-				source.importDataFromUrl('/api/monitoring/recent?days=@Model.Days')
-
 				map.layers.add(layer)
 			})
+
+			fetch('/api/monitoring/recent?days=@Model.Days')
+				.then(response => response.json())
+				.then(data => {
+					source.add(data)
+					RenderAlertsPerDayChart(data.features || [], @Model.Days)
+				})
 
 			var popup = new atlas.Popup({
 				pixelOffset: [0, -18],
@@ -85,6 +98,39 @@
 
 			map.events.add('mouseleave', layer, function () {
 				popup.close()
+			})
+		}
+
+		function RenderAlertsPerDayChart(features, days) {
+			var counts = {}
+			features.forEach(f => {
+				var date = f.properties && f.properties.date
+				if (date) counts[date] = (counts[date] || 0) + 1
+			})
+
+			var labels = []
+			var today = new Date()
+			for (var i = days; i >= 0; i--) {
+				var d = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - i))
+				labels.push(d.toISOString().slice(0, 10))
+			}
+
+			new Chart(document.getElementById('alertsPerDayChart'), {
+				type: 'bar',
+				data: {
+					labels: labels,
+					datasets: [{
+						label: 'Alerts per day',
+						data: labels.map(l => counts[l] || 0),
+						backgroundColor: 'rgba(251, 133, 0, 0.6)',
+						borderColor: 'rgba(251, 133, 0, 1)',
+						borderWidth: 1
+					}]
+				},
+				options: {
+					plugins: { legend: { display: false } },
+					scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+				}
 			})
 		}
 
