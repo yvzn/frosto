@@ -1,0 +1,11 @@
+{#- Restricted-domains banner, revealed by restricted-domains-banner.js (import it in the page script). -#}
+<div class="restricted-domains-banner-slot" role="status">
+			<aside id="restricted-domains-banner" class="container py-3 alert alert-warning alert-dismissible shadow mb-0"
+				hidden>
+				<strong data-restricted-title></strong>
+				<span data-restricted-description></span>
+				<span data-restricted-domains></span>
+				<a class="alert-link d-block mt-2" data-restricted-help href="./help.html#spam-folder"></a>
+				<button type="button" class="btn-close" data-restricted-close aria-label="{{ site.bannerCloseLabel }}"></button>
+			</aside>
+		</div>

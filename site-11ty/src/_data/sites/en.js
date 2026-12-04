@@ -11,4 +11,6 @@ export default {
 	xDefaultDomain: 'https://www.frostalert.net',
 	// Consent checkbox of the forms (src/_includes/partials/consent.njk).
 	consentLabel: 'I agree that my personal contact details are used as part of this service.',
+	// Close button of the restricted-domains banner (src/_includes/partials/restricted-domains-banner.njk).
+	bannerCloseLabel: 'Close this message',
 };

@@ -1,5 +1,6 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './main.css';
+import './restricted-domains-banner.js';
 import { warmUp } from './warm-up.js';
 import { recordDuration } from './form-duration.js';
 
@@ -15,7 +16,7 @@ signupForm.addEventListener('submit', showLoadingText);
 
 function showLoadingText(event) {
 	if (formStatus == 'IDLE') {
-		var button = document.querySelector('button');
+		var button = signupForm.querySelector('button[type="submit"]');
 		button.innerHTML = '<span class="spinner-border spinner-border-sm fs-6" role="status" aria-hidden="true"></span> Please wait...';
 		formStatus = 'PENDING';
 
@@ -30,14 +31,14 @@ function showLoadingText(event) {
 }
 
 function updateLoadingText() {
-	var button = document.querySelector('button');
+	var button = signupForm.querySelector('button[type="submit"]');
 	button.innerHTML = '<span class="spinner-border spinner-border-sm fs-6" role="status" aria-hidden="true"></span> This is taking longer than expected...';
 
 	showFailureText.timeoutId = setTimeout(showFailureText, 50_000);
 }
 
 function showFailureText() {
-	var button = document.querySelector('button');
+	var button = signupForm.querySelector('button[type="submit"]');
 
 	var failureMessage = document.createElement('div');
 	failureMessage.className = 'alert alert-danger mt-3';

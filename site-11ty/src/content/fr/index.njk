@@ -9,16 +9,7 @@ homeLabel: Accueil du site
 
 {% block main %}
 	<main>
-		<div class="restricted-domains-banner-slot" role="status">
-			<aside id="restricted-domains-banner" class="container py-3 alert alert-warning alert-dismissible shadow mb-0"
-				hidden>
-				<strong data-restricted-title></strong>
-				<span data-restricted-description></span>
-				<span data-restricted-domains></span>
-				<a class="alert-link d-block mt-2" data-restricted-help href="./help.html#spam-folder"></a>
-				<button type="button" class="btn-close" data-restricted-close aria-label="Fermer ce message"></button>
-			</aside>
-		</div>
+		{% include "partials/restricted-domains-banner.njk" %}
 		<section class="container py-5">
 			<div class="row flex-lg-row-reverse align-items-center py-lg-5">
 				<article class="col-10 col-sm-8 col-lg-6 p-4 p-md-5">

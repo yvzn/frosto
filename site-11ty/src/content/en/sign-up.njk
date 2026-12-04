@@ -9,6 +9,7 @@ script: sign-up
 {#- The consent checkbox differs from the French one (form-check markup): not the shared partial. #}
 {% block main %}
 	<main>
+		{% include "partials/restricted-domains-banner.njk" %}
 		<section class="py-5 container">
 			<div class="row py-lg-5">
 				<article class="col-lg-6 p-4 p-md-5">
