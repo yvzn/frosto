@@ -15,6 +15,7 @@ The dashboard URL is printed on start. `api` then `support` start one after the 
 | api | http://localhost:7071 (`/api/healthz`) |
 | batch | http://localhost:7072 |
 | support | http://localhost:7073 |
+| mobile-api | http://localhost:7074 (start on demand; starts automatically with `MOCKS=scaleway`) |
 | admin | http://localhost:5176 |
 | app | http://localhost:5175 |
 | site fr / en | http://localhost:5180 / http://localhost:5181 |
@@ -55,8 +56,8 @@ aspire secret set Parameters:smtp-password "..."
 | `internal-api-key` | yes | batch | `INTERNAL_API_KEY` |
 | `smtp-url`, `smtp-login` | | batch | `SMTP_URL`, `SMTP_LOGIN` |
 | `smtp-password` | yes | batch | `SMTP_PASSWORD` |
-| `scaleway-api-url`, `scaleway-project-id` | | batch | `SCALEWAY_API_URL`, `SCALEWAY_PROJECT_ID` |
-| `scaleway-api-key` | yes | batch | `SCALEWAY_API_KEY` |
+| `scaleway-api-url`, `scaleway-project-id` | | batch, mobile-api | `SCALEWAY_API_URL`, `SCALEWAY_PROJECT_ID` |
+| `scaleway-api-key` | yes | batch, mobile-api | `SCALEWAY_API_KEY` |
 | `azure-maps-connection-string` | yes | admin | `ConnectionStrings__AzureMaps` |
 | `admin-smtp-connection-string` | yes | admin | `ConnectionStrings__Smtp` |
 

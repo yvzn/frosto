@@ -17,7 +17,7 @@ const root = path.resolve(here, '..');
 const at = (...p: string[]) => path.join(root, ...p);
 
 // --- Fixed local ports -------------------------------------------------------------------
-const ports = { api: 7071, batch: 7072, support: 7073, admin: 5176, app: 5175, siteFr: 5180, siteEn: 5181 };
+const ports = { api: 7071, batch: 7072, support: 7073, mobileApi: 7074, admin: 5176, app: 5175, siteFr: 5180, siteEn: 5181 };
 const origin = (port: number) => `http://localhost:${port}`;
 
 const url = {
@@ -208,6 +208,16 @@ const batch = await common(builder.addExecutable('batch', 'func', at('batch', 's
   .waitFor(support);
 if (mocks) await batch.waitFor(mocks);
 else await batch.withExplicitStart();
+
+// --- mobile-api (backend of the Android app; no CORS: native app). Sends code emails through Scaleway:
+// with MOCKS=scaleway they land in the mock inbox, otherwise it is start-on-demand (real mails).
+const mobileApi = await common(builder.addExecutable('mobile-api', 'func', at('mobile-api', 'src'), ['host', 'start', '--port', String(ports.mobileApi)]), ports.mobileApi)
+  .withEnvironment('SCALEWAY_API_URL', await setting('scaleway', 'scaleway-api-url', `${mockUrl}/scaleway`))
+  .withEnvironment('SCALEWAY_PROJECT_ID', await setting('scaleway', 'scaleway-project-id', 'mock'))
+  .withEnvironment('SCALEWAY_API_KEY', await setting('scaleway', 'scaleway-api-key', 'mock', true))
+  .waitFor(batch);
+if (mocked.has('scaleway')) await mobileApi.waitFor(mocks!);
+else await mobileApi.withExplicitStart();
 
 // --- admin (ASP.NET, config binds env vars: ConnectionStrings__X, SiteEnUrl...) -----------
 // With the maps mock, AzureMapsEndpoint redirects admin's Azure Maps SDK calls to the mock
