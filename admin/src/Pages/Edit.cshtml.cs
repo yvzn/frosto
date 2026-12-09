@@ -63,9 +63,9 @@ public class EditModel(
 			return string.Empty;
 		}
 
-		var siteBaseUrl = "fr".Equals(ValidLocation.lang, StringComparison.OrdinalIgnoreCase)
-			? configuration["SiteFrUrl"]
-			: configuration["SiteEnUrl"];
+		var siteBaseUrl = "en".Equals(ValidLocation.lang, StringComparison.OrdinalIgnoreCase)
+			? configuration["SiteEnUrl"]
+			: configuration["SiteFrUrl"];
 		var baseUrl = siteBaseUrl ?? string.Empty;
 		if (!baseUrl.EndsWith('/'))
 		{
