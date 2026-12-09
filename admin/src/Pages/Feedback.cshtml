@@ -35,8 +35,12 @@
 	</div>
 }
 
+@{
+	var canArchiveAny = Model.Feedback.Any(x => !x.Archived && !x.HasPendingWork);
+}
+<div class="d-flex align-items-end justify-content-between flex-wrap gap-2 border-bottom mb-3">
 <nav aria-label="Feedback queues">
-	<ul class="nav nav-tabs mb-3">
+	<ul class="nav nav-tabs border-bottom-0">
 		@foreach (var (value, label) in views)
 		{
 			<li class="nav-item">
@@ -47,11 +51,8 @@
 		}
 	</ul>
 </nav>
-
-@{
-	var canArchiveAny = Model.Feedback.Any(x => !x.Archived && !x.HasPendingWork);
-}
-<div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+<div class="d-flex align-items-center flex-wrap gap-2 pb-2">
+	<span class="text-muted">@Model.Feedback.Count @(Model.Feedback.Count == 1 ? "item" : "items")</span>
 	<form method="get" class="m-0">
 		<input type="hidden" name="view" value="@Model.SelectedView" />
 		<label for="sentiment" class="visually-hidden">Sentiment</label>
@@ -70,7 +71,7 @@
 			<button type="submit" class="btn btn-sm btn-outline-secondary">Archive selected</button>
 		</form>
 	}
-	<span class="text-muted ms-auto">@Model.Feedback.Count @(Model.Feedback.Count == 1 ? "item" : "items")</span>
+</div>
 </div>
 
 @if (Model.Feedback.Count == 0)
