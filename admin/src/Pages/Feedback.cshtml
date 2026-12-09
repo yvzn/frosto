@@ -13,24 +13,26 @@
 		<span class="badge text-bg-success">@Model.PositiveCount positive</span>
 		<span class="badge text-bg-danger">@Model.NegativeCount negative</span>
 	</div>
-	<p class="text-muted">Reply in Outlook, then mark the feedback as replied here. Email addresses are deleted after 30 days by a scheduled job.</p>
 </div>
+<p class="text-muted">Reply in Outlook, then mark it replied here. Emails are deleted after 30 days.</p>
 
-@if (Model.Message != null)
-{
-	<div class="alert alert-success" role="status">@Model.Message</div>
-}
 @if (Model.Error != null)
 {
 	<div class="alert alert-danger" role="alert">@Model.Error</div>
 }
-@if (Model.CanUndoDelete)
+@if (Model.Message != null || Model.CanUndoDelete)
 {
-	<form method="post" asp-page-handler="Undo" class="mb-3">
-		<input type="hidden" name="view" value="@Model.SelectedView" />
-		<input type="hidden" name="sentiment" value="@Model.SelectedSentiment" />
-		<button class="btn btn-link p-0" type="submit">Undo feedback deletion</button>
-	</form>
+	<div class="alert alert-success d-flex align-items-center gap-3" role="status">
+		<span>@(Model.Message ?? "Feedback deleted.")</span>
+		@if (Model.CanUndoDelete)
+		{
+			<form method="post" asp-page-handler="Undo" class="m-0">
+				<input type="hidden" name="view" value="@Model.SelectedView" />
+				<input type="hidden" name="sentiment" value="@Model.SelectedSentiment" />
+				<button class="btn btn-link p-0 align-baseline" type="submit">Undo delete</button>
+			</form>
+		}
+	</div>
 }
 
 <nav aria-label="Feedback queues">
@@ -45,27 +47,45 @@
 		}
 	</ul>
 </nav>
-<form method="get" class="mb-3">
-	<input type="hidden" name="view" value="@Model.SelectedView" />
-	<label for="sentiment" class="form-label">Sentiment</label>
-	<select id="sentiment" name="sentiment" class="form-select w-auto" onchange="this.form.submit()">
-		<option value="">All sentiments</option>
-		<option value="positive" selected="@(Model.SelectedSentiment == "positive")">Positive</option>
-		<option value="negative" selected="@(Model.SelectedSentiment == "negative")">Negative</option>
-	</select>
-	<noscript><button type="submit" class="btn btn-secondary mt-2">Filter</button></noscript>
-</form>
 
-<form id="bulk-archive" method="post" asp-page-handler="ArchiveSelected">
-	<input type="hidden" name="view" value="@Model.SelectedView" />
-	<input type="hidden" name="sentiment" value="@Model.SelectedSentiment" />
-	<button type="submit" class="btn btn-outline-secondary mb-2">Archive selected</button>
-</form>
+@{
+	var canArchiveAny = Model.Feedback.Any(x => !x.Archived && !x.HasPendingWork);
+}
+<div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+	<form method="get" class="m-0">
+		<input type="hidden" name="view" value="@Model.SelectedView" />
+		<label for="sentiment" class="visually-hidden">Sentiment</label>
+		<select id="sentiment" name="sentiment" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+			<option value="">All sentiments</option>
+			<option value="positive" selected="@(Model.SelectedSentiment == "positive")">Positive</option>
+			<option value="negative" selected="@(Model.SelectedSentiment == "negative")">Negative</option>
+		</select>
+		<noscript><button type="submit" class="btn btn-secondary btn-sm mt-2">Filter</button></noscript>
+	</form>
+	@if (canArchiveAny)
+	{
+		<form id="bulk-archive" method="post" asp-page-handler="ArchiveSelected" class="m-0">
+			<input type="hidden" name="view" value="@Model.SelectedView" />
+			<input type="hidden" name="sentiment" value="@Model.SelectedSentiment" />
+			<button type="submit" class="btn btn-sm btn-outline-secondary">Archive selected</button>
+		</form>
+	}
+	<span class="text-muted ms-auto">@Model.Feedback.Count @(Model.Feedback.Count == 1 ? "item" : "items")</span>
+</div>
+
+@if (Model.Feedback.Count == 0)
+{
+	<p class="text-muted">No feedback in this view.</p>
+}
+else
+{
 <div class="table-responsive">
 	<table class="table table-striped align-middle">
-		<caption>@Model.Feedback.Count items</caption>
 		<thead>
-			<tr><th scope="col">Select</th><th scope="col">Date</th><th scope="col">Feedback</th><th scope="col">Contact</th><th scope="col">Status and actions</th></tr>
+			<tr>
+				@if (canArchiveAny) { <th scope="col"><span class="visually-hidden">Select</span></th> }
+				<th scope="col">Feedback</th><th scope="col">Contact</th><th scope="col">Status and actions</th>
+			</tr>
 		</thead>
 		<tbody>
 		@foreach (var item in Model.Feedback)
@@ -73,24 +93,27 @@
 			row++;
 			var triageForm = $"triage-{row}";
 			<tr>
+				@if (canArchiveAny)
+				{
+					<td>
+						@if (!item.Archived && !item.HasPendingWork)
+						{
+							<input type="checkbox" name="ids" value="@item.Id" form="bulk-archive" aria-label="Select feedback @row for archive" />
+						}
+					</td>
+				}
 				<td>
-					@if (!item.Archived && !item.HasPendingWork)
-					{
-						<input type="checkbox" name="ids" value="@item.Id" form="bulk-archive" aria-label="Select feedback @row for archive" />
-					}
-				</td>
-				<td>@item.SubmittedAt?.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</td>
-				<td>
-					<strong>@item.Sentiment</strong>
 					@if (string.IsNullOrWhiteSpace(item.Text))
 					{
-						<div class="text-muted">No comment</div>
+						<div class="fs-5 text-muted">No comment</div>
 					}
 					else
 					{
-						<div style="white-space: pre-wrap">@item.Text</div>
+						<div class="fs-5" style="white-space: pre-wrap">@item.Text</div>
 					}
-					<small class="text-muted">@item.Source · @item.Language
+					<small class="text-muted">
+						<span class="@(item.Sentiment == "positive" ? "text-success" : "text-danger")">@item.Sentiment</span> ·
+						@item.SubmittedAt?.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC · @item.Source · @item.Language
 						@if (!string.IsNullOrEmpty(item.LocationPartitionKey) && !string.IsNullOrEmpty(item.LocationRowKey))
 						{
 							<a asp-page="/Edit" asp-route-id="@((item.LocationPartitionKey, item.LocationRowKey).ToId())">@item.LocationPartitionKey / @item.LocationRowKey</a>
@@ -100,11 +123,11 @@
 				<td>
 					@if (item.CanContact)
 					{
-						<span>@item.Email</span><br /><small>Consent: Yes</small>
+						<span>@item.Email</span>
 					}
 					else
 					{
-						<span class="text-muted">Contact unavailable (email or consent missing)</span>
+						<span class="text-muted">No contact</span>
 					}
 				</td>
 				<td>
@@ -116,53 +139,61 @@
 					</div>
 					@if (item.NeedsTriage)
 					{
-						<form id="@triageForm" method="post" asp-page-handler="Update" class="mb-2">
+						<form id="@triageForm" method="post" asp-page-handler="Update" class="d-flex flex-wrap align-items-center gap-2">
 							<input type="hidden" name="id" value="@item.Id" />
 							<input type="hidden" name="action" value="triage" />
 							<input type="hidden" name="view" value="@Model.SelectedView" />
 							<input type="hidden" name="sentiment" value="@Model.SelectedSentiment" />
-							<label class="me-2"><input type="checkbox" name="needsReply" value="true" /> Needs reply</label>
-							<label class="me-2"><input type="checkbox" name="saveIdea" value="true" /> Save idea</label>
-							<button type="submit" class="btn btn-sm btn-primary">Save triage</button>
+							<label><input type="checkbox" name="needsReply" value="true" /> Needs reply</label>
+							<label><input type="checkbox" name="saveIdea" value="true" /> Save idea</label>
+							<button type="submit" class="btn btn-sm btn-primary">Save</button>
 						</form>
 					}
-					<form method="post" asp-page-handler="Update" class="d-flex flex-wrap gap-1">
+					else
+					{
+					<form method="post" asp-page-handler="Update" class="d-flex flex-wrap align-items-center gap-1">
 						<input type="hidden" name="id" value="@item.Id" />
 						<input type="hidden" name="view" value="@Model.SelectedView" />
 						<input type="hidden" name="sentiment" value="@Model.SelectedSentiment" />
 						@if (item.Archived)
 						{
-							<button class="btn btn-sm btn-outline-secondary" name="action" value="restore">Restore</button>
+							<button class="btn btn-sm btn-primary" name="action" value="restore">Restore</button>
 						}
 						else
 						{
-							@if (item.Triaged && item.Reply != ReplyState.NeedsReply) { <button class="btn btn-sm btn-outline-secondary" name="action" value="needReply">Needs reply</button> }
-							@if (item.Reply == ReplyState.NeedsReply)
-							{
-								<button class="btn btn-sm btn-outline-primary" name="action" value="replied">Mark replied</button>
-								<button class="btn btn-sm btn-outline-secondary" name="action" value="cancelReply">Cancel reply</button>
-							}
-							@if (item.Triaged && item.Idea != IdeaState.Saved) { <button class="btn btn-sm btn-outline-secondary" name="action" value="saveIdea">Save idea</button> }
-							@if (item.Idea == IdeaState.Saved)
-							{
-								<button class="btn btn-sm btn-outline-primary" name="action" value="ideaDone">Done</button>
-								<button class="btn btn-sm btn-outline-secondary" name="action" value="wontFix">Won't fix</button>
-								<button class="btn btn-sm btn-outline-secondary" name="action" value="cancelIdea">Cancel idea</button>
-							}
+							@if (item.Reply == ReplyState.NeedsReply) { <button class="btn btn-sm btn-primary" name="action" value="replied">Mark replied</button> }
+							@if (item.Idea == IdeaState.Saved) { <button class="btn btn-sm btn-primary" name="action" value="ideaDone">Done</button> }
 							@if (!item.HasPendingWork) { <button class="btn btn-sm btn-outline-secondary" name="action" value="archive">Archive</button> }
-							else { <small class="text-muted">Resolve or cancel outstanding work before archiving.</small> }
 						}
+						<div class="dropdown">
+							<button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown" data-bs-strategy="fixed" aria-expanded="false" aria-label="More actions">&#8943;</button>
+							<ul class="dropdown-menu">
+								@if (!item.Archived)
+								{
+									@if (item.Triaged && item.Reply != ReplyState.NeedsReply) { <li><button class="dropdown-item" name="action" value="needReply">Needs reply</button></li> }
+									@if (item.Reply == ReplyState.NeedsReply) { <li><button class="dropdown-item" name="action" value="cancelReply">Cancel reply</button></li> }
+									@if (item.Triaged && item.Idea != IdeaState.Saved) { <li><button class="dropdown-item" name="action" value="saveIdea">Save idea</button></li> }
+									@if (item.Idea == IdeaState.Saved)
+									{
+										<li><button class="dropdown-item" name="action" value="wontFix">Won't fix</button></li>
+										<li><button class="dropdown-item" name="action" value="cancelIdea">Cancel idea</button></li>
+									}
+									@if (item.HasPendingWork) { <li><span class="dropdown-item-text text-muted small">Finish or cancel work to archive</span></li> }
+									<li><hr class="dropdown-divider" /></li>
+								}
+								<li><button class="dropdown-item text-danger" type="button" data-bs-toggle="modal"
+										data-bs-target="#delete-feedback-modal" data-feedback-id="@item.Id">Delete…</button></li>
+							</ul>
+						</div>
 					</form>
-					<button class="btn btn-sm btn-outline-danger mt-1" type="button" data-bs-toggle="modal"
-							data-bs-target="#delete-feedback-modal" data-feedback-id="@item.Id">Delete</button>
+					}
 				</td>
 			</tr>
 		}
 		</tbody>
 	</table>
-	@if (Model.Feedback.Count == 0) { <p class="text-muted">No feedback in this view.</p> }
 </div>
-
+}
 <div class="modal fade" id="delete-feedback-modal" tabindex="-1" aria-labelledby="delete-feedback-modal-label" aria-hidden="true">
 	<div class="modal-dialog modal-dialog-centered"><div class="modal-content">
 		<form method="post" asp-page-handler="Delete">
