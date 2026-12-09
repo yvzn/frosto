@@ -48,6 +48,27 @@
 						asp-route-id='@Model.CurrentRequest?.locid'
 						asp-route-requestId='@Model.CurrentRequest?.Id' class="btn btn-success mt-3">Proceed to
 						Unsubscribe</a>
+
+					@if (Model.AutoPlan is { IsPossible: true } plan)
+					{
+						<form method="post" class="mt-3 p-3 border rounded border-success"
+							onsubmit="return confirm('Unsubscribe automatically, send the confirmation mail and discard the request?');">
+							<p class="mb-2"><strong>Automatic unsubscribe</strong> (no ambiguity). This will:</p>
+							<ul>
+								@if (plan.ValidLocation is not null) { <li>Remove the user from valid location @plan.ValidLocation.city (@plan.ValidLocation.country)</li> }
+								@if (plan.Location is not null) { <li>Anonymize the user in location @plan.Location.city (@plan.Location.country)</li> }
+								@if (plan.User is not null) { <li>Anonymize the user record</li> }
+								<li>Send the confirmation mail to @plan.Email (lang: @(string.IsNullOrEmpty(plan.Lang) ? "default" : plan.Lang))</li>
+								<li>Discard this request</li>
+							</ul>
+							<button type="submit" class="btn btn-danger" asp-page-handler="Auto"
+								asp-route-id="@Model.CurrentRequest?.Id">Unsubscribe automatically</button>
+						</form>
+					}
+					else if (Model.AutoPlan is not null)
+					{
+						<p class="text-muted mt-3">Automatic unsubscribe unavailable: @Model.AutoPlan.Reason</p>
+					}
 				}
 				else
 				{
@@ -120,6 +141,33 @@
 	</div>
 }
 
+@if (Model.AutoResult is { } auto)
+{
+	<div class="row mb-5">
+		<div class="col-12">
+			<div class="alert @(auto.UnsubscribeSucceeded ? "alert-success" : "alert-danger")" role="alert">
+				<h4 class="alert-heading">@(auto.UnsubscribeSucceeded ? "Unsubscribed" : "Unsubscribe failed")</h4>
+				<p>@auto.Message</p>
+				@if (auto.UnsubscribeSucceeded)
+				{
+					<p class="mb-0">Confirmation mail: @(auto.MailSent ? "sent" : $"NOT sent ({auto.MailError})")<br />
+						Request: @(auto.RequestDiscarded ? "discarded" : "kept, send the mail manually then discard it")</p>
+				}
+			</div>
+			@if (auto.Changes.Count > 0)
+			{
+				<ul>
+					@foreach (var change in auto.Changes)
+					{
+						<li>@change.EntityType: @change.Action @change.City @change.Country @change.Email</li>
+					}
+				</ul>
+			}
+			<a asp-page="./UnsubscribeRequest" class="btn btn-primary">Back to List</a>
+		</div>
+	</div>
+}
+
 @if (Model.ShowDeletionSummary && Model.DeletedRequest != null)
 {
 	<div class="row mb-5">
@@ -165,7 +213,7 @@
 	</div>
 }
 
-@if (!Model.IsProcessing && !Model.ShowDeletionSummary)
+@if (!Model.IsProcessing && !Model.ShowDeletionSummary && Model.AutoResult is null)
 {
 	<div class="row mb-5">
 		@if (Model.UnsubscribeRequests.Count == 0)
