@@ -166,7 +166,7 @@ else
 							@if (!item.HasPendingWork) { <button class="btn btn-sm btn-outline-secondary" name="action" value="archive">Archive</button> }
 						}
 						<div class="dropdown">
-							<button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown" data-bs-strategy="fixed" aria-expanded="false" aria-label="More actions">&#8943;</button>
+							<button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="More actions">&#8943;</button>
 							<ul class="dropdown-menu">
 								@if (!item.Archived)
 								{
