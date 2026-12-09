@@ -128,6 +128,11 @@ public class FeedbackEntity : EntityBase
     public string? locationPartitionKey { get; set; }
     public string? locationRowKey { get; set; }
     public int? duration { get; set; }
+    public DateTimeOffset? submittedAt { get; set; }
+    public string? triageStatus { get; set; }
+    public string? replyStatus { get; set; }
+    public string? ideaStatus { get; set; }
+    public bool? archived { get; set; }
 }
 
 public class RestrictedEmailDomainEntity : EntityBase

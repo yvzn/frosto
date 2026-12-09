@@ -31,7 +31,7 @@ public class AdminNavViewComponent(
 		var signUps = CountAsync("sign-ups", async () => (await signUpService.GetNewSignUpsAsync(cancellationToken)).Count);
 		var checks = CountAsync("check subscription requests", async () => (await checkSubscriptionService.GetCheckSubscriptionRequestsAsync(cancellationToken)).Count);
 		var unsubscribes = CountAsync("unsubscribe requests", async () => (await unsubscribeRequestService.GetUnsubscribeRequestsAsync(cancellationToken)).Count);
-		var feedback = CountAsync("feedback", async () => (await feedbackService.GetFeedbackAsync(cancellationToken)).Count);
+		var feedback = CountAsync("feedback", async () => (await feedbackService.GetFeedbackAsync(cancellationToken)).Count(x => x.NeedsAttention));
 
 		await Task.WhenAll(signUps, checks, unsubscribes, feedback);
 

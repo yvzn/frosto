@@ -19,12 +19,30 @@ public class PurgeFeedbackEmail(IAzureClientFactory<TableClient> azureClientFact
 
 		await foreach (var entity in feedbackEntities.QueryAsync<FeedbackEntity>(feedback => feedback.email != null))
 		{
-			if (entity.Timestamp is null || entity.Timestamp >= cutoff)
+			var submittedAt = entity.submittedAt ?? entity.Timestamp;
+			if (submittedAt is null || submittedAt >= cutoff)
 			{
 				continue;
 			}
-			entity.email = null;
-			await feedbackEntities.UpdateEntityAsync(entity, entity.ETag, TableUpdateMode.Merge);
+			// Replace a dynamically read entity so removing email preserves unknown columns.
+			var current = await feedbackEntities.GetEntityAsync<TableEntity>(entity.PartitionKey, entity.RowKey);
+			if (!PrepareForPurge(current.Value, cutoff))
+			{
+				continue;
+			}
+			await feedbackEntities.UpdateEntityAsync(current.Value, current.Value.ETag, TableUpdateMode.Replace);
 		}
+	}
+
+	public static bool PrepareForPurge(TableEntity entity, DateTimeOffset cutoff)
+	{
+		if (!entity.TryGetValue("email", out var email) || email is null)
+			return false;
+		var submittedAt = entity.GetDateTimeOffset("submittedAt") ?? entity.Timestamp;
+		if (submittedAt is null || submittedAt >= cutoff)
+			return false;
+		entity["submittedAt"] = submittedAt;
+		entity.Remove("email");
+		return true;
 	}
 }

@@ -49,6 +49,7 @@ public class Feedback
 			locationPartitionKey = ParseOptionalLocationKey(parameters["locationPartitionKey"]),
 			locationRowKey = ParseOptionalLocationKey(parameters["locationRowKey"]),
 			duration = ParseDuration(parameters["duration"]),
+			submittedAt = DateTimeOffset.UtcNow,
 		};
 
 		await feedbackEntities.AddEntityAsync(entity);

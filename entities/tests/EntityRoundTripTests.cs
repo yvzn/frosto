@@ -6,6 +6,28 @@ namespace entities_tests;
 public class EntityRoundTripTests
 {
     [Fact]
+    public void FeedbackEntity_RoundTripsTriageAndSubmissionDate()
+    {
+        var date = DateTimeOffset.Parse("2026-01-02T03:04:05Z");
+        var entity = new FeedbackEntity
+        {
+            PartitionKey = "feedback",
+            RowKey = "one",
+            submittedAt = date,
+            triageStatus = "triaged",
+            replyStatus = "NeedsReply",
+            ideaStatus = "Saved",
+            archived = false,
+        };
+        var tableEntity = entity.ToTableEntity();
+        Assert.Equal(date, tableEntity["submittedAt"]);
+        Assert.Equal("triaged", tableEntity["triageStatus"]);
+        Assert.Equal("NeedsReply", tableEntity["replyStatus"]);
+        Assert.Equal("Saved", tableEntity["ideaStatus"]);
+        Assert.Equal(false, tableEntity["archived"]);
+    }
+
+    [Fact]
     public void LocationEntity_RoundTrips_AllColumns()
     {
         var entity = new LocationEntity
