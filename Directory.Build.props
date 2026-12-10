@@ -1,0 +1,6 @@
+<Project>
+	<!-- Imported by every .NET project of the repository (MSBuild looks for it in parent folders). -->
+	<PropertyGroup>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+	</PropertyGroup>
+</Project>
