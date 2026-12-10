@@ -22,6 +22,9 @@
 		<PackageReference Include="Microsoft.Azure.Functions.Worker.ApplicationInsights" Version="2.51.0" />
 		<PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Tables" Version="1.5.0" />
 		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
+		<!-- Pins the transitive dependency of System.IdentityModel.Tokens.Jwt (10.0.2) to a patched version: GHSA-jhxf-6qff-p2jg.
+		     Remove when a Jwt release depends on 10.0.16 or later. -->
+		<PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="../../weather-forecast/weather-forecast.csproj" />
