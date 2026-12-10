@@ -1,6 +1,8 @@
 # Local orchestration (Aspire TypeScript AppHost)
 
-Runs the local dev stack: `db` (Azurite, plain node process, no docker), `api`, `support`, `batch` (Azure Functions), `admin`, `app`, `site`.
+Runs the local dev stack: `db` (Azurite, plain node process, no docker), `api`, `support`, `batch`, `mobile-api` (Azure Functions), `admin`, `app`, `site`.
+
+Needs Node, the .NET SDK and the Azure Functions Core Tools (`func`) on the `PATH`.
 
 ```bash
 cd apphost
@@ -8,7 +10,14 @@ npm install
 aspire run
 ```
 
-The dashboard URL is printed on start. `api` then `support` start one after the other (shared projects, concurrent builds lock `obj/`). `batch` starts automatically with mocks on; without mocks it would send real mails, so it is started on demand from the dashboard.
+The dashboard URL is printed on start. `batch` starts automatically with mocks on; without mocks it would send real mails, so it is started on demand from the dashboard.
+
+The .NET projects (`api`, `support`, `batch`, `mobile-api`, `admin`) are added with `addDotnetProject`
+(`Aspire.Hosting.Dotnet`). Aspire builds them all first, in one coordinated build with a shared restore, so
+the shared `entities` and `weather-forecast` projects are built once and nothing locks their `obj/` folders.
+Then each runs with `dotnet run`; for the function apps, that starts the Functions host (`func`).
+The AppHost ignores the projects' launch profiles (they keep their own ports for IDE runs) and sets
+ports and arguments itself.
 
 | Resource | URL |
 |---|---|
@@ -36,7 +45,8 @@ What `apphost.mts` wires:
 - **Cross-service URLs** (fixed local ports): `SITE_URL`, `SITE_FR_URL`, `SITE_EN_URL`, `SiteFrUrl`, `SiteEnUrl`,
   `UNSUBSCRIBE_URL`, `WEBSITE_HOSTNAME`, `INTERNAL_PROTOCOL`, and all `VITE_*_URL` of `app` and `site`.
 - **Storage**: `ALERTS_CONNECTION_STRING`, `AzureWebJobsStorage`, `ConnectionStrings__Alerts` -> `UseDevelopmentStorage=true` (Azurite). To use managed identity instead, set `ALERTS_TABLE_ENDPOINT` for `api`, `support`, and `batch`, or `Alerts__TableEndpoint` for `admin`; the endpoint takes precedence over the connection string. `tools` also supports `ALERTS_TABLE_ENDPOINT` with the developer identity from `az login`.
-- **CORS**: `api` and `support` start with `func host start --cors <site fr, site en, app origins>` (the browser calls them cross-origin; in production CORS is an Azure setting). Add a new browser origin to `corsOrigins`.
+- **Ports**: each function app gets `--port <port>` as a Functions host argument; `admin` gets an HTTP endpoint on its port.
+- **CORS**: `api` and `support` get `--cors <site fr, site en, app origins>` as a Functions host argument (the browser calls them cross-origin; in production CORS is an Azure setting). Add a new browser origin to `corsOrigins`.
 - **Functions runtime**: `FUNCTIONS_WORKER_RUNTIME=dotnet-isolated`.
 - **Aspire parameters** for everything environment-specific or secret (below).
 

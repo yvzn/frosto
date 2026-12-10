@@ -7,6 +7,7 @@
     "version": "17.0.0"
   },
   "packages": {
-    "Aspire.Hosting.JavaScript": "17.0.0"
+    "Aspire.Hosting.JavaScript": "17.0.0",
+    "Aspire.Hosting.Dotnet": "17.0.0"
   }
 }
