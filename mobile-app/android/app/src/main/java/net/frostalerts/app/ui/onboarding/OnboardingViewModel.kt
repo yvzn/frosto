@@ -44,6 +44,9 @@ class OnboardingViewModel(private val auth: AuthRepository) : ViewModel() {
 
     fun onCodeChange(value: String) = _state.update { it.copy(code = sanitizeCode(value), codeInvalid = false, error = null) }
 
+    /** Keypad digit typed on a hardware keyboard: appended to the current code, not to a stale copy. */
+    fun appendCodeDigit(digit: Char) = _state.update { it.copy(code = sanitizeCode(it.code + digit), codeInvalid = false, error = null) }
+
     /** Sends the code; calls [onSent] to go to the code screen. */
     fun sendCode(onSent: () -> Unit) {
         val current = _state.value

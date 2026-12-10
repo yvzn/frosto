@@ -45,6 +45,15 @@ class ValidationTest {
     }
 
     @Test
+    fun `numpadDigit maps keypad keys and ignores others`() {
+        assertEquals('0', numpadDigit(android.view.KeyEvent.KEYCODE_NUMPAD_0))
+        assertEquals('7', numpadDigit(android.view.KeyEvent.KEYCODE_NUMPAD_7))
+        assertEquals('9', numpadDigit(android.view.KeyEvent.KEYCODE_NUMPAD_9))
+        assertEquals(null, numpadDigit(android.view.KeyEvent.KEYCODE_7))
+        assertEquals(null, numpadDigit(android.view.KeyEvent.KEYCODE_NUMPAD_ENTER))
+    }
+
+    @Test
     fun `langOf maps French locales to fr and everything else to en`() {
         assertEquals("fr", langOf(Locale.FRANCE))
         assertEquals("fr", langOf(Locale.CANADA_FRENCH))
