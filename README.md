@@ -28,6 +28,8 @@ The application consists in the following components:
 - **api**: _Azure Function App_ that receives the subscription form data
 - **batch**: _Azure Function App_ that fetches weather forecasts and sends notifications
 - **admin**: _ASP.NET_ webapp with admin tools
+- **mobile-api**: _Azure Function App_ used by the Android app (email code sign-in, devices)
+- **mobile-app/android**: native Android app, Kotlin and Jetpack Compose (see [mobile-app/android/README.md](mobile-app/android/README.md) and the [specification](mobile-app/SPEC.md))
 - **e2e**: _Playwright_ end-to-end tests, on the deployed sites and on the local stack (see [e2e/README.md](e2e/README.md))
 
 ## Licensing

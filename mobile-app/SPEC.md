@@ -177,7 +177,7 @@ Firebase does not reliably report uninstalls. The app does the following:
 - Firebase Cloud Messaging. No Firebase Analytics.
 - Play Integrity API.
 - WorkManager for the monthly token refresh and retries of `PUT /me/device`.
-- `minSdk` 23 (Android 6.0): the lowest level still supported by current AndroidX, Compose, Firebase and Google Play services. `targetSdk` = latest required by Google Play.
+- `minSdk` 24 (Android 7.0): required by current Navigation Compose (2.10+); the rest of AndroidX is following. `targetSdk` = latest required by Google Play. `compileSdk` = the level required by the current AndroidX libraries (37 at the time of writing), independent of `targetSdk`.
 - Core library desugaring enabled (for `java.time` below API 26).
 - Android 7.1 and older do not trust the Let's Encrypt root (ISRG Root X1). The current `*.azurewebsites.net` base URL is fine. If `mobile-api` moves to a custom domain, its certificate must chain to a widely trusted root (Azure managed certificates do), or the app must bundle the root through a network security config.
 - French and English resources.
@@ -228,7 +228,8 @@ The app uses the same brands as the websites and emails, by language:
 - The Play Store listing is localized (English default listing + French translation), so the store and the launcher show the same brand for a given device language.
 - The store title has the domain suffix to stand apart from an existing, unrelated "Frost Alert" app in the store. The icon and colors must also be clearly different from that app.
 - The launcher label and the notification header follow the **system** language. They can differ from the in-app language only when the user picks a per-app language different from the system one. This is accepted.
-- The `applicationId` is unique and does not depend on the language.
+- The `applicationId` is **`net.frostalerts.app`** (reverse of the `frostalerts.net` domain used for App Links). It does not depend on the language and can never change once published. The same id is registered in Firebase, the Play Console and the API key restriction (7.1).
+- The debug build uses `applicationIdSuffix = ".debug"`, so it installs next to the release build. `net.frostalerts.app.debug` is registered as a second Android app in the Firebase project.
 
 ### 6.7 Visual design
 

@@ -1,0 +1,49 @@
+trigger:
+  branches:
+    include:
+    - main
+  paths:
+    include:
+    - mobile-app/android
+
+pr:
+  paths:
+    include:
+    - mobile-app/android
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  GRADLE_USER_HOME: $(Pipeline.Workspace)/.gradle
+
+jobs:
+- job: CI
+  steps:
+  - task: JavaToolInstaller@1
+    inputs:
+      versionSpec: '21'
+      jdkArchitectureOption: 'x64'
+      jdkSourceOption: 'PreInstalled'
+  - task: Cache@2
+    inputs:
+      key: 'gradle | "$(Agent.OS)" | mobile-app/android/gradle/libs.versions.toml | mobile-app/android/gradle/wrapper/gradle-wrapper.properties'
+      restoreKeys: |
+        gradle | "$(Agent.OS)"
+      path: $(GRADLE_USER_HOME)
+    displayName: Cache Gradle
+  - script: |
+      chmod +x gradlew
+      ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
+    workingDirectory: mobile-app/android
+    displayName: Build, unit tests and lint
+  - task: PublishTestResults@2
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: 'JUnit'
+      testResultsFiles: 'mobile-app/android/app/build/test-results/**/TEST-*.xml'
+  - task: PublishPipelineArtifact@1
+    inputs:
+      targetPath: 'mobile-app/android/app/build/outputs/apk/debug'
+      publishLocation: 'pipeline'
+      artifact: 'android-debug'

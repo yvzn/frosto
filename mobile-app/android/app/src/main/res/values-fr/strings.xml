@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AlerteGelee</string>
+
+    <!-- Welcome -->
+    <string name="welcome_title">Anticipez les gelées</string>
+    <string name="welcome_body">Recevez gratuitement une alerte lorsque la météo prévoit des températures négatives dans votre ville.</string>
+    <string name="welcome_start">Commencer</string>
+
+    <!-- Email -->
+    <string name="email_title">Votre adresse e-mail</string>
+    <string name="email_body">Nous allons vous envoyer un code à 6 chiffres pour la confirmer.</string>
+    <string name="email_label">E-mail</string>
+    <string name="email_invalid">Saisissez une adresse e-mail valide.</string>
+    <string name="email_consent">J\'accepte la charte d\'utilisation du service.</string>
+    <string name="email_consent_required">Veuillez accepter la charte d\'utilisation.</string>
+    <string name="email_legal_link">Lire la charte d\'utilisation</string>
+    <string name="legal_url">https://www.alertegelee.fr/legal.html</string>
+    <string name="email_send_code">Envoyer le code</string>
+
+    <!-- Code -->
+    <string name="code_title">Saisissez le code</string>
+    <string name="code_body">Nous avons envoyé un code à 6 chiffres à %1$s. Il est valable 10 minutes.</string>
+    <string name="code_label">Code à 6 chiffres</string>
+    <string name="code_verify">Valider</string>
+    <string name="code_invalid">Ce code est invalide ou expiré. Vérifiez-le, ou demandez-en un nouveau.</string>
+    <string name="code_resend">Envoyer un nouveau code</string>
+    <string name="code_resend_in">Envoyer un nouveau code (%1$d s)</string>
+    <string name="code_resent">Un nouveau code a été envoyé.</string>
+    <string name="code_change_email">Changer d\'adresse e-mail</string>
+
+    <!-- Signed in (temporary, until the locations screens) -->
+    <string name="signed_in_title">Vous êtes connecté</string>
+    <string name="signed_in_body">Connecté en tant que %1$s.</string>
+    <string name="signed_in_next">Vos lieux et prévisions apparaîtront ici dans une prochaine version de l\'application.</string>
+    <string name="logout">Se déconnecter</string>
+
+    <!-- Language -->
+    <string name="language_title">Langue</string>
+    <string name="language_system">Comme le téléphone</string>
+
+    <!-- Errors -->
+    <string name="error_network">Pas de connexion au serveur. Vérifiez votre connexion internet et réessayez.</string>
+    <string name="error_generic">Une erreur est survenue. Veuillez réessayer plus tard.</string>
+    <plurals name="error_too_many_requests">
+        <item quantity="one">Trop de tentatives. Réessayez dans %1$d minute.</item>
+        <item quantity="many">Trop de tentatives. Réessayez dans %1$d minutes.</item>
+        <item quantity="other">Trop de tentatives. Réessayez dans %1$d minutes.</item>
+    </plurals>
+
+</resources>
