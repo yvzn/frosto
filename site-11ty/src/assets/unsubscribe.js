@@ -7,7 +7,7 @@ warmUp(import.meta.env.VITE_SUPPORT_URL, document.querySelector('form'));
 var unsubscribeParams = [
 	'user',
 	'email',
-	'id',
+	'locid',
 	'reason',
 	'origin',
 ];

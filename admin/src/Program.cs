@@ -34,6 +34,7 @@ builder.Services.AddScoped<BatchService>();
 builder.Services.AddScoped<GeocodingService>();
 builder.Services.AddScoped<UnsubscribeEmailService>();
 builder.Services.AddScoped<UnsubscribeRequestService>();
+builder.Services.AddScoped<UnsubscribeAutomationService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<MonitoringService>();
 builder.Services.AddScoped<FeedbackService>();

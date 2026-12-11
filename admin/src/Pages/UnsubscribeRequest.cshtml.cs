@@ -7,7 +7,8 @@ namespace admin.Pages;
 
 public class UnsubscribeRequestModel(
 	UnsubscribeRequestService unsubscribeRequestService,
-	JwtValidationService jwtValidationService) : PageModel
+	JwtValidationService jwtValidationService,
+	UnsubscribeAutomationService automationService) : PageModel
 {
 	public IList<Unsubscribe> UnsubscribeRequests { get; private set; } = [];
 
@@ -22,6 +23,8 @@ public class UnsubscribeRequestModel(
 	public bool SignatureValid { get; set; }
 	public Dictionary<string, string> TokenClaims { get; set; } = [];
 	public string? Algorithm { get; set; }
+	public AutoUnsubscribePlan? AutoPlan { get; set; }
+	public AutoUnsubscribeResult? AutoResult { get; set; }
 
 	public async Task OnGetAsync()
 	{
@@ -62,6 +65,44 @@ public class UnsubscribeRequestModel(
 		Algorithm = validationResult.Algorithm;
 		TokenClaims = validationResult.Claims;
 
+		AutoPlan = await automationService.ResolveAsync(TokenClaims["sub"], CurrentRequest.lang, HttpContext.RequestAborted);
+
+		return Page();
+	}
+
+	public async Task<IActionResult> OnPostAutoAsync(string id)
+	{
+		var request = await unsubscribeRequestService.GetUnsubscribeRequestByIdAsync(id, HttpContext.RequestAborted);
+		if (request == null || string.IsNullOrEmpty(request.user))
+		{
+			return RedirectToPage();
+		}
+
+		// Never trust the posted data: re-validate the token and re-resolve the matches
+		var validation = await jwtValidationService.ValidateTokenAsync(request.user, HttpContext.RequestAborted);
+		if (!string.IsNullOrEmpty(validation.Error) || !validation.SignatureValid)
+		{
+			IsProcessing = true;
+			CurrentRequest = request;
+			ErrorMessage = validation.Error ?? "Invalid token.";
+			return Page();
+		}
+
+		var plan = await automationService.ResolveAsync(validation.Claims["sub"], request.lang, HttpContext.RequestAborted);
+		if (!plan.IsPossible)
+		{
+			IsProcessing = true;
+			CurrentRequest = request;
+			SignatureValid = true;
+			Algorithm = validation.Algorithm;
+			TokenClaims = validation.Claims;
+			AutoPlan = plan;
+			ErrorMessage = plan.Reason;
+			return Page();
+		}
+
+		CurrentRequest = request;
+		AutoResult = await automationService.ExecuteAsync(request.Id, plan, HttpContext.RequestAborted);
 		return Page();
 	}
 
