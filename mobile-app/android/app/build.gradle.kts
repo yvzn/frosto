@@ -12,7 +12,8 @@ android {
         applicationId = "net.frostalerts.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
+        // Play refuses a versionCode it has already received: the pipeline passes a growing number (README, Pipeline)
+        versionCode = providers.gradleProperty("frostalert.versionCode").orNull?.toInt() ?: 1
         versionName = "0.1.0"
 
         val apiBaseUrl = providers.gradleProperty("frostalert.apiBaseUrl").get()
@@ -20,11 +21,24 @@ android {
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }
 
+    // Upload key for Google Play (Play App Signing re-signs with the app key). Read from environment variables,
+    // never from the repository: without ANDROID_KEYSTORE_PATH the release build stays unsigned (README, Pipeline).
+    val keystorePath = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
+    val uploadSigning = keystorePath?.let { path ->
+        signingConfigs.create("upload") {
+            storeFile = file(path)
+            storePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").get()
+            keyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").get()
+            keyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD").get()
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
         }
         release {
+            signingConfig = uploadSigning
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

@@ -1,3 +1,7 @@
+# CI: unit tests and lint, on every run.
+# Release: signed Android App Bundle (AAB) for Google Play, on main only. Needs the secure file and the
+# variable group described in README.md (Pipeline).
+
 trigger:
   branches:
     include:
@@ -34,16 +38,62 @@ jobs:
     displayName: Cache Gradle
   - script: |
       chmod +x gradlew
-      ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
+      ./gradlew --no-daemon testDebugUnitTest lintDebug
     workingDirectory: mobile-app/android
-    displayName: Build, unit tests and lint
+    displayName: Unit tests and lint
   - task: PublishTestResults@2
     condition: succeededOrFailed()
     inputs:
       testResultsFormat: 'JUnit'
       testResultsFiles: 'mobile-app/android/app/build/test-results/**/TEST-*.xml'
+
+- job: Release
+  dependsOn: CI
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+  variables:
+  - group: 'android-signing'
+  steps:
+  - task: JavaToolInstaller@1
+    inputs:
+      versionSpec: '21'
+      jdkArchitectureOption: 'x64'
+      jdkSourceOption: 'PreInstalled'
+  - task: Cache@2
+    inputs:
+      key: 'gradle | "$(Agent.OS)" | mobile-app/android/gradle/libs.versions.toml | mobile-app/android/gradle/wrapper/gradle-wrapper.properties'
+      restoreKeys: |
+        gradle | "$(Agent.OS)"
+      path: $(GRADLE_USER_HOME)
+    displayName: Cache Gradle
+  # The secure file name is fixed here: Azure DevOps authorizes secure files when the pipeline is compiled,
+  # before variable groups are available.
+  - task: DownloadSecureFile@1
+    name: uploadKeystore
+    inputs:
+      secureFile: 'frostalert-upload.jks'
+    displayName: Download upload keystore
+  # Build.BuildId grows with every run of the organization: each AAB gets a new versionCode.
+  # Secret variables reach the script only through env.
+  - script: |
+      chmod +x gradlew
+      ./gradlew --no-daemon bundleRelease -Pfrostalert.versionCode=$(Build.BuildId)
+    workingDirectory: mobile-app/android
+    displayName: Build signed release bundle
+    env:
+      ANDROID_KEYSTORE_PATH: $(uploadKeystore.secureFilePath)
+      ANDROID_KEYSTORE_PASSWORD: $(androidKeystorePassword)
+      ANDROID_KEY_ALIAS: $(androidKeyAlias)
+      ANDROID_KEY_PASSWORD: $(androidKeyPassword)
   - task: PublishPipelineArtifact@1
     inputs:
-      targetPath: 'mobile-app/android/app/build/outputs/apk/debug'
+      targetPath: 'mobile-app/android/app/build/outputs/bundle/release'
       publishLocation: 'pipeline'
-      artifact: 'android-debug'
+      artifact: 'android-release'
+    displayName: Publish AAB
+  # R8 mapping: upload it to Play with the AAB so crash stack traces are readable.
+  - task: PublishPipelineArtifact@1
+    inputs:
+      targetPath: 'mobile-app/android/app/build/outputs/mapping/release'
+      publishLocation: 'pipeline'
+      artifact: 'android-release-mapping'
+    displayName: Publish R8 mapping

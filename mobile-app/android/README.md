@@ -22,6 +22,7 @@ Run from `mobile-app/android`:
 ./gradlew installDebug        # build and install on the running emulator or connected phone
 ./gradlew testDebugUnitTest   # unit tests
 ./gradlew lintDebug           # Android lint, report in app/build/reports/
+./gradlew bundleRelease       # release AAB in app/build/outputs/bundle/release/ (signed when the upload key is set, see Pipeline)
 ```
 
 On Windows, use `.\gradlew` from PowerShell.
@@ -109,5 +110,89 @@ adb shell cmd uimode night yes                                                # 
 
 ## Pipeline
 
-[`azure-pipelines.yml`](azure-pipelines.yml) builds the debug APK, runs the unit tests and lint, and publishes
-the APK as the `android-debug` artifact. It runs on changes to `mobile-app/android`.
+[`azure-pipelines.yml`](azure-pipelines.yml) runs on changes to `mobile-app/android`:
+
+| Job | When | What |
+|---|---|---|
+| `CI` | every run (pull requests and `main`) | unit tests (results in the run's Tests tab) and lint |
+| `Release` | `main` only, after `CI` | signed release AAB, published as the `android-release` artifact, and the R8 mapping as `android-release-mapping` |
+
+The `Release` job needs the one-time setup below. Without it, the job fails; `CI` still runs.
+
+### Signing: upload key and Play App Signing
+
+Google Play uses **Play App Signing**: Google keeps the key that signs the app on users' phones, and the pipeline
+signs the AAB with an **upload key**, which only proves to Play that the upload comes from us. If the upload key
+is lost or leaked, Google can reset it (Play Console, *Test and release > App integrity*); the app key never
+changes.
+
+The release build reads the upload key from environment variables, never from the repository
+([`app/build.gradle.kts`](app/build.gradle.kts)):
+
+| Variable | Value |
+|---|---|
+| `ANDROID_KEYSTORE_PATH` | path of the keystore file (`.jks`). Not set: the release build is **unsigned** and Play refuses it |
+| `ANDROID_KEYSTORE_PASSWORD` | keystore password |
+| `ANDROID_KEY_ALIAS` | alias of the key in the keystore |
+| `ANDROID_KEY_PASSWORD` | key password |
+
+`*.jks` and `*.keystore` are git-ignored: never commit the keystore.
+
+### One-time setup
+
+1. **Create the upload keystore** (JDK `keytool`), outside the repository:
+
+   ```bash
+   keytool -genkeypair -v -keystore frostalert-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+   Keep the keystore and its passwords in the team password manager: they are needed again for every new
+   pipeline or machine.
+
+2. **Upload the keystore to Azure DevOps**: *Pipelines > Library > Secure files > + Secure file*, file
+   `frostalert-upload.jks` (the name is fixed in `azure-pipelines.yml`). In its *Pipeline permissions*, allow
+   this pipeline (or approve the access request on its first run).
+
+3. **Create the variable group** `android-signing` (*Pipelines > Library > + Variable group*), with the
+   variables below. Lock the passwords (secret): secret variables reach the build only through the `env` mapping
+   of the build step. In its *Pipeline permissions*, allow this pipeline.
+
+   | Variable | Secret | Value |
+   |---|---|---|
+   | `androidKeystorePassword` | yes | keystore password |
+   | `androidKeyAlias` | no | `upload` (the `-alias` of step 1) |
+   | `androidKeyPassword` | yes | key password (the keystore password, unless another one was given to `keytool`) |
+
+4. **Create the app in the Play Console** (application id `net.frostalerts.app`) and complete the *App content*
+   forms Play asks for before the first release (privacy policy, data safety, target audience, content rating).
+
+5. **Upload the first AAB by hand**: run the pipeline on `main`, download the `android-release` artifact, then in
+   the Play Console *Test and release > Testing > Internal testing > Create new release*, upload the `.aab`.
+   Play enrolls the app in Play App Signing and registers the key of this AAB as the upload key. Add the
+   testers (an email list) in the *Testers* tab and share the opt-in link with them.
+
+### Each release
+
+- **versionCode**: Play refuses a `versionCode` it has already received. The pipeline passes `Build.BuildId`
+  (`-Pfrostalert.versionCode=...`), which grows with every run. Without the property (local builds) it is `1`.
+  Release the newest AAB: an older run has a smaller `versionCode`.
+- **versionName** (`0.1.0`, shown to users): change it by hand in `app/build.gradle.kts`.
+- **Backend**: the release build uses `frostalert.apiBaseUrl` from `gradle.properties` (see
+  [Backend URL](#backend-url)): it must be the production `mobile-api`.
+- **R8 mapping**: the release build is minified. Upload `mapping.txt` from the `android-release-mapping`
+  artifact on the release in the Play Console (*App bundle explorer > Downloads > ReTrace mapping file*), so crash
+  stack traces are readable.
+- Uploads are manual for now. Uploading from the pipeline to the internal testing track would need a Google
+  Cloud service account with access to the Play Console, and works only after the first manual upload.
+
+### Signed build on a developer machine
+
+Set the four variables, then build:
+
+```powershell
+$env:ANDROID_KEYSTORE_PATH = "C:\keys\frostalert-upload.jks"
+$env:ANDROID_KEY_ALIAS = "upload"
+$env:ANDROID_KEYSTORE_PASSWORD = Read-Host "Keystore password"
+$env:ANDROID_KEY_PASSWORD = Read-Host "Key password"
+.\gradlew bundleRelease
+```
