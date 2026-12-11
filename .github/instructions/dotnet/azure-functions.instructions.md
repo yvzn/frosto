@@ -6,10 +6,11 @@ applyTo: "api/**,batch/**,weather-forecast/**"
 
 ## Runtimes & Tooling
 
-- **Target framework:** `net9.0` for all three projects
-- **Azure Functions:** isolated worker model, v4 (`AzureFunctionsVersion=v4`)
-- **.NET SDK required:** 9.0.x (9.0.101 used in CI)
-- **C# language version:** 13.0
+- **Target framework:** `net11.0` for all projects
+- **Azure Functions:** isolated worker model, v4, project SDK `<Project Sdk="Azure.Functions.Sdk">` (version pinned in root `global.json` `msbuild-sdks`; it sets `OutputType` and `AzureFunctionsVersion`, so do not add them or `Microsoft.Azure.Functions.Worker.Sdk`)
+- **.NET SDK required:** 11.0.x (root `global.json`)
+- **C# language version:** 15.0
+- **Package versions:** central, in root `Directory.Packages.props` (no `Version` on `<PackageReference>`)
 - **Nullable reference types:** enabled — always handle nullability correctly
 - `batch/` has **`TreatWarningsAsErrors=true`** — every compiler warning is a build failure
 
@@ -18,7 +19,7 @@ applyTo: "api/**,batch/**,weather-forecast/**"
 ```
 api/
 ├── api.csproj          # Project file; references ../weather-forecast/
-├── api.sln
+├── api.slnx
 ├── host.json           # Azure Functions host config
 ├── local.settings.json # Local only — NEVER commit; gitignored
 └── src/                # Function trigger classes
@@ -55,15 +56,15 @@ Always build from the solution to ensure the shared `weather-forecast` library i
 
 ```bash
 # api
-dotnet restore api/api.sln
-dotnet build api/api.sln --configuration Release
+dotnet restore api/api.slnx
+dotnet build api/api.slnx --configuration Release
 
 # batch
 dotnet restore batch/batch.slnx
 dotnet build batch/batch.slnx --configuration Release
 # batch: fix ALL warnings — TreatWarningsAsErrors=true
 
-# weather-forecast (built transitively via api.sln / batch.sln)
+# weather-forecast (built transitively via api.slnx / batch.slnx)
 # If editing standalone:
 dotnet build weather-forecast/weather-forecast.csproj
 ```

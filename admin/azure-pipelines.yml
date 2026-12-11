@@ -25,7 +25,7 @@ jobs:
   - task: UseDotNet@2
     inputs:
       packageType: 'sdk'
-      version: '10.0.x'
+      version: '11.0.x'
       installationPath: '$(Agent.ToolsDirectory)/dotnet'
   - task: DotNetCoreCLI@2
     inputs:
@@ -41,7 +41,7 @@ jobs:
       arguments: '--no-build --configuration $(buildConfiguration) -r $(buildPlatform) --no-self-contained'
   - task: PublishPipelineArtifact@1
     inputs:
-      targetPath: 'admin/src/bin/$(buildConfiguration)/net10.0/$(buildPlatform)/publish.zip'
+      targetPath: 'admin/src/bin/$(buildConfiguration)/net11.0/$(buildPlatform)/publish.zip'
       publishLocation: 'pipeline'
       artifact: 'admin'
 
