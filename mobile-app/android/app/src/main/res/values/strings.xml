@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FrostAlert</string>
+
+    <!-- Welcome -->
+    <string name="welcome_title">Anticipate frost</string>
+    <string name="welcome_body">Receive a free alert when the weather forecast predicts negative temperatures in your area.</string>
+    <string name="welcome_start">Get started</string>
+
+    <!-- Email -->
+    <string name="email_title">Your email address</string>
+    <string name="email_body">We will send you a 6-digit code to confirm it.</string>
+    <string name="email_label">Email</string>
+    <string name="email_invalid">Enter a valid email address.</string>
+    <string name="email_consent">I accept the terms of use of the service.</string>
+    <string name="email_consent_required">Please accept the terms of use.</string>
+    <string name="email_legal_link">Read the terms of use</string>
+    <string name="legal_url">https://www.frostalert.net/legal.html</string>
+    <string name="email_send_code">Send the code</string>
+
+    <!-- Code -->
+    <string name="code_title">Enter the code</string>
+    <string name="code_body">We sent a 6-digit code to %1$s. It is valid for 10 minutes.</string>
+    <string name="code_label">6-digit code</string>
+    <string name="code_verify">Confirm</string>
+    <string name="code_invalid">This code is invalid or expired. Check it, or ask for a new one.</string>
+    <string name="code_resend">Send a new code</string>
+    <string name="code_resend_in">Send a new code (%1$d s)</string>
+    <string name="code_resent">A new code has been sent.</string>
+    <string name="code_change_email">Change email address</string>
+
+    <!-- Signed in (temporary, until the locations screens) -->
+    <string name="signed_in_title">You are signed in</string>
+    <string name="signed_in_body">Signed in as %1$s.</string>
+    <string name="signed_in_next">Your locations and forecasts will appear here in a next version of the app.</string>
+    <string name="logout">Log out</string>
+
+    <!-- Language -->
+    <string name="language_title">Language</string>
+    <string name="language_system">Same as the phone</string>
+    <string name="language_en" translatable="false">English</string>
+    <string name="language_fr" translatable="false">Français</string>
+
+    <!-- Errors -->
+    <string name="error_network">No connection to the server. Check your internet connection and try again.</string>
+    <string name="error_generic">Something went wrong. Please try again later.</string>
+    <plurals name="error_too_many_requests">
+        <item quantity="one">Too many attempts. Try again in %1$d minute.</item>
+        <item quantity="other">Too many attempts. Try again in %1$d minutes.</item>
+    </plurals>
+
+</resources>

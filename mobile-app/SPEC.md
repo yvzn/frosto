@@ -177,7 +177,7 @@ Firebase does not reliably report uninstalls. The app does the following:
 - Firebase Cloud Messaging. No Firebase Analytics.
 - Play Integrity API.
 - WorkManager for the monthly token refresh and retries of `PUT /me/device`.
-- `minSdk` 23 (Android 6.0): the lowest level still supported by current AndroidX, Compose, Firebase and Google Play services. `targetSdk` = latest required by Google Play.
+- `minSdk` 24 (Android 7.0): required by current Navigation Compose (2.10+); the rest of AndroidX is following. `targetSdk` = latest required by Google Play. `compileSdk` = the level required by the current AndroidX libraries (37 at the time of writing), independent of `targetSdk`.
 - Core library desugaring enabled (for `java.time` below API 26).
 - Android 7.1 and older do not trust the Let's Encrypt root (ISRG Root X1). The current `*.azurewebsites.net` base URL is fine. If `mobile-api` moves to a custom domain, its certificate must chain to a widely trusted root (Azure managed certificates do), or the app must bundle the root through a network security config.
 - French and English resources.
@@ -208,6 +208,43 @@ Firebase does not reliably report uninstalls. The app does the following:
 - `401` from `mobile-api` → clear local data and go back to the welcome screen.
 - `installId`: random UUID created on first launch, kept until uninstall.
 
+### 6.5 Localization
+
+- String resources in `values/strings.xml` (**English, default** for any other system language) and `values-fr/strings.xml`. No hard-coded strings in Compose code. Use `plurals` for counts (nights, locations).
+- Dates and numbers are formatted with the current locale (`java.time`, available below API 26 through desugaring).
+- By default the app follows the system language. Settings offers a per-app language choice (system / français / English) through `AppCompatDelegate.setApplicationLocales` and `res/xml/locales_config.xml` (native on Android 13+, backported by AppCompat below).
+- `lang` sent to `mobile-api` is the language the app is currently displayed in. On any language change, the app calls `PUT /me/device` again so that push texts and emails follow.
+- The temperature unit comes from each location (chosen at signup), never from the locale.
+
+### 6.6 App name and store listing
+
+The app uses the same brands as the websites and emails, by language:
+
+| | English (default) | French |
+|---|---|---|
+| Launcher label (`app_name`) | FrostAlert | AlerteGelee |
+| Play Store title | FrostAlert.net | AlerteGelee.fr |
+
+- The Play Store listing is localized (English default listing + French translation), so the store and the launcher show the same brand for a given device language.
+- The store title has the domain suffix to stand apart from an existing, unrelated "Frost Alert" app in the store. The icon and colors must also be clearly different from that app.
+- The launcher label and the notification header follow the **system** language. They can differ from the in-app language only when the user picks a per-app language different from the system one. This is accepted.
+- The `applicationId` is **`net.frostalerts.app`** (reverse of the `frostalerts.net` domain used for App Links). It does not depend on the language and can never change once published. The same id is registered in Firebase, the Play Console and the API key restriction (7.1).
+- The debug build uses `applicationIdSuffix = ".debug"`, so it installs next to the release build. `net.frostalerts.app.debug` is registered as a second Android app in the Firebase project.
+
+### 6.7 Visual design
+
+The app follows the look of the website (Bootstrap 5.3 defaults, snowflake favicon, unDraw illustrations), adapted to Material 3.
+
+- **Colors**: Material 3 scheme generated (Material Theme Builder) from the website's primary blue `#0d6efd` as seed. The ice blue `#8bb7f9` used in the website illustrations is the tertiary color, used for illustrations and frost highlights.
+- **Dynamic color** (Material You, wallpaper-based): off. The app always shows its brand colors.
+- **Dark theme**: light and dark schemes from the same seed. The app follows the system setting.
+- **Typography**: Material 3 default type scale with the system font (Roboto), like the website's system font stack. No bundled font.
+- **App icon**: the website snowflake (`site-11ty/src/assets/asset/favicon.svg`) in white on the primary blue. Adaptive icon (foreground + background layers) and a monochrome layer for Android 13+ themed icons. It must be clearly different from the existing "Frost Alert" app icon (6.6).
+- **Notification small icon**: the same snowflake, white on transparent.
+- **Illustrations**: the unDraw illustrations already used on the website (same license), on the Welcome, Pending and empty screens, with the ice blue accent.
+- **Frost nights**: on the locations and detail screens, nights at or below the threshold are highlighted with the tertiary color **and** a snowflake icon, never by color alone (accessibility).
+- All colors, type and shapes live in `ui/theme/` (`Color.kt`, `Type.kt`, `Theme.kt`). Screens never use hard-coded colors.
+
 ## 7. Security and privacy
 
 - A location's keys are never shown to the user and are not needed by the app.
@@ -236,8 +273,7 @@ Firebase does not reliably report uninstalls. The app does the following:
 
 ## 9. Open questions
 
-None at this time.
-
+- Trademark check before publishing: search "Frost Alert" / "FrostAlert" and "Alerte Gelée" / "AlerteGelee" in TMview (EUIPO) and INPI, and check that no "AlerteGelee" app already exists in the store (6.6).
 ## 10. Out of scope
 
 - Switching from email + push to push only from the app settings (existing users keep both).
