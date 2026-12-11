@@ -162,34 +162,41 @@ const mocks = mocked.size
       .withUrl(`${mockUrl}/`, { displayText: 'Mock mail inbox' })
   : undefined;
 
-// --- Azure Functions: `func host start` on fixed ports. api then support start one after the other:
-// they share ../entities and ../weather-forecast, concurrent builds lock their obj/ files.
-// batch starts last. With mocks it starts automatically (mails go to the mock inbox, the e2e tests need it);
-// without mocks it would send real mails, so it stays start-on-demand.
-const common = (r: ReturnType<typeof builder.addExecutable>, port: number) =>
-  r
+// --- .NET projects (Aspire.Hosting.Dotnet): Aspire builds them all before starting them, in one coordinated
+// build with a shared restore, then runs each with `dotnet run`. The shared ../entities and ../weather-forecast
+// are built once, so the function apps no longer need to start one after the other to avoid locked obj/ files.
+// Launch profiles are for IDE runs (their own ports): the AppHost ignores them and sets ports itself.
+const dotnetProject = (name: string, ...projectPath: string[]) =>
+  builder.addDotnetProject(name, at(...projectPath), { excludeLaunchProfile: true, excludeKestrelEndpoints: true });
+
+// --- Azure Functions (isolated worker): `dotnet run` starts the Functions host (Core Tools `func` must be
+// installed); the arguments go to it, like the `commandLineArgs` of a launch profile.
+const functionApp = (name: string, port: number, projectPath: string[], hostArgs: string[] = []) =>
+  dotnetProject(name, ...projectPath)
+    .withArgs(['--port', String(port), ...hostArgs])
     .withHttpEndpoint({ port, targetPort: port, isProxied: false })
     .withHttpHealthCheck({ path: '/api/healthz' })
     .withEnvironment('FUNCTIONS_WORKER_RUNTIME', 'dotnet-isolated')
     .withEnvironment('AzureWebJobsStorage', devStorage)
-    .withEnvironment('ALERTS_CONNECTION_STRING', devStorage);
+    .withEnvironment('ALERTS_CONNECTION_STRING', devStorage)
+    .waitFor(db);
 
-const api = await common(builder.addExecutable('api', 'func', at('api'), ['host', 'start', '--port', String(ports.api), '--cors', corsOrigins]), ports.api)
+const api = await functionApp('api', ports.api, ['api', 'api.csproj'], ['--cors', corsOrigins])
   .withEnvironment('SITE_URL', url.siteFr)
   .withEnvironment('SITE_EN_URL', url.siteEn)
-  .withEnvironment('OPEN_METEO_API_URL', openMeteoApiUrl)
-  .waitFor(db);
+  .withEnvironment('OPEN_METEO_API_URL', openMeteoApiUrl);
 if (mocks) await api.waitFor(mocks);
 
-const support = await common(builder.addExecutable('support', 'func', at('support'), ['host', 'start', '--port', String(ports.support), '--cors', corsOrigins]), ports.support)
+await functionApp('support', ports.support, ['support', 'support.csproj'], ['--cors', corsOrigins])
   .withEnvironment('SITE_FR_URL', url.siteFr)
-  .withEnvironment('SITE_EN_URL', url.siteEn)
-  .waitFor(api);
+  .withEnvironment('SITE_EN_URL', url.siteEn);
 
+// batch: with mocks it starts automatically (mails go to the mock inbox, the e2e tests need it);
+// without mocks it would send real mails, so it stays start-on-demand.
 // With the smtp mock: batch and admin talk to the fake SMTP server on localhost:465 (any login).
 // With another mock but not smtp: placeholder values so they start (the smtp channel would fail).
 const smtp = mocked.has('smtp');
-const batch = await common(builder.addExecutable('batch', 'func', at('batch', 'src'), ['host', 'start', '--port', String(ports.batch)]), ports.batch)
+const batch = await functionApp('batch', ports.batch, ['batch', 'src', 'batch.csproj'])
   .withEnvironment('SITE_FR_URL', url.siteFr)
   .withEnvironment('SITE_EN_URL', url.siteEn)
   .withEnvironment('UNSUBSCRIBE_URL', `${url.support}/api/unsubscribe`)
@@ -204,18 +211,16 @@ const batch = await common(builder.addExecutable('batch', 'func', at('batch', 's
   .withEnvironment('DKIM_PRIVATE_KEY_PATH', dkim?.privateKey ?? '')
   .withEnvironment('SCALEWAY_API_URL', await setting('scaleway', 'scaleway-api-url', `${mockUrl}/scaleway`))
   .withEnvironment('SCALEWAY_PROJECT_ID', await setting('scaleway', 'scaleway-project-id', 'mock'))
-  .withEnvironment('SCALEWAY_API_KEY', await setting('scaleway', 'scaleway-api-key', 'mock', true))
-  .waitFor(support);
+  .withEnvironment('SCALEWAY_API_KEY', await setting('scaleway', 'scaleway-api-key', 'mock', true));
 if (mocks) await batch.waitFor(mocks);
 else await batch.withExplicitStart();
 
 // --- mobile-api (backend of the Android app; no CORS: native app). Sends code emails through Scaleway:
 // with MOCKS=scaleway they land in the mock inbox, otherwise it is start-on-demand (real mails).
-const mobileApi = await common(builder.addExecutable('mobile-api', 'func', at('mobile-api', 'src'), ['host', 'start', '--port', String(ports.mobileApi)]), ports.mobileApi)
+const mobileApi = await functionApp('mobile-api', ports.mobileApi, ['mobile-api', 'src', 'mobile-api.csproj'])
   .withEnvironment('SCALEWAY_API_URL', await setting('scaleway', 'scaleway-api-url', `${mockUrl}/scaleway`))
   .withEnvironment('SCALEWAY_PROJECT_ID', await setting('scaleway', 'scaleway-project-id', 'mock'))
-  .withEnvironment('SCALEWAY_API_KEY', await setting('scaleway', 'scaleway-api-key', 'mock', true))
-  .waitFor(batch);
+  .withEnvironment('SCALEWAY_API_KEY', await setting('scaleway', 'scaleway-api-key', 'mock', true));
 if (mocked.has('scaleway')) await mobileApi.waitFor(mocks!);
 else await mobileApi.withExplicitStart();
 
@@ -223,8 +228,10 @@ else await mobileApi.withExplicitStart();
 // With the maps mock, AzureMapsEndpoint redirects admin's Azure Maps SDK calls to the mock
 // (optional admin setting; unset = real Azure Maps). The browser map widgets still load the real
 // Azure Maps web SDK and need a real key: with the mock they do not render.
-const admin = builder
-  .addProject('admin', at('admin', 'src', 'admin.csproj'), { launchProfileOrOptions: 'http' })
+// Same port as its "http" launch profile, set here since the AppHost ignores launch profiles.
+const admin = dotnetProject('admin', 'admin', 'src', 'admin.csproj')
+  .withHttpEndpoint({ port: ports.admin, targetPort: ports.admin, isProxied: false })
+  .withEnvironment('ASPNETCORE_ENVIRONMENT', 'Development')
   .withEnvironment('ConnectionStrings__Alerts', devStorage)
   .withEnvironment('ConnectionStrings__AzureMaps', await setting('maps', 'azure-maps-connection-string', 'mock', true))
   .withEnvironment('ConnectionStrings__Smtp', smtp ? 'mock:mock@localhost' : mocked.size ? 'mock' : await param('admin-smtp-connection-string', true))
