@@ -1,0 +1,42 @@
+<Project>
+	<PropertyGroup>
+		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+		<CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+	</PropertyGroup>
+	<ItemGroup Label="Azure">
+		<PackageVersion Include="Azure.Data.Tables" Version="12.13.0" />
+		<PackageVersion Include="Azure.Identity" Version="1.21.0" />
+		<PackageVersion Include="Azure.Maps.Search" Version="2.0.0-beta.5" />
+		<PackageVersion Include="Azure.Maps.TimeZones" Version="1.0.0-beta.1" />
+		<PackageVersion Include="Microsoft.Extensions.Azure" Version="1.14.1" />
+	</ItemGroup>
+	<ItemGroup Label="Azure Functions">
+		<PackageVersion Include="Microsoft.ApplicationInsights.WorkerService" Version="2.23.0" />
+		<PackageVersion Include="Microsoft.Azure.Functions.Worker" Version="2.52.0" />
+		<PackageVersion Include="Microsoft.Azure.Functions.Worker.ApplicationInsights" Version="2.51.0" />
+		<PackageVersion Include="Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore" Version="2.1.1" />
+		<PackageVersion Include="Microsoft.Azure.Functions.Worker.Extensions.Tables" Version="1.5.0" />
+		<PackageVersion Include="Microsoft.Azure.Functions.Worker.Extensions.Timer" Version="4.3.1" />
+	</ItemGroup>
+	<ItemGroup Label="Microsoft.Extensions">
+		<PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="11.0.1" />
+		<PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
+		<PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+	</ItemGroup>
+	<ItemGroup Label="Libraries">
+		<PackageVersion Include="MailKit" Version="4.18.2" />
+		<PackageVersion Include="Polly.Core" Version="8.8.1" />
+		<PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
+	</ItemGroup>
+	<ItemGroup Label="Transitive pins (security)">
+		<!-- System.IdentityModel.Tokens.Jwt (up to 8.25.0) depends on 10.0.2: GHSA-jhxf-6qff-p2jg. Remove when a Jwt release depends on a patched version. -->
+		<PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+	</ItemGroup>
+	<ItemGroup Label="Tests">
+		<PackageVersion Include="coverlet.collector" Version="10.1.1" />
+		<PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+		<PackageVersion Include="Moq" Version="4.20.72" />
+		<PackageVersion Include="xunit" Version="2.9.3" />
+		<PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+	</ItemGroup>
+</Project>
