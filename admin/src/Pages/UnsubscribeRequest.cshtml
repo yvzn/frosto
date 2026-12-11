@@ -48,27 +48,6 @@
 						asp-route-id='@Model.CurrentRequest?.locid'
 						asp-route-requestId='@Model.CurrentRequest?.Id' class="btn btn-success mt-3">Proceed to
 						Unsubscribe</a>
-
-					@if (Model.AutoPlan is { IsPossible: true } plan)
-					{
-						<form method="post" class="mt-3 p-3 border rounded border-success"
-							onsubmit="return confirm('Unsubscribe automatically, send the confirmation mail and discard the request?');">
-							<p class="mb-2"><strong>Automatic unsubscribe</strong> (no ambiguity). This will:</p>
-							<ul>
-								@if (plan.ValidLocation is not null) { <li>Remove the user from valid location @plan.ValidLocation.city (@plan.ValidLocation.country)</li> }
-								@if (plan.Location is not null) { <li>Anonymize the user in location @plan.Location.city (@plan.Location.country)</li> }
-								@if (plan.User is not null) { <li>Anonymize the user record</li> }
-								<li>Send the confirmation mail to @plan.Email (lang: @(string.IsNullOrEmpty(plan.Lang) ? "default" : plan.Lang))</li>
-								<li>Discard this request</li>
-							</ul>
-							<button type="submit" class="btn btn-danger" asp-page-handler="Auto"
-								asp-route-id="@Model.CurrentRequest?.Id">Unsubscribe automatically</button>
-						</form>
-					}
-					else if (Model.AutoPlan is not null)
-					{
-						<p class="text-muted mt-3">Automatic unsubscribe unavailable: @Model.AutoPlan.Reason</p>
-					}
 				}
 				else
 				{
@@ -134,6 +113,27 @@
 						asp-route-requestId='@Model.CurrentRequest?.Id' class="btn btn-success mt-3">Proceed to
 						Unsubscribe</a>
 				}
+			}
+
+			@if (Model.AutoPlan is { IsPossible: true } plan)
+			{
+				<form method="post" class="mt-3 p-3 border rounded border-success"
+					onsubmit="return confirm('Unsubscribe automatically, send the confirmation mail and discard the request?');">
+					<p class="mb-2"><strong>Automatic unsubscribe</strong> (no ambiguity). This will:</p>
+					<ul>
+						@if (plan.ValidLocation is not null) { <li>Remove the user from valid location @plan.ValidLocation.city (@plan.ValidLocation.country)</li> }
+						@if (plan.Location is not null) { <li>Anonymize the user in location @plan.Location.city (@plan.Location.country)</li> }
+						@if (plan.User is not null) { <li>Anonymize the user record</li> }
+						<li>Send the confirmation mail to @plan.Email (lang: @(string.IsNullOrEmpty(plan.Lang) ? "default" : plan.Lang))</li>
+						<li>Discard this request</li>
+					</ul>
+					<button type="submit" class="btn btn-danger" asp-page-handler="Auto"
+						asp-route-id="@Model.CurrentRequest?.Id">Unsubscribe automatically</button>
+				</form>
+			}
+			else if (Model.AutoPlan is not null)
+			{
+				<p class="text-muted mt-3">Automatic unsubscribe unavailable: @Model.AutoPlan.Reason</p>
 			}
 
 			<a asp-page="./UnsubscribeRequest" class="btn btn-outline-secondary mt-3">Back to List</a>
