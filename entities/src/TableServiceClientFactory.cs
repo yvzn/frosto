@@ -11,7 +11,7 @@ public static class TableServiceClientFactory
 		string? tableEndpoint,
 		string? connectionString)
 	{
-		services.AddSingleton(_ => Create(tableEndpoint, connectionString));
+		services.AddSingleton(Create(tableEndpoint, connectionString));
 		return services;
 	}
 
@@ -24,7 +24,9 @@ public static class TableServiceClientFactory
 
 		if (string.IsNullOrWhiteSpace(connectionString))
 		{
-			throw new InvalidOperationException("Table storage endpoint or connection string must be configured.");
+			throw new InvalidOperationException(
+				"Table storage configuration is missing. Set the table endpoint for managed identity, " +
+				"or a connection string for local development with Azurite.");
 		}
 
 		return new TableServiceClient(connectionString);
