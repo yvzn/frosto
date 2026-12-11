@@ -182,6 +182,9 @@ The release build reads the upload key from environment variables, never from th
 - **R8 mapping**: the release build is minified. Upload `mapping.txt` from the `android-release-mapping`
   artifact on the release in the Play Console (*App bundle explorer > Downloads > ReTrace mapping file*), so crash
   stack traces are readable.
+- **Native debug symbols**: release AABs include available full symbols for Play to use automatically. Symbols
+  already stripped from third-party libraries cannot be recovered; build with `--info` to check for stripped
+  native debug metadata. This does not add symbols to releases already uploaded.
 - Uploads are manual for now. Uploading from the pipeline to the internal testing track would need a Google
   Cloud service account with access to the Play Console, and works only after the first manual upload.
 
