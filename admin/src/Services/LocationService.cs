@@ -244,9 +244,21 @@ public partial class LocationService(IAzureClientFactory<TableClient> azureClien
 		var cityQuery = city.Trim();
 		var countryQuery = country.Trim();
 
-		await foreach (var validLocationEntity in _validLocationTableClient.QueryAsync<LocationEntity>(e => e.city == cityQuery && e.country == countryQuery, cancellationToken: cancellationToken))
+		if (cityQuery.Length == 0 || countryQuery.Length == 0)
 		{
-			return EntityToModel(validLocationEntity);
+			return default;
+		}
+
+		// Table Storage comparisons are case-sensitive: query on the (capitalized) partition key,
+		// then match the city case-insensitively so "Lissac-Sur-Couze " == "Lissac-sur-Couze".
+		var partitionKey = Capitalize(countryQuery);
+
+		await foreach (var validLocationEntity in _validLocationTableClient.QueryAsync<LocationEntity>(e => e.PartitionKey == partitionKey, cancellationToken: cancellationToken))
+		{
+			if (string.Equals(validLocationEntity.city?.Trim(), cityQuery, StringComparison.OrdinalIgnoreCase))
+			{
+				return EntityToModel(validLocationEntity);
+			}
 		}
 		return default;
 	}
