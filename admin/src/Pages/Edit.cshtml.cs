@@ -52,7 +52,18 @@ public class EditModel(
 		_logger.LogInformation("Saving valid location {LocationId}", ValidLocation?.Id);
 		var savedId = await _locationService.UpdateValidLocationAsync(ValidLocation, HttpContext.RequestAborted);
 
-		TempData.SetStatusMessage($"Updated {ValidLocation?.city} ({ValidLocation?.RowKey}).");
+		// A new country changes the location id, which leaves the location without a batch
+		if (!string.Equals(savedId, ValidLocation?.Id, StringComparison.OrdinalIgnoreCase))
+		{
+			TempData.SetStatusMessage(
+				$"Updated {ValidLocation?.city} ({ValidLocation?.RowKey}). Next step: assign the location to a batch, since its country changed.",
+				"Configure batches",
+				Url.Page("./Batch"));
+		}
+		else
+		{
+			TempData.SetStatusMessage($"Updated {ValidLocation?.city} ({ValidLocation?.RowKey}).");
+		}
 		return RedirectToPage("./Edit", new { id = savedId });
 	}
 

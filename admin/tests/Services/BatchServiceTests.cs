@@ -22,7 +22,7 @@ public class BatchServiceTests
 		Assert.Equal(0, result);
 		Assert.Empty(fixture.UpsertedAssignments);
 		fixture.LocationBatchClient.Verify(
-			client => client.QueryAsync<TableEntity>(
+			client => client.QueryAsync<LocationBatchEntity>(
 				It.IsAny<string>(),
 				It.IsAny<int?>(),
 				It.IsAny<IEnumerable<string>>(),
@@ -41,8 +41,8 @@ public class BatchServiceTests
 		var assignment = Assert.Single(fixture.UpsertedAssignments);
 		Assert.Equal(0, assignment.day_index);
 		Assert.Equal(21, assignment.slot_index);
-		Assert.Equal("FR", assignment.PartitionKey);
-		Assert.Equal("Paris", assignment.RowKey);
+		Assert.Equal("0-21", assignment.PartitionKey);
+		Assert.Equal("FR|Paris", assignment.RowKey);
 		Assert.Equal(1, result);
 	}
 
@@ -113,20 +113,93 @@ public class BatchServiceTests
 	[Fact]
 	public async Task CreateBatches_ProcessesUnassignedLocationsInStableIdOrder()
 	{
+		// One day, capacity 1 per slot, same target slot (21): the first processed location gets
+		// the target slot, the second the earlier slot, the third the later slot.
 		var fixture = new BatchServiceFixture(
 		[
-			Location("B", "1"),
-			Location("A", "2"),
-			Location("A", "1"),
+			Location("B", "1", utcOffsetMinutes: 60, preferredLocalTimeMinutes: 8 * 60),
+			Location("A", "2", utcOffsetMinutes: 60, preferredLocalTimeMinutes: 8 * 60),
+			Location("A", "1", utcOffsetMinutes: 60, preferredLocalTimeMinutes: 8 * 60),
 		]);
 
-		await fixture.Service.CreateBatches(2, 1.2, CancellationToken.None);
+		await fixture.Service.CreateBatches(1, 1.0, CancellationToken.None);
 
-		Assert.Collection(
-			fixture.UpsertedAssignments,
-			assignment => Assert.Equal(("A", "1"), (assignment.PartitionKey, assignment.RowKey)),
-			assignment => Assert.Equal(("A", "2"), (assignment.PartitionKey, assignment.RowKey)),
-			assignment => Assert.Equal(("B", "1"), (assignment.PartitionKey, assignment.RowKey)));
+		var slots = fixture.UpsertedAssignments.ToDictionary(assignment => assignment.RowKey, assignment => assignment.slot_index);
+		Assert.Equal(21, slots["A|1"]);
+		Assert.Equal(20, slots["A|2"]);
+		Assert.Equal(22, slots["B|1"]);
+	}
+
+	[Fact]
+	public async Task CreateBatches_IgnoresLegacyRowsForAssignmentsAndLoads()
+	{
+		var fixture = new BatchServiceFixture(
+			[Location("FR", "Paris", utcOffsetMinutes: 60, preferredLocalTimeMinutes: 8 * 60)],
+			[LegacyAssignment("FR", "Paris", slotIndex: 21, dayIndex: 0)]);
+
+		var result = await fixture.Service.CreateBatches(3, 1.0, CancellationToken.None);
+
+		Assert.Equal(1, result);
+		var assignment = Assert.Single(fixture.UpsertedAssignments);
+		Assert.Equal(("0-21", "FR|Paris"), (assignment.PartitionKey, assignment.RowKey));
+		Assert.Empty(fixture.DeletedKeys);
+	}
+
+	[Fact]
+	public async Task BuildBatches_OnRebuild_KeepsUnchangedRowsAndDeletesStaleAndLegacyRows()
+	{
+		var fixture = new BatchServiceFixture(
+			[Location("FR", "Paris", utcOffsetMinutes: 60, preferredLocalTimeMinutes: 8 * 60)],
+			[
+				Assignment("FR|Paris", slotIndex: 21, dayIndex: 0),
+				Assignment("FR|Gone", slotIndex: 5, dayIndex: 0),
+				LegacyAssignment("FR", "Old", slotIndex: 3, dayIndex: 0),
+			]);
+
+		var result = await fixture.Service.BuildBatches(1, 1.2, rebuildAllBatches: true, CancellationToken.None);
+
+		Assert.Equal(1, result.AssignedCount);
+		Assert.Empty(fixture.UpsertedAssignments);
+		Assert.Equal(
+			[("0-5", "FR|Gone"), ("FR", "Old")],
+			fixture.DeletedKeys.Order());
+	}
+
+	[Fact]
+	public async Task BuildBatches_OnRebuild_WithNoLocations_DeletesAllRows()
+	{
+		var fixture = new BatchServiceFixture(
+			assignments: [Assignment("FR|Gone", slotIndex: 5, dayIndex: 0)]);
+
+		var result = await fixture.Service.BuildBatches(1, 1.2, rebuildAllBatches: true, CancellationToken.None);
+
+		Assert.Equal(0, result.AssignedCount);
+		Assert.Equal([("0-5", "FR|Gone")], fixture.DeletedKeys);
+	}
+
+	[Fact]
+	public async Task BuildBatches_WritesTransactionsOfAtMost100RowsInOnePartition()
+	{
+		// 250 stale rows in one batch partition, 3 locations spread over other partitions
+		var fixture = new BatchServiceFixture(
+			[Location("FR", "A"), Location("FR", "B"), Location("FR", "C")],
+			Enumerable.Range(0, 250).Select(i => Assignment($"FR|Gone{i}", slotIndex: 5, dayIndex: 0)));
+
+		await fixture.Service.BuildBatches(1, 1.2, rebuildAllBatches: true, CancellationToken.None);
+
+		Assert.Equal(250, fixture.DeletedKeys.Count);
+		Assert.Equal(3, fixture.UpsertedAssignments.Count);
+		Assert.All(fixture.Transactions, transaction =>
+		{
+			Assert.InRange(transaction.Count, 1, 100);
+			Assert.Single(transaction.Select(action => action.Entity.PartitionKey).Distinct());
+		});
+		Assert.Equal(
+			[50, 100, 100],
+			fixture.Transactions
+				.Where(transaction => transaction[0].Entity.PartitionKey == "0-5")
+				.Select(transaction => transaction.Count)
+				.Order());
 	}
 
 	[Fact]
@@ -171,7 +244,7 @@ public class BatchServiceTests
 			TotalMilliseconds = 1234.5,
 			Steps =
 			[
-				new("Delete existing batches", 100),
+				new("Load existing batches", 100),
 				new("Assign locations to batches", 1100),
 			],
 		};
@@ -183,7 +256,7 @@ public class BatchServiceTests
 		Assert.Equal(diagnostics.TotalMilliseconds, result.TotalMilliseconds);
 		Assert.Collection(
 			result.Steps,
-			step => Assert.Equal("Delete existing batches", step.Name),
+			step => Assert.Equal("Load existing batches", step.Name),
 			step => Assert.Equal("Assign locations to batches", step.Name));
 	}
 
@@ -200,20 +273,24 @@ public class BatchServiceTests
 			preferred_local_time_minutes = preferredLocalTimeMinutes,
 		};
 
-	private static LocationBatchEntity Assignment(string id, int slotIndex, int dayIndex)
-	{
-		var (partitionKey, rowKey) = id.Split('|', 2) is [var partition, var row]
-			? (partition, row)
-			: throw new ArgumentException("The assignment ID must contain '|'.", nameof(id));
+	private static LocationBatchEntity Assignment(string id, int slotIndex, int dayIndex) =>
+		new()
+		{
+			PartitionKey = LocationBatchEntity.ToPartitionKey(dayIndex, slotIndex),
+			RowKey = id,
+			slot_index = slotIndex,
+			day_index = dayIndex,
+		};
 
-		return new LocationBatchEntity
+	// Format before batches were keyed by "{day}-{slot}": one row per location, keyed like the location
+	private static LocationBatchEntity LegacyAssignment(string partitionKey, string rowKey, int slotIndex, int dayIndex) =>
+		new()
 		{
 			PartitionKey = partitionKey,
 			RowKey = rowKey,
 			slot_index = slotIndex,
 			day_index = dayIndex,
 		};
-	}
 
 	private sealed class BatchServiceFixture
 	{
@@ -233,15 +310,6 @@ public class BatchServiceTests
 				.Returns(AsAsyncPageable(locationRows));
 
 			LocationBatchClient
-				.Setup(client => client.QueryAsync<TableEntity>(
-					It.IsAny<string>(),
-					It.IsAny<int?>(),
-					It.IsAny<IEnumerable<string>>(),
-					It.IsAny<CancellationToken>()))
-				.Returns(AsAsyncPageable<TableEntity>(assignmentRows.Select(row =>
-					new TableEntity(row.PartitionKey, row.RowKey))));
-
-			LocationBatchClient
 				.Setup(client => client.QueryAsync<LocationBatchEntity>(
 					It.IsAny<string>(),
 					It.IsAny<int?>(),
@@ -250,13 +318,17 @@ public class BatchServiceTests
 				.Returns(AsAsyncPageable(assignmentRows));
 
 			LocationBatchClient
-				.Setup(client => client.UpsertEntityAsync(
-					It.IsAny<LocationBatchEntity>(),
-					TableUpdateMode.Replace,
+				.Setup(client => client.SubmitTransactionAsync(
+					It.IsAny<IEnumerable<TableTransactionAction>>(),
 					It.IsAny<CancellationToken>()))
-				.Callback<LocationBatchEntity, TableUpdateMode, CancellationToken>(
-					(entity, _, _) => UpsertedAssignments.Add(Clone(entity)))
-				.ReturnsAsync(Mock.Of<Response>());
+				.Callback<IEnumerable<TableTransactionAction>, CancellationToken>((actions, _) =>
+				{
+					lock (Transactions)
+					{
+						Transactions.Add(actions.ToList());
+					}
+				})
+				.ReturnsAsync(Response.FromValue<IReadOnlyList<Response>>([], Mock.Of<Response>()));
 
 			var factory = new Mock<IAzureClientFactory<TableClient>>();
 			factory
@@ -271,7 +343,19 @@ public class BatchServiceTests
 
 		public Mock<TableClient> ValidLocationClient { get; } = new();
 		public Mock<TableClient> LocationBatchClient { get; } = new();
-		public List<LocationBatchEntity> UpsertedAssignments { get; } = [];
+		public List<List<TableTransactionAction>> Transactions { get; } = [];
+
+		public List<LocationBatchEntity> UpsertedAssignments => Transactions
+			.SelectMany(transaction => transaction)
+			.Where(action => action.ActionType == TableTransactionActionType.UpsertReplace)
+			.Select(action => (LocationBatchEntity)action.Entity)
+			.ToList();
+
+		public List<(string PartitionKey, string RowKey)> DeletedKeys => Transactions
+			.SelectMany(transaction => transaction)
+			.Where(action => action.ActionType == TableTransactionActionType.Delete)
+			.Select(action => (action.Entity.PartitionKey, action.Entity.RowKey))
+			.ToList();
 		public RecordingLogger<BatchService> Logger { get; } = new();
 		public BatchService Service { get; }
 
@@ -279,15 +363,6 @@ public class BatchServiceTests
 			AsyncPageable<T>.FromPages([
 				Page<T>.FromValues(values.ToList(), null, Mock.Of<Response>()),
 			]);
-
-		private static LocationBatchEntity Clone(LocationBatchEntity entity) =>
-			new()
-			{
-				PartitionKey = entity.PartitionKey,
-				RowKey = entity.RowKey,
-				slot_index = entity.slot_index,
-				day_index = entity.day_index,
-			};
 	}
 
 	private sealed class RecordingLogger<T> : ILogger<T>
