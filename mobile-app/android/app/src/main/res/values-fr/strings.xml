@@ -29,17 +29,41 @@
     <string name="code_resent">Un nouveau code a été envoyé.</string>
     <string name="code_change_email">Changer d\'adresse e-mail</string>
 
-    <!-- Signed in (temporary, until the locations screens) -->
-    <string name="signed_in_title">Vous êtes connecté</string>
-    <string name="signed_in_body">Connecté en tant que %1$s.</string>
-    <string name="signed_in_next">Vos lieux et prévisions apparaîtront ici dans une prochaine version de l\'application.</string>
+    <!-- Locations and forecast -->
+    <string name="home_title">Mes lieux</string>
+    <string name="location_unnamed">Lieu</string>
+    <string name="location_threshold">Seuil d\'alerte : %1$s</string>
+    <string name="forecast_alert">Alerte prévue</string>
+    <string name="forecast_alert_on">Alerte prévue : %1$s</string>
+    <string name="forecast_no_alert">Aucune alerte prévue dans les prochains jours</string>
+    <string name="forecast_minimum">Min %1$s</string>
+    <string name="forecast_maximum">Max %1$s</string>
+    <string name="forecast_unavailable">Les prévisions ne sont pas disponibles pour le moment. Veuillez réessayer plus tard.</string>
+
+    <!-- Pending -->
+    <string name="pending_title">Demande reçue</string>
+    <string name="pending_body">Votre demande est en attente de validation. Vos prévisions apparaîtront ici dès qu\'elle sera active.</string>
+    <string name="pending_section">Demandes en attente</string>
+    <string name="pending_status">En attente de validation</string>
+
+    <!-- No location (until signup is available in the app) -->
+    <string name="no_location_title">Aucun lieu pour le moment</string>
+    <string name="no_location_body">Aucun lieu n\'est associé à %1$s. Inscrivez-vous sur notre site avec cette adresse e-mail pour suivre un lieu.</string>
+    <string name="no_location_sign_up">S\'inscrire sur le site</string>
+    <string name="sign_up_url">https://www.alertegelee.fr/sign-up.html</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_signed_in">Connecté en tant que %1$s.</string>
     <string name="logout">Se déconnecter</string>
+    <string name="back">Retour</string>
 
     <!-- Language -->
     <string name="language_title">Langue</string>
     <string name="language_system">Comme le téléphone</string>
 
     <!-- Errors -->
+    <string name="retry">Réessayer</string>
     <string name="error_network">Pas de connexion au serveur. Vérifiez votre connexion internet et réessayez.</string>
     <string name="error_generic">Une erreur est survenue. Veuillez réessayer plus tard.</string>
     <string name="error_outdated">Cette version de l\'application ne fonctionne plus. Mettez-la à jour depuis Google Play.</string>

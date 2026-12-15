@@ -29,11 +29,36 @@
     <string name="code_resent">A new code has been sent.</string>
     <string name="code_change_email">Change email address</string>
 
-    <!-- Signed in (temporary, until the locations screens) -->
-    <string name="signed_in_title">You are signed in</string>
-    <string name="signed_in_body">Signed in as %1$s.</string>
-    <string name="signed_in_next">Your locations and forecasts will appear here in a next version of the app.</string>
+    <!-- Locations and forecast -->
+    <string name="home_title">My locations</string>
+    <string name="location_unnamed">Location</string>
+    <string name="location_threshold">Alert threshold: %1$s</string>
+    <string name="forecast_alert">Alert expected</string>
+    <string name="forecast_alert_on">Alert expected: %1$s</string>
+    <string name="forecast_no_alert">No alert expected in the coming days</string>
+    <string name="forecast_minimum">Min %1$s</string>
+    <string name="forecast_maximum">Max %1$s</string>
+    <string name="forecast_unavailable">The forecast is not available right now. Please try again later.</string>
+    <string name="weather_credit" translatable="false">Weather data by Open-Meteo.com</string>
+    <string name="weather_credit_url" translatable="false">https://open-meteo.com/</string>
+
+    <!-- Pending -->
+    <string name="pending_title">Request received</string>
+    <string name="pending_body">Your request is waiting for validation. Your forecast will appear here once it is active.</string>
+    <string name="pending_section">Pending requests</string>
+    <string name="pending_status">Waiting for validation</string>
+
+    <!-- No location (until signup is available in the app) -->
+    <string name="no_location_title">No location yet</string>
+    <string name="no_location_body">No location is linked to %1$s. Sign up on our website with this email address to follow a location.</string>
+    <string name="no_location_sign_up">Sign up on the website</string>
+    <string name="sign_up_url">https://www.frostalert.net/sign-up.html</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_signed_in">Signed in as %1$s.</string>
     <string name="logout">Log out</string>
+    <string name="back">Back</string>
 
     <!-- Language -->
     <string name="language_title">Language</string>
@@ -42,6 +67,7 @@
     <string name="language_fr" translatable="false">Français</string>
 
     <!-- Errors -->
+    <string name="retry">Try again</string>
     <string name="error_network">No connection to the server. Check your internet connection and try again.</string>
     <string name="error_generic">Something went wrong. Please try again later.</string>
     <string name="error_outdated">This version of the app no longer works. Update it from Google Play.</string>

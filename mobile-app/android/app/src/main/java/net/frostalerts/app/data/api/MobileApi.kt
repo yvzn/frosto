@@ -1,11 +1,13 @@
 package net.frostalerts.app.data.api
 
+import java.time.LocalDate
 import kotlinx.serialization.Serializable
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Path
 
 @Serializable
 data class AuthCodeRequest(val email: String, val lang: String, val userConsent: Boolean)
@@ -15,6 +17,40 @@ data class AuthVerifyRequest(val email: String, val code: String, val installId:
 
 @Serializable
 data class AuthVerifyResponse(val deviceToken: String)
+
+@Serializable
+data class LocationsResponse(
+    val locations: List<LocationSummary> = emptyList(),
+    val pending: List<PendingSignUp> = emptyList(),
+)
+
+/**
+ * @property id only used to call the forecast endpoint: never shown (spec 7)
+ * @property temperatureThreshold always in °C, whatever the [temperatureUnit]
+ */
+@Serializable
+data class LocationSummary(
+    val id: String,
+    val city: String? = null,
+    val country: String? = null,
+    val temperatureThreshold: Double,
+    val temperatureUnit: String? = null,
+)
+
+/** Signup waiting for validation. */
+@Serializable
+data class PendingSignUp(val city: String? = null, val country: String? = null)
+
+@Serializable
+data class ForecastResponse(val location: LocationSummary, val forecasts: List<Forecast> = emptyList())
+
+/** Temperatures of one day, always in °C. */
+@Serializable
+data class Forecast(
+    @Serializable(with = LocalDateSerializer::class) val date: LocalDate,
+    val minimum: Double,
+    val maximum: Double,
+)
 
 /** Version of mobile-api these models match (spec 4.7). In the code, not in the build config: it changes with the models. */
 private const val V1 = "v1"
@@ -33,6 +69,14 @@ interface MobileApi {
     @DELETE("$V1/me/device")
     @Authenticated
     suspend fun deleteDevice(): Response<Unit>
+
+    @GET("$V1/me/locations")
+    @Authenticated
+    suspend fun getLocations(): Response<LocationsResponse>
+
+    @GET("$V1/me/locations/{id}/forecast")
+    @Authenticated
+    suspend fun getForecast(@Path("id") locationId: String): Response<ForecastResponse>
 }
 
 /** Marks calls that send `Authorization: Bearer <deviceToken>`. */

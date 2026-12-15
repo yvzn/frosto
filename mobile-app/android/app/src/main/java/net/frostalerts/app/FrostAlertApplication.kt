@@ -7,8 +7,10 @@ import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import net.frostalerts.app.data.AuthRepository
 import net.frostalerts.app.data.BackendWarmUp
+import net.frostalerts.app.data.LocationsRepository
 import net.frostalerts.app.data.api.ApiClient
 import net.frostalerts.app.data.api.ApiResult
 import net.frostalerts.app.data.api.call
@@ -38,11 +40,18 @@ class AppContainer(app: Application) {
 
     val auth = AuthRepository(api, session, currentLang = { langOf(currentLocale()) })
 
+    val locations = LocationsRepository(api)
+
     val backend = BackendWarmUp(
         scope = appScope,
         ping = { call({ api.health() }) { } is ApiResult.Success },
         now = SystemClock::elapsedRealtime,
     )
+
+    /** In the app scope: leaving the screen must not stop it halfway. */
+    fun logout() {
+        appScope.launch { auth.logout() }
+    }
 
     /** The language the app is displayed in: the per-app choice if any, else the system one. */
     private fun currentLocale(): Locale =

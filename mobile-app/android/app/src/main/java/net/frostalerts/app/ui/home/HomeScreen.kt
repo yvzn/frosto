@@ -1,0 +1,204 @@
+package net.frostalerts.app.ui.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import java.time.LocalDate
+import net.frostalerts.app.R
+import net.frostalerts.app.data.api.Forecast
+import net.frostalerts.app.data.api.LocationSummary
+import net.frostalerts.app.data.api.PendingSignUp
+import net.frostalerts.app.data.isAlert
+import net.frostalerts.app.ui.common.BrandEmblem
+import net.frostalerts.app.ui.common.errorMessage
+import net.frostalerts.app.ui.theme.FrostAlertTheme
+
+/** Days shown for each location of the list; the detail screen shows all of them. */
+private const val NEXT_NIGHTS = 3
+
+/** Locations, pending or no location screen (spec 6.2, screens 5 and 8). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(
+    state: HomeState,
+    email: String,
+    onRefresh: () -> Unit,
+    onOpenLocation: (id: String) -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.home_title), Modifier.semantics { heading() }) },
+                actions = {
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings_title))
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        RefreshableList(state, onRefresh, padding) {
+            when (val content = state.content) {
+                HomeContent.Loading -> item { LoadingIndicator() }
+                is HomeContent.Failed -> item { ErrorWithRetry(errorMessage(content.error), onRefresh) }
+                is HomeContent.Locations -> locations(content, onOpenLocation)
+                is HomeContent.Pending -> pending(content)
+                HomeContent.NoLocation -> item { NoLocation(email) }
+            }
+        }
+    }
+}
+
+private fun LazyListScope.locations(content: HomeContent.Locations, onOpenLocation: (id: String) -> Unit) {
+    items(content.items, key = { it.location.id }) { item ->
+        LocationCard(item, onClick = { onOpenLocation(item.location.id) })
+    }
+    if (content.pending.isNotEmpty()) {
+        item {
+            Text(
+                text = stringResource(R.string.pending_section),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
+        items(content.pending) { PendingCard(it) }
+    }
+    item { WeatherCredit() }
+}
+
+@Composable
+private fun LocationCard(item: LocationItem, onClick: () -> Unit) {
+    val location = item.location
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(placeName(location.city, location.country), style = MaterialTheme.typography.titleLarge)
+            Text(thresholdText(location), style = MaterialTheme.typography.bodyMedium)
+
+            when (val forecast = item.forecast) {
+                ForecastState.Loading -> LoadingIndicator()
+                is ForecastState.Failed -> Text(
+                    text = forecastErrorMessage(forecast.error),
+                    color = MaterialTheme.colorScheme.error,
+                )
+                is ForecastState.Loaded -> {
+                    // From all the days: frost after the nights listed below must not be missed
+                    val firstAlert = forecast.days.firstOrNull { location.isAlert(it) }
+                    Text(
+                        text = if (firstAlert == null) stringResource(R.string.forecast_no_alert)
+                        else stringResource(R.string.forecast_alert_on, dayLabel(firstAlert.date)),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        forecast.days.take(NEXT_NIGHTS).forEach { ForecastRow(location, it, showMaximum = false) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun LazyListScope.pending(content: HomeContent.Pending) {
+    item {
+        Message(
+            title = stringResource(R.string.pending_title),
+            body = stringResource(R.string.pending_body),
+        )
+    }
+    items(content.signUps) { PendingCard(it) }
+}
+
+@Composable
+private fun PendingCard(signUp: PendingSignUp) {
+    OutlinedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(placeName(signUp.city, signUp.country), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.pending_status), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+/** New user. Signup is on the website until it is available in the app (spec 3.3). */
+@Composable
+private fun NoLocation(email: String) {
+    val uriHandler = LocalUriHandler.current
+    val signUpUrl = stringResource(R.string.sign_up_url)
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Message(
+            title = stringResource(R.string.no_location_title),
+            body = stringResource(R.string.no_location_body, email),
+        )
+        Button(onClick = { uriHandler.openUri(signUpUrl) }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.no_location_sign_up))
+        }
+    }
+}
+
+@Composable
+private fun Message(title: String, body: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        BrandEmblem()
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(body, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+    }
+}
+
+@Preview
+@Composable
+private fun LocationsPreview() {
+    val today = LocalDate.of(2026, 12, 15)
+    val paris = LocationItem(
+        LocationSummary("1", "Paris", "France", temperatureThreshold = 1.0),
+        ForecastState.Loaded(
+            listOf(
+                Forecast(today, 3.2, 9.0),
+                Forecast(today.plusDays(1), -2.4, 4.0),
+                Forecast(today.plusDays(2), 1.0, 5.1),
+            ),
+        ),
+    )
+    FrostAlertTheme {
+        HomeScreen(
+            state = HomeState(HomeContent.Locations(listOf(paris), listOf(PendingSignUp("Lyon", "France")))),
+            email = "user@example.com",
+            onRefresh = {},
+            onOpenLocation = {},
+            onOpenSettings = {},
+        )
+    }
+}
