@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Threading;
 using Azure.Data.Tables;
 using batch.Services;
 using batch.Services.SendMail;
@@ -8,6 +9,7 @@ using Microsoft.Extensions.Azure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using weather;
 
 var host = new HostBuilder()
 	.ConfigureFunctionsWebApplication()
@@ -20,6 +22,16 @@ var host = new HostBuilder()
 			client.DefaultRequestHeaders.UserAgent.ParseAdd(
 				$"Frosto/{Assembly.GetExecutingAssembly().GetName().Version} (https://github.com/yvzn/frosto)");
 		});
+
+		services.AddWeatherForecast(options => options.ApiUrl = AppSettings.WeatherApiUrl)
+			.ConfigureHttpClient(client =>
+			{
+				client.DefaultRequestHeaders.UserAgent.ParseAdd(
+					$"Frosto/{Assembly.GetExecutingAssembly().GetName().Version} (https://github.com/yvzn/frosto)");
+				// The client timeout includes the retries: each attempt has its own timeout in the policy
+				client.Timeout = Timeout.InfiniteTimeSpan;
+			})
+			.AddResilienceHandler("external-http", RetryStrategy.ConfigureExternalHttp);
 
 		services.AddApplicationInsightsTelemetryWorkerService();
 		services.ConfigureFunctionsApplicationInsights();

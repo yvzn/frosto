@@ -18,7 +18,7 @@ applyTo: "api/**,batch/**,weather-forecast/**"
 
 ```
 api/
-├── api.csproj          # Project file; references ../weather-forecast/
+├── api.csproj          # Project file; references ../weather-forecast/src/
 ├── api.slnx
 ├── host.json           # Azure Functions host config
 ├── local.settings.json # Local only — NEVER commit; gitignored
@@ -27,7 +27,7 @@ api/
 batch/
 ├── batch.slnx
 ├── src/
-│   ├── batch.csproj        # References ../../weather-forecast/
+│   ├── batch.csproj        # References ../../weather-forecast/src/
 │   ├── host.json
 │   ├── local.settings.json # NEVER commit
 │   ├── dkim_private.pem    # Placeholder only; real key injected by CI
@@ -42,12 +42,14 @@ batch/
 
 
 weather-forecast/
-├── weather-forecast.csproj   # Shared library; no Azure Functions dependency
-├── Forecast.cs
-├── ForecastBuilder.cs        # Calls Open-Meteo API
-├── ILocation.cs
-├── OpenMeteoApiResult.cs
-└── RequestUri.cs
+├── src/
+│   ├── weather-forecast.csproj        # Shared library; no Azure Functions dependency
+│   ├── Forecast.cs
+│   ├── WeatherForecastService.cs      # What the apps call: adjustment and threshold of the location
+│   ├── IWeatherForecastProvider.cs    # One implementation per weather API
+│   ├── ServiceCollectionExtensions.cs # AddWeatherForecast(): each app adds its resilience to the returned builder
+│   └── OpenMeteo/                     # Open-Meteo provider
+└── tests/                             # xUnit test project (weather-forecast.Tests)
 ```
 
 ## Build Commands
@@ -66,14 +68,15 @@ dotnet build batch/batch.slnx --configuration Release
 
 # weather-forecast (built transitively via api.slnx / batch.slnx)
 # If editing standalone:
-dotnet build weather-forecast/weather-forecast.csproj
+dotnet build weather-forecast/src/weather-forecast.csproj
+dotnet test weather-forecast/tests
 ```
 
 ## Dependencies & Conventions
 
-- `api` and `batch` both reference `weather-forecast` via `<ProjectReference>` — changes to `weather-forecast` affect both
+- `api`, `batch` and `mobile-api` reference `weather-forecast` via `<ProjectReference>` — changes to `weather-forecast` affect all three
 - `MailKit` is used for email sending in `batch` and `admin`
-- `Polly.Core` is used for resilience/retry in `batch`
+- `Polly.Core` is used for resilience/retry in `batch`; `Microsoft.Extensions.Http.Resilience` (built on Polly) for the weather API client of each app
 - Dependency injection is configured in `batch/src/Program.cs`
 - `local.settings.json` holds connection strings for local dev (Azure Tables via Azurite) — never commit
 - `dkim_private.pem` in `batch/src/` is a placeholder; the real DKIM key is downloaded by the CI secure-file task
