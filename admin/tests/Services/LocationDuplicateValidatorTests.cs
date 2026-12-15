@@ -40,10 +40,24 @@ public class LocationDuplicateValidatorTests
     {
         var location = new Location { city = " PARIS ", country = " france " };
 
-        var message = LocationDuplicateValidator.GetDuplicateMessage(location, "FR-PARIS");
+        var message = LocationDuplicateValidator.GetDuplicateMessage(location, "FR-PARIS", existingLocationDisabled: false);
 
         Assert.Contains("Paris", message);
         Assert.Contains("France", message);
         Assert.Contains("FR-PARIS", message);
+        Assert.DoesNotContain("disabled", message);
+    }
+
+    [Fact]
+    public void GetDuplicateMessage_WhenExistingLocationIsDisabled_ExplainsHowToSendAlerts()
+    {
+        var location = new Location { city = "Paris", country = "France" };
+
+        var message = LocationDuplicateValidator.GetDuplicateMessage(location, "FR-PARIS", existingLocationDisabled: true);
+
+        Assert.Contains("FR-PARIS", message);
+        Assert.Contains("is disabled", message);
+        Assert.Contains("enabled on the Edit page", message);
+        Assert.Contains("restarts alerts for every email", message);
     }
 }

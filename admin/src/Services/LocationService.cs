@@ -253,14 +253,24 @@ public partial class LocationService(IAzureClientFactory<TableClient> azureClien
 		// then match the city case-insensitively so "Lissac-Sur-Couze " == "Lissac-sur-Couze".
 		var partitionKey = Capitalize(countryQuery);
 
+		// Disabled locations do not send alerts: only return one when no active location matches.
+		LocationEntity? disabledMatch = default;
+
 		await foreach (var validLocationEntity in _validLocationTableClient.QueryAsync<LocationEntity>(e => e.PartitionKey == partitionKey, cancellationToken: cancellationToken))
 		{
-			if (string.Equals(validLocationEntity.city?.Trim(), cityQuery, StringComparison.OrdinalIgnoreCase))
+			if (!string.Equals(validLocationEntity.city?.Trim(), cityQuery, StringComparison.OrdinalIgnoreCase))
+			{
+				continue;
+			}
+
+			if (validLocationEntity.disabled != true)
 			{
 				return EntityToModel(validLocationEntity);
 			}
+
+			disabledMatch ??= validLocationEntity;
 		}
-		return default;
+		return disabledMatch is null ? default : EntityToModel(disabledMatch);
 	}
 
 	internal async Task<IList<Location>> FindValidLocationsByUserAsync(string email, CancellationToken cancellationToken)

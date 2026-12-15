@@ -1,6 +1,7 @@
 @page "{id}"
 @model admin.Pages.SignUpModel
 @using System.Globalization
+@using admin.Services
 @{
 	ViewData["Title"] = $"Edit {Model.ValidLocation.city} Location";
 }
@@ -42,6 +43,11 @@
 				}
 			</div>
 			<span asp-validation-for="ValidLocation.city" class="text-danger"></span>
+			<div class="alert alert-warning mt-2 mb-0" role="status" id="valid-location-disabled-notice"
+				hidden="@(!Model.ValidLocationDisabled)">
+				<span class="badge text-bg-secondary">Disabled</span>
+				@LocationDuplicateValidator.DisabledLocationMessage
+			</div>
 		</div>
 		<div class="row gx-3">
 			<div class="form-group col-md-6 mb-3">
@@ -136,8 +142,20 @@
 		{
 			<div class="alert alert-warning mt-3" role="alert" id="confirm-duplicate">
 				<strong>Duplicate location found.</strong>
+				@if (Model.ValidLocationDisabled)
+				{
+					<span class="badge text-bg-secondary ms-2">Disabled</span>
+				}
+				<br />
 				This sign-up matches an existing valid location for @Model.ValidLocation.city in @Model.ValidLocation.country.
 				Review the existing entry, then check the box below to confirm that you still want to create this sign-up.
+				@if (Model.ValidLocationDisabled)
+				{
+					<p class="mt-2 mb-0">
+						The existing location is disabled: adding this email to it sends no alerts until the location is enabled on the Edit page.
+						<a asp-page="./Edit" asp-route-id="@Model.ValidLocationExists" class="alert-link">Edit the existing location</a>
+					</p>
+				}
 			</div>
 			<div class="form-check mb-3">
 				<input asp-for="ConfirmDuplicate" class="form-check-input" />
@@ -232,6 +250,7 @@
 	var cityInput = document.getElementById('valid-location-city');
 	var countryInput = document.getElementById('valid-location-country');
 	var verificationResult = document.getElementById('valid-location-verification-result');
+	var disabledNotice = document.getElementById('valid-location-disabled-notice');
 	var cityCoordinates = document.getElementById('valid-location-coordinates');
 	var timezoneInput = document.getElementById('valid-location-timezone');
 	var offsetInput = document.getElementById('valid-location-offset');
@@ -262,6 +281,7 @@
 		verificationResult.classList.remove('btn-outline-success');
 		verificationResult.innerHTML = '<span class="spinner-border spinner-border-sm">&nbsp;</span>';
 		verificationResult.href = 'javascript:void(0)';
+		disabledNotice.hidden = true;
 		getLocation(cityInput.value, countryInput.value)
 			.then(
 				notifyDuplicatedEntity,
@@ -269,11 +289,12 @@
 			);
 	}
 
-	function notifyDuplicatedEntity(id) {
+	function notifyDuplicatedEntity(location) {
 		verificationResult.classList.remove('btn-outline-success');
 		verificationResult.classList.add('btn-outline-danger');
 		verificationResult.innerHTML = '<span>exists</span>';
-		verificationResult.href = '../Edit/' + id;
+		verificationResult.href = '../Edit/' + location.id;
+		disabledNotice.hidden = !location.disabled;
 	}
 
 	function notifyUniqueEntity() {
@@ -292,7 +313,7 @@
 		if (!json.id) {
 			throw new Error(JSON.stringify(json));
 		}
-		return json.id;
+		return json;
 	}
 
 	cityInput.addEventListener('click', pasteFromClipboard);
