@@ -42,9 +42,11 @@ The `users` field of `validlocation` is the only stable link between a person an
 5. The app asks for the notification permission (Android 13+), explaining why.
 6. The app registers its FCM token with `PUT /me/device`.
 7. The app calls `GET /me/locations`:
-   - at least one valid location: **existing user**, go to 3.2;
+   - at least one active location: **existing user**, go to 3.2;
    - only pending signups: go to the "pending" screen (3.3, step 3);
    - nothing: **new user**, go to 3.3.
+
+An **active location** is a valid location that is not disabled. A user whose locations are all disabled is a new user. `mobile-api` applies this rule: the app only looks at the two lists it receives.
 
 ### 3.2 Existing user
 
@@ -99,9 +101,9 @@ Same as 3.1. The email verification gives a new device token. The old device row
 | `POST /auth/verify` | Play Integrity | `{email, code, installId}` | `200 {deviceToken}` / `400` | Max 5 tries per code, then the code is invalidated. Creates or replaces the `device` row for `(email, installId)`. Creates the `appuser` row if missing. |
 | `PUT /me/device` | Bearer | `{fcmToken, lang, appVersion}` | `204` | Idempotent. Called after verification, on `onNewToken`, and by the monthly refresh. Updates `lastSeen`. |
 | `DELETE /me/device` | Bearer | | `204` | Logout on this phone. |
-| `GET /me/locations` | Bearer | | `200 {locations: [...], pending: [...]}` | Valid locations whose `users` contain the email, and pending signups made with that email. See 4.4. |
+| `GET /me/locations` | Bearer | | `200 {locations: [...], pending: [...]}` | Active locations (3.1) whose `users` contain the email, and pending signups made with that email. See 4.4. |
 | `GET /me/locations/{id}/forecast` | Bearer | | `200 {location, forecasts}` / `404` | `id` is the location `RowKey`. Checks that the email is in that location's `users`; otherwise `404`. `502` when the weather API fails. `location` is the same object as in `GET /me/locations`; `forecasts` is the same list as in `api` `weather-forecast`. |
-| `POST /me/signup` | Bearer + Play Integrity | `{city, zipCode, country, temperatureUnit, lang}` | `201 {signupId}` | Writes `location`, `user` and `signup` rows like `api` `SignUp`, with the email from the token. Sets `appuser.channels = push` if the user has no valid location yet. |
+| `POST /me/signup` | Bearer + Play Integrity | `{city, zipCode, country, temperatureUnit, lang}` | `201 {signupId}` | Writes `location`, `user` and `signup` rows like `api` `SignUp`, with the email from the token. Sets `appuser.channels = push` if the user has no active location (3.1). |
 | `DELETE /me` | Bearer | `{reason?}` | `204` | See 3.6. |
 
 ### 4.3 Tables
@@ -119,7 +121,7 @@ Device tokens are random 32 bytes, base64url-encoded, and stored only as a hash.
 
 ### 4.4 Finding locations by email
 
-`validlocation.users` is a comma-separated string, so the lookup scans the table and filters in code. Disabled locations are left out, like in `batch`. This is acceptable at the current size. If needed later, add an `emaillocation` index table (PK = normalized email, RK = location `RowKey`) kept up to date by `admin`.
+`validlocation.users` is a comma-separated string, so the lookup scans the table and filters in code. Disabled locations are left out (3.1), like in `batch`. This is acceptable at the current size. If needed later, add an `emaillocation` index table (PK = normalized email, RK = location `RowKey`) kept up to date by `admin`.
 
 A signup is pending as long as its `signup` row exists (`admin` deletes it once processed). Its email is in the `user` row whose `PartitionKey` is the signup's `RowKey`.
 
