@@ -44,7 +44,7 @@ What `apphost.mts` wires:
 
 - **Cross-service URLs** (fixed local ports): `SITE_URL`, `SITE_FR_URL`, `SITE_EN_URL`, `SiteFrUrl`, `SiteEnUrl`,
   `UNSUBSCRIBE_URL`, `WEBSITE_HOSTNAME`, `INTERNAL_PROTOCOL`, and all `VITE_*_URL` of `app` and `site`.
-- **Storage**: `ALERTS_CONNECTION_STRING`, `AzureWebJobsStorage`, `ConnectionStrings__Alerts` -> `UseDevelopmentStorage=true` (Azurite). To use managed identity instead, set `ALERTS_TABLE_ENDPOINT` for `api`, `support`, and `batch`, or `Alerts__TableEndpoint` for `admin`; the endpoint takes precedence over the connection string. `tools` also supports `ALERTS_TABLE_ENDPOINT` with the developer identity from `az login`.
+- **Storage**: Local Aspire runs use `ALERTS_CONNECTION_STRING` for `api`, `support`, `batch`, and `mobile-api`, `ConnectionStrings__Alerts` for `admin`, and `AzureWebJobsStorage` for the Functions host; all point to `UseDevelopmentStorage=true` (Azurite). Deployed apps use managed identity by setting `ALERTS_TABLE_ENDPOINT` for `api`, `support`, `batch`, and `mobile-api`, or `Alerts__TableEndpoint` for `admin`. A missing endpoint (and missing local connection string) fails at startup. `tools` also supports `ALERTS_TABLE_ENDPOINT` with the developer identity from `az login`.
 - **Ports**: each function app gets `--port <port>` as a Functions host argument; `admin` gets an HTTP endpoint on its port.
 - **CORS**: `api` and `support` get `--cors <site fr, site en, app origins>` as a Functions host argument (the browser calls them cross-origin; in production CORS is an Azure setting). Add a new browser origin to `corsOrigins`.
 - **Functions runtime**: `FUNCTIONS_WORKER_RUNTIME=dotnet-isolated`.

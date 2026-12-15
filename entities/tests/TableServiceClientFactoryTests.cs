@@ -35,4 +35,17 @@ public class TableServiceClientFactoryTests
 
         Assert.Equal("https://fallback.table.core.windows.net/", client.Uri.AbsoluteUri);
     }
+
+    [Fact]
+    public void AddAlertsTableServiceClient_ThrowsImmediately_WhenConfigurationIsMissing()
+    {
+        var services = new ServiceCollection();
+
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => services.AddAlertsTableServiceClient(null, null));
+
+        Assert.Contains("Table storage configuration is missing", exception.Message);
+        Assert.Contains("managed identity", exception.Message);
+        Assert.Contains("Azurite", exception.Message);
+    }
 }
