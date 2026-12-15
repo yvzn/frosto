@@ -8,6 +8,15 @@ public record AuthVerifyResponse(string deviceToken);
 
 public record PutDeviceRequest(string? fcmToken, string? lang, string? appVersion);
 
+public record LocationsResponse(IReadOnlyList<LocationSummary> locations, IReadOnlyList<PendingSignUp> pending);
+
+/// <summary><c>id</c> is only used to call the forecast endpoint: the app never shows it.</summary>
+public record LocationSummary(string id, string? city, string? country, decimal temperatureThreshold, string? temperatureUnit);
+
+public record ForecastResponse(LocationSummary location, List<weather.Forecast> forecasts);
+
+public record PendingSignUp(string? city, string? country);
+
 internal static class Lang
 {
 	public static string Normalize(string? lang) => "en".Equals(lang?.Trim(), StringComparison.OrdinalIgnoreCase) ? "en" : "fr";

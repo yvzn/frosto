@@ -61,7 +61,7 @@ aspire secret set Parameters:smtp-password "..."
 
 | Parameter | Secret | Used by | Env variable |
 |---|---|---|---|
-| `open-meteo-api-url` | | api, batch | `OPEN_METEO_API_URL` (format string `{0}` lat, `{1}` lon, `{2}` timezone) |
+| `open-meteo-api-url` | | api, batch, mobile-api | `OPEN_METEO_API_URL` (format string `{0}` lat, `{1}` lon, `{2}` timezone) |
 | `period-in-days` | | batch | `PERIOD_IN_DAYS` |
 | `internal-api-key` | yes | batch | `INTERNAL_API_KEY` |
 | `smtp-url`, `smtp-login` | | batch | `SMTP_URL`, `SMTP_LOGIN` |
@@ -94,7 +94,7 @@ $env:MOCKS = 'all'; aspire run       # PowerShell
 
 | Value | Replaces | Mock behaviour |
 |---|---|---|
-| `weather` | Open-Meteo (`api`, `batch`) | one fixed forecast, same for any coordinates: frost on the next 3 days (about -2 / -4 / -1 °C minimum), mild otherwise |
+| `weather` | Open-Meteo (`api`, `batch`, `mobile-api`) | one fixed forecast, same for any coordinates: frost on the next 3 days (about -2 / -4 / -1 °C minimum), mild otherwise |
 | `scaleway` | Scaleway TEM (`batch`) | stores the mail, answers 200 |
 | `maps` | Azure Maps geocoding and time zone (`admin`, server side) | same place (Paris, `Europe/Paris`) for any address or coordinates |
 | `smtp` | SMTP (`batch` "smtp" channel, `admin`) | fake SMTP server on `localhost:465` (implicit TLS, any login accepted), mails shown in the inbox as `smtp` |

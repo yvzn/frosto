@@ -100,7 +100,7 @@ Same as 3.1. The email verification gives a new device token. The old device row
 | `PUT /me/device` | Bearer | `{fcmToken, lang, appVersion}` | `204` | Idempotent. Called after verification, on `onNewToken`, and by the monthly refresh. Updates `lastSeen`. |
 | `DELETE /me/device` | Bearer | | `204` | Logout on this phone. |
 | `GET /me/locations` | Bearer | | `200 {locations: [...], pending: [...]}` | Valid locations whose `users` contain the email, and pending signups made with that email. See 4.4. |
-| `GET /me/locations/{id}/forecast` | Bearer | | `200` (same payload as `api` `weather-forecast`) / `404` | `id` is the location `RowKey`. Checks that the email is in that location's `users`; otherwise `404`. |
+| `GET /me/locations/{id}/forecast` | Bearer | | `200 {location, forecasts}` / `404` | `id` is the location `RowKey`. Checks that the email is in that location's `users`; otherwise `404`. `502` when the weather API fails. `location` is the same object as in `GET /me/locations`; `forecasts` is the same list as in `api` `weather-forecast`. |
 | `POST /me/signup` | Bearer + Play Integrity | `{city, zipCode, country, temperatureUnit, lang}` | `201 {signupId}` | Writes `location`, `user` and `signup` rows like `api` `SignUp`, with the email from the token. Sets `appuser.channels = push` if the user has no valid location yet. |
 | `DELETE /me` | Bearer | `{reason?}` | `204` | See 3.6. |
 
@@ -119,7 +119,9 @@ Device tokens are random 32 bytes, base64url-encoded, and stored only as a hash.
 
 ### 4.4 Finding locations by email
 
-`validlocation.users` is a comma-separated string, so the lookup scans the table and filters in code. This is acceptable at the current size. If needed later, add an `emaillocation` index table (PK = normalized email, RK = location `RowKey`) kept up to date by `admin`.
+`validlocation.users` is a comma-separated string, so the lookup scans the table and filters in code. Disabled locations are left out, like in `batch`. This is acceptable at the current size. If needed later, add an `emaillocation` index table (PK = normalized email, RK = location `RowKey`) kept up to date by `admin`.
+
+A signup is pending as long as its `signup` row exists (`admin` deletes it once processed). Its email is in the `user` row whose `PartitionKey` is the signup's `RowKey`.
 
 ### 4.5 Rate limiting and spam protection
 

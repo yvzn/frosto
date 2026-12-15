@@ -9,6 +9,7 @@
 	<ItemGroup>
 		<FrameworkReference Include="Microsoft.AspNetCore.App" />
 		<PackageReference Include="Microsoft.Azure.Functions.Worker" />
+		<PackageReference Include="Microsoft.Extensions.Http.Resilience" />
 		<PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore" />
 		<PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Tables" />
 		<PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Timer" />
@@ -16,6 +17,7 @@
 		<PackageReference Include="Microsoft.Azure.Functions.Worker.ApplicationInsights" />
 	</ItemGroup>
 	<ItemGroup>
+		<ProjectReference Include="../../weather-forecast/src/weather-forecast.csproj" />
 		<ProjectReference Include="../../entities/src/entities.csproj" />
 	</ItemGroup>
 	<ItemGroup>
