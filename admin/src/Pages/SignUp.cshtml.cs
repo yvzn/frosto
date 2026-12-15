@@ -33,6 +33,8 @@ public class SignUpModel(
 
 	public string? ValidLocationExists { get; set; }
 
+	public bool ValidLocationDisabled { get; private set; }
+
 	public bool ScrollToConfirmDuplicate { get; set; }
 
 	public SelectList ChannelOptions { get; set; } = new(ChannelService.GetChannelList());
@@ -93,7 +95,7 @@ public class SignUpModel(
 			if (LocationDuplicateValidator.RequiresDuplicateConfirmation(ValidLocation, existingLocation.Id, ConfirmDuplicate))
 			{
 				ModelState.AddModelError(nameof(ValidLocation),
-					LocationDuplicateValidator.GetDuplicateMessage(ValidLocation, existingLocation.Id));
+					LocationDuplicateValidator.GetDuplicateMessage(ValidLocation, existingLocation.Id, existingLocation.disabled));
 				ValidLocationExists = existingLocation.Id;
 				ScrollToConfirmDuplicate = true;
 				await PopulateReferenceDataAsync(HttpContext.RequestAborted);
@@ -141,11 +143,13 @@ public class SignUpModel(
 	private async Task PopulateReferenceDataAsync(CancellationToken cancellationToken)
 	{
 		ValidLocationExists = null;
+		ValidLocationDisabled = false;
 
 		if (!string.IsNullOrWhiteSpace(ValidLocation?.city) && !string.IsNullOrWhiteSpace(ValidLocation.country))
 		{
 			var existingLocation = await FindDuplicateLocationAsync(cancellationToken);
 			ValidLocationExists = existingLocation?.Id;
+			ValidLocationDisabled = existingLocation?.disabled == true;
 		}
 
 		CountryList = await geographicalDataService.GetCountryListAsync(cancellationToken);
