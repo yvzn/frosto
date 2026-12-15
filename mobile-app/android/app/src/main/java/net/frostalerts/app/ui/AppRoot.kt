@@ -24,7 +24,7 @@ fun AppRoot(container: AppContainer) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         when (val s = state) {
             SessionState.Loading -> Box(Modifier.fillMaxSize())
-            SessionState.SignedOut -> OnboardingNavHost(container.auth)
+            SessionState.SignedOut -> OnboardingNavHost(container.auth, wakeUpBackend = container.backend::wakeUp)
             is SessionState.SignedIn -> SignedInScreen(email = s.email, auth = container.auth)
         }
     }

@@ -9,6 +9,7 @@ class ApiErrorTest {
     fun `errorFor maps status codes`() {
         assertEquals(ApiError.BadRequest, errorFor(400, null))
         assertEquals(ApiError.Unauthorized, errorFor(401, null))
+        assertEquals(ApiError.Outdated, errorFor(410, null))
         assertEquals(ApiError.Server(500), errorFor(500, null))
     }
 

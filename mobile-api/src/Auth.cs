@@ -40,7 +40,7 @@ public class Auth
 	/// <summary>Sends a 6-digit code by email. Always 202, so it cannot tell whether an email is subscribed.</summary>
 	[Function("AuthCode")]
 	public async Task<IActionResult> CodeAsync(
-		[HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "auth/code")]
+		[HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = ApiRoutes.V1 + "auth/code")]
 		HttpRequest request,
 		CancellationToken cancellationToken)
 	{
@@ -94,7 +94,7 @@ public class Auth
 	/// <summary>Checks the code and returns a new device token for (email, installId).</summary>
 	[Function("AuthVerify")]
 	public async Task<IActionResult> VerifyAsync(
-		[HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "auth/verify")]
+		[HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = ApiRoutes.V1 + "auth/verify")]
 		HttpRequest request,
 		CancellationToken cancellationToken)
 	{

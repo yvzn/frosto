@@ -16,7 +16,7 @@ public class Locations(
 	/// <summary>Valid locations and pending signups of the caller.</summary>
 	[Function("MeGetLocations")]
 	public async Task<IActionResult> GetAsync(
-		[HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "me/locations")]
+		[HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = ApiRoutes.V1 + "me/locations")]
 		HttpRequest request,
 		FunctionContext context,
 		CancellationToken cancellationToken)
@@ -25,7 +25,7 @@ public class Locations(
 	/// <summary>Forecasts of all available days. 404 when the location does not belong to the caller.</summary>
 	[Function("MeGetLocationForecast")]
 	public async Task<IActionResult> GetForecastAsync(
-		[HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "me/locations/{id}/forecast")]
+		[HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = ApiRoutes.V1 + "me/locations/{id}/forecast")]
 		HttpRequest request,
 		string id,
 		FunctionContext context,

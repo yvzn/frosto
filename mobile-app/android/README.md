@@ -36,7 +36,8 @@ The app calls `mobile-api` at the URL set by the Gradle property `frostalert.api
 (`data/api/ApiClient.kt`). It is never hard-coded in the code, so a custom domain can replace it later.
 
 - It must end with `/`: the build fails otherwise.
-- It includes the `/api/` route prefix of Azure Functions (`mobile-api` keeps the default prefix).
+- It includes the `/api/` route prefix of Azure Functions (`mobile-api` keeps the default prefix), but not the API
+  version (`v1/`): the version is in `data/api/MobileApi.kt`, with the models that depend on it.
 - Debug and release builds use the same URL by default: **a sign-in from a debug build sends a real code email**.
 
 To use another backend for one build, override the property on the command line:
@@ -78,9 +79,9 @@ Run `./gradlew installDebug` without the property again to go back to the defaul
 
 | Path | What |
 |---|---|
-| `app/src/main/java/net/frostalerts/app/data/api/` | Retrofit interface of `mobile-api`, error mapping (`400`, `401`, `429` + `Retry-After`) |
+| `app/src/main/java/net/frostalerts/app/data/api/` | Retrofit interface of `mobile-api`, error mapping (`400`, `401`, `410`, `429` + `Retry-After`) |
 | `app/src/main/java/net/frostalerts/app/data/session/` | device session: email, device token encrypted with an Android Keystore key, `installId` |
-| `app/src/main/java/net/frostalerts/app/data/` | sign-in calls (`AuthRepository`), email and code validation, language sent to the backend |
+| `app/src/main/java/net/frostalerts/app/data/` | sign-in calls (`AuthRepository`), early start of the backend (`BackendWarmUp`), email and code validation, language sent to the backend |
 | `app/src/main/java/net/frostalerts/app/ui/onboarding/` | Welcome, Email and Code screens |
 | `app/src/main/java/net/frostalerts/app/ui/signedin/` | temporary signed-in screen (language, logout) until the locations screens |
 | `app/src/main/java/net/frostalerts/app/ui/theme/` | all colors and type (spec 6.7): screens use no hard-coded colors |

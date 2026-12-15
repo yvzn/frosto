@@ -1,13 +1,17 @@
 package net.frostalerts.app
 
 import android.app.Application
+import android.os.SystemClock
 import androidx.appcompat.app.AppCompatDelegate
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
 import net.frostalerts.app.data.AuthRepository
+import net.frostalerts.app.data.BackendWarmUp
 import net.frostalerts.app.data.api.ApiClient
+import net.frostalerts.app.data.api.ApiResult
+import net.frostalerts.app.data.api.call
 import net.frostalerts.app.data.langOf
 import net.frostalerts.app.data.session.SessionStore
 
@@ -33,6 +37,12 @@ class AppContainer(app: Application) {
     )
 
     val auth = AuthRepository(api, session, currentLang = { langOf(currentLocale()) })
+
+    val backend = BackendWarmUp(
+        scope = appScope,
+        ping = { call({ api.health() }) { } is ApiResult.Success },
+        now = SystemClock::elapsedRealtime,
+    )
 
     /** The language the app is displayed in: the per-app choice if any, else the system one. */
     private fun currentLocale(): Locale =

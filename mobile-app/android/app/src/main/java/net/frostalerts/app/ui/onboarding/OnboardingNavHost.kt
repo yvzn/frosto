@@ -16,7 +16,7 @@ import net.frostalerts.app.data.AuthRepository
 
 /** Welcome → Email → Code (spec 6.2, screens 1 to 3). */
 @Composable
-fun OnboardingNavHost(auth: AuthRepository) {
+fun OnboardingNavHost(auth: AuthRepository, wakeUpBackend: () -> Unit) {
     val navController = rememberNavController()
     // Shared by the three screens: the code screen needs the email typed on the previous one
     val viewModel: OnboardingViewModel = viewModel(
@@ -25,7 +25,13 @@ fun OnboardingNavHost(auth: AuthRepository) {
 
     NavHost(navController = navController, startDestination = WelcomeRoute) {
         composable<WelcomeRoute> {
-            WelcomeScreen(onStart = { navController.navigate(EmailRoute) })
+            WelcomeScreen(
+                onStart = {
+                    // Ready by the time the email is typed
+                    wakeUpBackend()
+                    navController.navigate(EmailRoute)
+                },
+            )
         }
         composable<EmailRoute> {
             EmailScreen(
