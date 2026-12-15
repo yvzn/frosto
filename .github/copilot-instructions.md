@@ -17,24 +17,24 @@
 
 ```
 frosto/
-├── api/                  # Azure Function App (C# .NET 9, isolated worker) — subscription HTTP API
-│   ├── api.csproj        # Target: net9.0, AzureFunctionsVersion v4
-│   ├── api.sln
+├── api/                  # Azure Function App (C# .NET 11, isolated worker) — subscription HTTP API
+│   ├── api.csproj        # Target: net11.0, Sdk="Azure.Functions.Sdk"
+│   ├── api.slnx
 │   ├── src/              # Function source files
 │   └── azure-pipelines.yml
-├── batch/                # Azure Function App (C# .NET 9, isolated worker) — weather fetch & notifications
-│   ├── batch.csproj      # Target: net9.0, TreatWarningsAsErrors=true
-│   ├── batch.sln
+├── batch/                # Azure Function App (C# .NET 11, isolated worker) — weather fetch & notifications
+│   ├── src/batch.csproj  # Target: net11.0, TreatWarningsAsErrors=true
+│   ├── batch.slnx
 │   ├── Models/
 │   ├── Services/
 │   ├── LocationLoop2.cs, NotifyAtLocation2.cs, SendNotification2.cs, Health.cs
 │   └── azure-pipelines.yml
-├── weather-forecast/     # Shared C# library (net9.0) — Open-Meteo API client, referenced by api & batch
+├── weather-forecast/     # Shared C# library (net11.0) — Open-Meteo API client, referenced by api & batch
 │   └── weather-forecast.csproj
 ├── entities/             # Shared C# entity models
 │   ├── src/              # Production project and source
 │   └── tests/            # Separate entity test project
-├── admin/                # ASP.NET Core web app (C# .NET 10) — admin tooling
+├── admin/                # ASP.NET Core web app (C# .NET 11) — admin tooling
 │   ├── admin.slnx
 │   ├── src/              # admin.csproj, application source, configuration, and web assets
 │   ├── tests/            # Separate admin test project
@@ -70,15 +70,16 @@ frosto/
 ### C# Projects (api, batch, admin)
 
 **Runtime:** .NET SDK
-- `api/` and `batch/`: .NET 9 (`net9.0`) — requires .NET SDK 9.0.x
-- `admin/`: .NET 10 (`net10.0`) — `admin/global.json` pins SDK to `10.0.0` (rollForward: latestMinor)
+- All C# projects: .NET 11 (`net11.0`) — root `global.json` pins SDK to `11.0.100` (rollForward: latestMinor) and the `Azure.Functions.Sdk` MSBuild SDK version
+- Package versions are managed centrally in root `Directory.Packages.props` (central package management, transitive pinning on): `<PackageReference>` items carry no `Version`; add or bump versions there only
+- Root `nuget.config` restricts restore to nuget.org
 
 **Commands (run from repo root or the sub-project directory):**
 
 ```bash
 # Restore + build (always restore before building)
-dotnet restore api/api.sln
-dotnet build api/api.sln --configuration Release
+dotnet restore api/api.slnx
+dotnet build api/api.slnx --configuration Release
 
 dotnet restore batch/batch.slnx
 dotnet build batch/batch.slnx --configuration Release
@@ -92,9 +93,8 @@ dotnet build admin/admin.slnx --configuration Release
 `local.settings.json` is never published (`CopyToPublishDirectory=Never`).
 
 **CI pipeline steps (Azure Pipelines):**
-- `api`: `dotnet build` then `dotnet publish --arch x64 --os win --no-self-contained`
-- `batch`: `dotnet publish --configuration Release` (Linux target)
-- `admin`: separate pipeline with Docker/SSH deploy steps
+- `api`, `batch`, `support`, `mobile-api`: `dotnet build` then `dotnet publish --arch x64 --os linux --no-self-contained` (Flex Consumption, Linux)
+- `admin`: `dotnet build -r win-x86` then deploy to App Service
 
 ---
 
@@ -159,7 +159,7 @@ Each sub-project has its own `azure-pipelines.yml`. The API, batch, admin, and s
 | `e2e/` | `e2e/azure-pipelines.yml` | Playwright tests |
 
 **To replicate CI locally before opening a PR:**
-1. For C# changes: `dotnet build <project>.sln --configuration Release`
+1. For C# changes: `dotnet build <project>.slnx --configuration Release`
 2. For `app/` changes: `cd app && npm ci && npm run build`
 3. For `site-11ty/` changes: `cd site-11ty && npm ci && npm test && npm run build`
 4. For shared entity changes: `dotnet test entities/tests/entities-tests.csproj --configuration Release`

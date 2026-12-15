@@ -1,29 +1,23 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Azure.Functions.Sdk">
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
-		<LangVersion>14.0</LangVersion>
-		<AzureFunctionsVersion>v4</AzureFunctionsVersion>
+		<TargetFramework>net11.0</TargetFramework>
+		<LangVersion>15.0</LangVersion>
 		<Nullable>enable</Nullable>
-		<OutputType>Exe</OutputType>
 	</PropertyGroup>
 	<ItemGroup>
 		<InternalsVisibleTo Include="batch.Tests" />
 	</ItemGroup>
 	<ItemGroup>
-		<PackageReference Include="MailKit" Version="4.18.2" />
-		<PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Timer" Version="4.3.1" />
-		<PackageReference Include="Polly.Core" Version="8.8.1" />
+		<PackageReference Include="MailKit" />
+		<PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Timer" />
+		<PackageReference Include="Polly.Core" />
 		<FrameworkReference Include="Microsoft.AspNetCore.App" />
-		<PackageReference Include="Microsoft.Azure.Functions.Worker" Version="2.52.0" />
-		<PackageReference Include="Microsoft.Azure.Functions.Worker.Sdk" Version="2.1.0" />
-		<PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore" Version="2.1.1" />
-		<PackageReference Include="Microsoft.ApplicationInsights.WorkerService" Version="2.23.0" />
-		<PackageReference Include="Microsoft.Azure.Functions.Worker.ApplicationInsights" Version="2.51.0" />
-		<PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Tables" Version="1.5.0" />
-		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
-		<!-- Pins the transitive dependency of System.IdentityModel.Tokens.Jwt (10.0.2) to a patched version: GHSA-jhxf-6qff-p2jg.
-		     Remove when a Jwt release depends on 10.0.16 or later. -->
-		<PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+		<PackageReference Include="Microsoft.Azure.Functions.Worker" />
+		<PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore" />
+		<PackageReference Include="Microsoft.ApplicationInsights.WorkerService" />
+		<PackageReference Include="Microsoft.Azure.Functions.Worker.ApplicationInsights" />
+		<PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Tables" />
+		<PackageReference Include="System.IdentityModel.Tokens.Jwt" />
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="../../weather-forecast/weather-forecast.csproj" />

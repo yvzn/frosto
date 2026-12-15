@@ -6,8 +6,8 @@ applyTo: "admin/**"
 
 ## Runtime & Tooling
 
-- **Target framework:** `net10.0` (NOT net9.0 — different from the Azure Functions projects)
-- **.NET SDK:** pinned to `10.0.0` via `admin/global.json` (rollForward: latestMinor)
+- **Target framework:** `net11.0` (same as the Azure Functions projects)
+- **.NET SDK:** pinned to `11.0.100` via root `global.json` (rollForward: latestMinor); package versions in root `Directory.Packages.props`
 - **Project type:** `Microsoft.NET.Sdk.Web` — ASP.NET Core Razor Pages + MVC
 - **Nullable reference types:** enabled
 - **Implicit usings:** enabled
@@ -17,9 +17,8 @@ applyTo: "admin/**"
 ```
 admin/
 ├── admin.slnx          # Solution file (new .slnx format)
-├── global.json         # Pins .NET SDK 10.0.0
 ├── src/
-│   ├── admin.csproj    # net10.0, no Azure Functions dependency
+│   ├── admin.csproj    # net11.0, no Azure Functions dependency
 │   ├── Program.cs      # App startup and DI configuration
 │   ├── appsettings.json
 │   ├── Controllers/, Models/, Pages/, Services/, wwwroot/

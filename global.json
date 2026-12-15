@@ -1,0 +1,9 @@
+{
+	"sdk": {
+		"version": "11.0.100",
+		"rollForward": "latestMinor"
+	},
+	"msbuild-sdks": {
+		"Azure.Functions.Sdk": "1.1.0"
+	}
+}
