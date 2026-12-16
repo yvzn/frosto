@@ -6,6 +6,7 @@ trigger:
     include:
     - admin
     - entities/src
+    - push-notifications/src
 
 variables:
   - group: 'admin'

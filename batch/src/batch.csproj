@@ -23,6 +23,7 @@
 	<ItemGroup>
 		<ProjectReference Include="../../weather-forecast/src/weather-forecast.csproj" />
 		<ProjectReference Include="../../entities/src/entities.csproj" />
+		<ProjectReference Include="../../push-notifications/src/push-notifications.csproj" />
 	</ItemGroup>
 	<ItemGroup>
 		<None Update="host.json">

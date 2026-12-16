@@ -21,6 +21,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="../../entities/src/entities.csproj" />
+		<ProjectReference Include="../../push-notifications/src/push-notifications.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

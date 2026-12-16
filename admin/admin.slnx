@@ -3,4 +3,6 @@
   <Project Path="src/admin.csproj" />
   <Project Path="../entities/src/entities.csproj" />
   <Project Path="../entities/tests/entities-tests.csproj" />
+  <Project Path="../push-notifications/src/push-notifications.csproj" />
+  <Project Path="../push-notifications/tests/push-notifications.Tests.csproj" />
 </Solution>

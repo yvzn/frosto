@@ -47,6 +47,7 @@ What `apphost.mts` wires:
 - **Storage**: Local Aspire runs use `ALERTS_CONNECTION_STRING` for `api`, `support`, `batch`, and `mobile-api`, `ConnectionStrings__Alerts` for `admin`, and `AzureWebJobsStorage` for the Functions host; all point to `UseDevelopmentStorage=true` (Azurite). Deployed apps use managed identity by setting `ALERTS_TABLE_ENDPOINT` for `api`, `support`, `batch`, and `mobile-api`, or `Alerts__TableEndpoint` for `admin`. A missing endpoint (and missing local connection string) fails at startup. `tools` also supports `ALERTS_TABLE_ENDPOINT` with the developer identity from `az login`.
 - **Ports**: each function app gets `--port <port>` as a Functions host argument; `admin` gets an HTTP endpoint on its port.
 - **CORS**: `api` and `support` get `--cors <site fr, site en, app origins>` as a Functions host argument (the browser calls them cross-origin; in production CORS is an Azure setting). Add a new browser origin to `corsOrigins`.
+- **Push notification key** (deployed only, not set by Aspire): `batch` and `admin` read the Firebase Cloud Messaging service account JSON, base64-encoded, from `FCM_SERVICE_ACCOUNT_KEY` through `FcmServiceAccountKey` in `push-notifications`. No other app gets it.
 - **Functions runtime**: `FUNCTIONS_WORKER_RUNTIME=dotnet-isolated`.
 - **Aspire parameters** for everything environment-specific or secret (below).
 
