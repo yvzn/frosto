@@ -13,6 +13,6 @@
     "autoprefixer": "^10.4.16",
     "postcss": "^8.5.25",
     "tailwindcss": "^4.3.3",
-    "vite": "^7.3.7"
+    "vite": "^7.3.8"
   }
 }
