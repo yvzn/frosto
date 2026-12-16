@@ -30,14 +30,19 @@ var host = new HostBuilder()
 		});
 
 		// A person is waiting for the answer: few retries, short timeouts
-		services.AddWeatherForecast(options => options.ApiUrl = AppSettings.WeatherApiUrl)
-			.ConfigureHttpClient(client => client.DefaultRequestHeaders.UserAgent.ParseAdd(
-				$"Frosto/{Assembly.GetExecutingAssembly().GetName().Version} (https://github.com/yvzn/frosto)"))
-			.AddStandardResilienceHandler(options =>
-			{
-				options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(5);
-				options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(15);
-			});
+		var weatherHttpClient = services.AddWeatherForecast(options => options.ApiUrl = AppSettings.WeatherApiUrl);
+		weatherHttpClient.AddStandardResilienceHandler(options =>
+		{
+			options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(5);
+			options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(15);
+		});
+		// After the resilience handler, which removes the client timeout: its own timeouts stop at the response headers
+		weatherHttpClient.ConfigureHttpClient(client =>
+		{
+			client.DefaultRequestHeaders.UserAgent.ParseAdd(
+				$"Frosto/{Assembly.GetExecutingAssembly().GetName().Version} (https://github.com/yvzn/frosto)");
+			client.Timeout = TimeSpan.FromSeconds(20);
+		});
 	})
 	.ConfigureLogging(logging =>
 	{
