@@ -1,5 +1,5 @@
+using System;
 using System.Reflection;
-using System.Threading;
 using Azure.Data.Tables;
 using batch.Services;
 using batch.Services.SendMail;
@@ -28,8 +28,9 @@ var host = new HostBuilder()
 			{
 				client.DefaultRequestHeaders.UserAgent.ParseAdd(
 					$"Frosto/{Assembly.GetExecutingAssembly().GetName().Version} (https://github.com/yvzn/frosto)");
-				// The client timeout includes the retries: each attempt has its own timeout in the policy
-				client.Timeout = Timeout.InfiniteTimeSpan;
+				// Each attempt has its own timeout in the policy, but it stops at the response headers.
+				// This one also covers the body. It includes the retries: keep it longer than all of them.
+				client.Timeout = TimeSpan.FromMinutes(5);
 			})
 			.AddResilienceHandler("external-http", RetryStrategy.ConfigureExternalHttp);
 

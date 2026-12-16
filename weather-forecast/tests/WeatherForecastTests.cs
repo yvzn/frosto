@@ -87,6 +87,19 @@ public class WeatherForecastTests
 		Assert.DoesNotContain("secret", exception.ToString());
 	}
 
+	[Theory]
+	[InlineData("not a url, secret")]
+	[InlineData("https://weather.example.com/{9}?apikey=secret")]
+	public async Task FailsWithoutRevealingTheUrlWhenItIsMalformed(string weatherApiUrl)
+	{
+		var location = Location();
+		location.weatherApiUrl = weatherApiUrl;
+
+		var exception = await Assert.ThrowsAsync<WeatherForecastException>(() => CreateSut(Json).GetForecastsAsync(location, CancellationToken.None));
+
+		Assert.DoesNotContain("secret", exception.ToString());
+	}
+
 	[Fact]
 	public async Task CallerCancellationIsNotAFailure()
 	{
