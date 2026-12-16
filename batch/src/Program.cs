@@ -1,3 +1,4 @@
+using System;
 using System.Reflection;
 using Azure.Data.Tables;
 using batch.Services;
@@ -8,6 +9,7 @@ using Microsoft.Extensions.Azure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using weather;
 
 var host = new HostBuilder()
 	.ConfigureFunctionsWebApplication()
@@ -20,6 +22,17 @@ var host = new HostBuilder()
 			client.DefaultRequestHeaders.UserAgent.ParseAdd(
 				$"Frosto/{Assembly.GetExecutingAssembly().GetName().Version} (https://github.com/yvzn/frosto)");
 		});
+
+		services.AddWeatherForecast(options => options.ApiUrl = AppSettings.WeatherApiUrl)
+			.ConfigureHttpClient(client =>
+			{
+				client.DefaultRequestHeaders.UserAgent.ParseAdd(
+					$"Frosto/{Assembly.GetExecutingAssembly().GetName().Version} (https://github.com/yvzn/frosto)");
+				// Each attempt has its own timeout in the policy, but it stops at the response headers.
+				// This one also covers the body. It includes the retries: keep it longer than all of them.
+				client.Timeout = TimeSpan.FromMinutes(5);
+			})
+			.AddResilienceHandler("external-http", RetryStrategy.ConfigureExternalHttp);
 
 		services.AddApplicationInsightsTelemetryWorkerService();
 		services.ConfigureFunctionsApplicationInsights();

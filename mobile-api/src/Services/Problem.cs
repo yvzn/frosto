@@ -18,6 +18,8 @@ internal static class Problem
 
 	public static IActionResult BadRequest(string title = "Invalid request") => Result(StatusCodes.Status400BadRequest, title);
 
+	public static IActionResult NotFound() => Result(StatusCodes.Status404NotFound, "Not found");
+
 	public static IActionResult TooManyRequests(HttpResponse response, TimeSpan retryAfter)
 	{
 		response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString();

@@ -49,5 +49,6 @@ fun errorMessage(error: ApiError): String = when (error) {
         val minutes = retryAfterMinutes(error.retryAfterSeconds)
         pluralStringResource(R.plurals.error_too_many_requests, minutes, minutes)
     }
+    ApiError.Outdated -> stringResource(R.string.error_outdated)
     else -> stringResource(R.string.error_generic)
 }

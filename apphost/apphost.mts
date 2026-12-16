@@ -112,7 +112,7 @@ const created = new Map<string, Param>();
 // Keep in sync with the table in README.md.
 const descriptions: Record<string, string> = {
   'open-meteo-api-url':
-    'Open-Meteo forecast URL used by **api** and **batch** (`OPEN_METEO_API_URL`). A .NET format string: `{0}` latitude, `{1}` longitude, `{2}` time zone. Not needed with `MOCKS=weather`.',
+    'Open-Meteo forecast URL used by **api**, **batch** and **mobile-api** (`OPEN_METEO_API_URL`). A .NET format string: `{0}` latitude, `{1}` longitude, `{2}` time zone. Not needed with `MOCKS=weather`.',
   'period-in-days':
     'Length in days of the notification cycle of **batch** (`PERIOD_IN_DAYS`): locations are spread over this many days. Gets a local value with any mock on.',
   'internal-api-key':
@@ -218,11 +218,12 @@ else await batch.withExplicitStart();
 // --- mobile-api (backend of the Android app; no CORS: native app). Sends code emails through Scaleway:
 // with MOCKS=scaleway they land in the mock inbox, otherwise it is start-on-demand (real mails).
 const mobileApi = await functionApp('mobile-api', ports.mobileApi, ['mobile-api', 'src', 'mobile-api.csproj'])
+  .withEnvironment('OPEN_METEO_API_URL', openMeteoApiUrl)
   .withEnvironment('SCALEWAY_API_URL', await setting('scaleway', 'scaleway-api-url', `${mockUrl}/scaleway`))
   .withEnvironment('SCALEWAY_PROJECT_ID', await setting('scaleway', 'scaleway-project-id', 'mock'))
   .withEnvironment('SCALEWAY_API_KEY', await setting('scaleway', 'scaleway-api-key', 'mock', true));
-if (mocked.has('scaleway')) await mobileApi.waitFor(mocks!);
-else await mobileApi.withExplicitStart();
+if (mocks) await mobileApi.waitFor(mocks);
+if (!mocked.has('scaleway')) await mobileApi.withExplicitStart();
 
 // --- admin (ASP.NET, config binds env vars: ConnectionStrings__X, SiteEnUrl...) -----------
 // With the maps mock, AzureMapsEndpoint redirects admin's Azure Maps SDK calls to the mock

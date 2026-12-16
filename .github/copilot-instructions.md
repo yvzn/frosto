@@ -29,8 +29,9 @@ frosto/
 │   ├── Services/
 │   ├── LocationLoop2.cs, NotifyAtLocation2.cs, SendNotification2.cs, Health.cs
 │   └── azure-pipelines.yml
-├── weather-forecast/     # Shared C# library (net11.0) — Open-Meteo API client, referenced by api & batch
-│   └── weather-forecast.csproj
+├── weather-forecast/     # Shared C# library (net11.0) — weather forecast service and providers (Open-Meteo), referenced by api, batch & mobile-api
+│   ├── src/              # weather-forecast.csproj
+│   └── tests/            # xUnit tests
 ├── entities/             # Shared C# entity models
 │   ├── src/              # Production project and source
 │   └── tests/            # Separate entity test project
@@ -61,7 +62,7 @@ frosto/
 └── .editorconfig         # Root editor config (tabs, UTF-8)
 ```
 
-**Key dependency:** `weather-forecast/` is a shared library referenced by both `api/` and `batch/` via `<ProjectReference>`. Always build from the solution file (`.sln` / `.slnx`) or ensure `weather-forecast` is restored first.
+**Key dependency:** `weather-forecast/` is a shared library referenced by `api/`, `batch/` and `mobile-api/` via `<ProjectReference>`. Always build from the solution file (`.sln` / `.slnx`) or ensure `weather-forecast` is restored first.
 
 ---
 
@@ -172,7 +173,7 @@ Each sub-project has its own `azure-pipelines.yml`. The API, batch, admin, and s
 - `batch/` has `TreatWarningsAsErrors=true` — fix all warnings before committing.
 - `local.settings.json` files are gitignored and must never be committed.
 - `dkim_private.pem` in `batch/src/` and `admin/src/` contains a placeholder (not real key); real key is injected by CI secure file task.
-- The `weather-forecast/` library is shared — changes there affect both `api/` and `batch/`.
+- The `weather-forecast/` library is shared — changes there affect `api/`, `batch/` and `mobile-api/`.
 - C# nullable reference types are enabled (`<Nullable>enable</Nullable>`) across all projects.
 
 ---

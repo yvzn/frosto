@@ -9,6 +9,9 @@ internal static class AppSettings
 	private static readonly string scalewayProjectId = TryGetEnvironmentVariable("SCALEWAY_PROJECT_ID");
 	public static string ScalewayProjectId => scalewayProjectId;
 
+	// Read on use: a missing value must only break forecasts, not sign-in (the fields above are read together)
+	public static string WeatherApiUrl => TryGetEnvironmentVariable("OPEN_METEO_API_URL");
+
 	public static string? AlertsConnectionString => Environment.GetEnvironmentVariable("ALERTS_CONNECTION_STRING");
 	public static string? AlertsTableEndpoint => Environment.GetEnvironmentVariable("ALERTS_TABLE_ENDPOINT");
 

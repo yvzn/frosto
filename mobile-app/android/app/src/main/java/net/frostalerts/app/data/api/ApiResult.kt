@@ -19,6 +19,9 @@ sealed interface ApiError {
     /** `401`: unknown or revoked device token. The session is cleared. */
     data object Unauthorized : ApiError
 
+    /** `410`: this version of the API is retired, the app must be updated (spec 4.7). */
+    data object Outdated : ApiError
+
     /** `429`, with the server's `Retry-After` in seconds when present. */
     data class TooManyRequests(val retryAfterSeconds: Long?) : ApiError
 
@@ -28,6 +31,7 @@ sealed interface ApiError {
 internal fun errorFor(status: Int, retryAfterHeader: String?): ApiError = when (status) {
     400 -> ApiError.BadRequest
     401 -> ApiError.Unauthorized
+    410 -> ApiError.Outdated
     429 -> ApiError.TooManyRequests(retryAfterHeader?.trim()?.toLongOrNull()?.takeIf { it >= 0 })
     else -> ApiError.Server(status)
 }

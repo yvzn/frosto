@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Text;
-using System.Text.Json;
 using Azure.Data.Tables;
 using batch.Models;
 using batch.Services;
@@ -24,6 +23,7 @@ public class NotifyAtLocation2(
 	IHttpClientFactory httpClientFactory,
 	IAzureClientFactory<TableClient> azureClientFactory,
 	RestrictedEmailDomainReader restrictedEmailDomainReader,
+	weather.WeatherForecastService weatherForecastService,
 	ILogger<NotifyAtLocation2> logger)
 {
 	private static readonly (string, string) FromFrench = ("Yvan de AlerteGelee.fr", "eXZhbkBhbGVydGVnZWxlZXMuZnI=");
@@ -105,7 +105,7 @@ public class NotifyAtLocation2(
 				location.country);
 		}
 
-		var forecastsBelowThreshold = await GetWeatherForecastsAsync(location);
+		var forecastsBelowThreshold = await GetFrostForecastsAsync(location);
 		if (forecastsBelowThreshold.Count is 0)
 		{
 			return;
@@ -130,55 +130,20 @@ public class NotifyAtLocation2(
 		IReadOnlySet<string> restrictedDomains) =>
 		RestrictedEmailDomains.ExcludeRestricted(users, restrictedDomains);
 
-	private async Task<List<weather.Forecast>> GetWeatherForecastsAsync(LocationEntity location)
+	private async Task<List<weather.Forecast>> GetFrostForecastsAsync(LocationEntity location)
 	{
 		logger.LogInformation("Get weather for {Coordinates}", location.coordinates);
 
-		var requestUri = weather.RequestUri.From(location, AppSettings.WeatherApiUrl);
-
-		var response = default(HttpResponseMessage);
-
 		try
 		{
-			async ValueTask<HttpResponseMessage> request(CancellationToken cancellationToken) => await httpClient.GetAsync(requestUri, cancellationToken);
-			response = await RetryStrategy.For.ExternalHttp.ExecuteAsync(request);
+			// Not cancelled when the caller gives up: the alert is still sent
+			return await weatherForecastService.GetFrostForecastsAsync(location, CancellationToken.None);
 		}
-		catch (Exception ex)
+		catch (weather.WeatherForecastException ex)
 		{
-			var responseContent = response is null ? "<empty response>" : await response.Content.ReadAsStringAsync();
-			logger.LogError(ex, "Failed to get weather for {Coordinates}: HTTP {StatusCode} {RequestUri} [{ResponseContent}]", location.coordinates, response?.StatusCode, requestUri, responseContent);
+			logger.LogError(ex, "Failed to get weather for {Coordinates}", location.coordinates);
 			throw;
 		}
-
-		if (!response.IsSuccessStatusCode)
-		{
-			var responseContent = response is null ? "<empty response>" : await response.Content.ReadAsStringAsync();
-			logger.LogError("Failed to get weather for {Coordinates}: HTTP {StatusCode} {RequestUri} [{ResponseContent}]", location.coordinates, response?.StatusCode, requestUri, responseContent);
-			throw new Exception(string.Format("Failed to get weather for {0}: HTTP {1} {2} [{3}]", location.coordinates, response?.StatusCode, requestUri, responseContent));
-		}
-
-		var weatherApiResult = default(weather.OpenMeteoApiResult);
-
-		try
-		{
-			weatherApiResult = await JsonSerializer.DeserializeAsync<weather.OpenMeteoApiResult>(await response.Content.ReadAsStreamAsync());
-		}
-		catch (Exception ex)
-		{
-			logger.LogError(ex, "Failed to parse weather forecast for {Coordinates}", location.coordinates);
-			throw;
-		}
-
-		var forecasts = new weather.ForecastBuilder(
-			weatherApiResult, location, applyTemperatureThreshold: true).Build();
-
-		if (forecasts is not null)
-		{
-			return forecasts;
-		}
-
-		logger.LogError("Weather forecast for {Coordinates} has no data [{RequestUri}]", location.coordinates, requestUri);
-		throw new Exception(string.Format("Weather forecast for {0} has no data [{1}]", location.coordinates, weatherApiResult));
 	}
 
 	private static Notification BuildNotification(List<weather.Forecast> forecasts, LocationEntity location)

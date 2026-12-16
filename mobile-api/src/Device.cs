@@ -20,7 +20,7 @@ public class Device(IAzureClientFactory<TableClient> azureClientFactory)
 	/// <summary>Registers the FCM token. Idempotent: called after verification, on token refresh and by the monthly job.</summary>
 	[Function("MePutDevice")]
 	public async Task<IActionResult> PutAsync(
-		[HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "me/device")]
+		[HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = ApiRoutes.V1 + "me/device")]
 		HttpRequest request,
 		FunctionContext context,
 		CancellationToken cancellationToken)
@@ -56,7 +56,7 @@ public class Device(IAzureClientFactory<TableClient> azureClientFactory)
 	/// <summary>Logout on this phone.</summary>
 	[Function("MeDeleteDevice")]
 	public async Task<IActionResult> DeleteAsync(
-		[HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "me/device")]
+		[HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = ApiRoutes.V1 + "me/device")]
 		HttpRequest request,
 		FunctionContext context,
 		CancellationToken cancellationToken)

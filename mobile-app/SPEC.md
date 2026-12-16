@@ -42,9 +42,11 @@ The `users` field of `validlocation` is the only stable link between a person an
 5. The app asks for the notification permission (Android 13+), explaining why.
 6. The app registers its FCM token with `PUT /me/device`.
 7. The app calls `GET /me/locations`:
-   - at least one valid location: **existing user**, go to 3.2;
+   - at least one active location: **existing user**, go to 3.2;
    - only pending signups: go to the "pending" screen (3.3, step 3);
    - nothing: **new user**, go to 3.3.
+
+An **active location** is a valid location that is not disabled. A user whose locations are all disabled is a new user. `mobile-api` applies this rule: the app only looks at the two lists it receives.
 
 ### 3.2 Existing user
 
@@ -93,15 +95,18 @@ Same as 3.1. The email verification gives a new device token. The old device row
 
 ### 4.2 Endpoints
 
+All routes start with `/api/v1` (4.7), left out of this document.
+
 | Method and route | Auth | Body | Response | Notes |
 |---|---|---|---|---|
+| `GET /healthz` | | | `200` | Wakes up the Function App (6.8). Also at `/api/healthz`, without version, for monitoring. |
 | `POST /auth/code` | Play Integrity | `{email, lang, userConsent}` | `202` always | Creates a code and sends it by email. Never says whether the email is known. |
 | `POST /auth/verify` | Play Integrity | `{email, code, installId}` | `200 {deviceToken}` / `400` | Max 5 tries per code, then the code is invalidated. Creates or replaces the `device` row for `(email, installId)`. Creates the `appuser` row if missing. |
 | `PUT /me/device` | Bearer | `{fcmToken, lang, appVersion}` | `204` | Idempotent. Called after verification, on `onNewToken`, and by the monthly refresh. Updates `lastSeen`. |
 | `DELETE /me/device` | Bearer | | `204` | Logout on this phone. |
-| `GET /me/locations` | Bearer | | `200 {locations: [...], pending: [...]}` | Valid locations whose `users` contain the email, and pending signups made with that email. See 4.4. |
-| `GET /me/locations/{id}/forecast` | Bearer | | `200` (same payload as `api` `weather-forecast`) / `404` | `id` is the location `RowKey`. Checks that the email is in that location's `users`; otherwise `404`. |
-| `POST /me/signup` | Bearer + Play Integrity | `{city, zipCode, country, temperatureUnit, lang}` | `201 {signupId}` | Writes `location`, `user` and `signup` rows like `api` `SignUp`, with the email from the token. Sets `appuser.channels = push` if the user has no valid location yet. |
+| `GET /me/locations` | Bearer | | `200 {locations: [...], pending: [...]}` | Active locations (3.1) whose `users` contain the email, and pending signups made with that email. See 4.4. |
+| `GET /me/locations/{id}/forecast` | Bearer | | `200 {location, forecasts}` / `404` | `id` is the location `RowKey`. Checks that the email is in that location's `users`; otherwise `404`. `502` when the weather API fails. `location` is the same object as in `GET /me/locations`; `forecasts` is the same list as in `api` `weather-forecast`. |
+| `POST /me/signup` | Bearer + Play Integrity | `{city, zipCode, country, temperatureUnit, lang}` | `201 {signupId}` | Writes `location`, `user` and `signup` rows like `api` `SignUp`, with the email from the token. Sets `appuser.channels = push` if the user has no active location (3.1). |
 | `DELETE /me` | Bearer | `{reason?}` | `204` | See 3.6. |
 
 ### 4.3 Tables
@@ -119,7 +124,9 @@ Device tokens are random 32 bytes, base64url-encoded, and stored only as a hash.
 
 ### 4.4 Finding locations by email
 
-`validlocation.users` is a comma-separated string, so the lookup scans the table and filters in code. This is acceptable at the current size. If needed later, add an `emaillocation` index table (PK = normalized email, RK = location `RowKey`) kept up to date by `admin`.
+`validlocation.users` is a comma-separated string, so the lookup scans the table and filters in code. Disabled locations are left out (3.1), like in `batch`. This is acceptable at the current size. If needed later, add an `emaillocation` index table (PK = normalized email, RK = location `RowKey`) kept up to date by `admin`.
+
+A signup is pending as long as its `signup` row exists (`admin` deletes it once processed). Its email is in the `user` row whose `PartitionKey` is the signup's `RowKey`.
 
 ### 4.5 Rate limiting and spam protection
 
@@ -133,6 +140,17 @@ Device tokens are random 32 bytes, base64url-encoded, and stored only as a hash.
 - Sent directly through Scaleway (same provider and sender identity as `batch`: FrostAlert.net / AlerteGelee.fr depending on `lang`).
 - Plain text + HTML, French and English. Subject contains the code, so it is visible in the notification.
 - Later (not version 1): an App Link (`https://www.frostalerts.net/app/verify?...`) that opens the app with the code filled in. Requires `https://www.frostalerts.net/.well-known/assetlinks.json` (exact host, with the Play App Signing key fingerprint) and a fallback web page.
+
+### 4.7 Versioning
+
+Phones keep old versions of the app for a long time, so `mobile-api` must keep answering them.
+
+- **Avoid breaking changes.** These are not breaking: a new endpoint, a new optional request field, a new response field (the app ignores unknown fields).
+- **Breaking changes**: removing or renaming a route or field, changing a type or a meaning, making a request field mandatory, a new error status that the app must handle.
+- A breaking change adds a `v2` route **only for the endpoints it touches**, next to `v1`. Both share the same services and tables. The app may call `v1` and `v2` endpoints at the same time.
+- The version is in the code on both sides (`ApiRoutes.cs`, `MobileApi.kt`), not in the base URL: it changes with the models.
+- **Retiring a version**: check in `device.appVersion` (devices seen in the last 60 days) that it is no longer used, then answer `410 Gone` on its routes. The app shows "update the app" on `410`. This must be in the first public version, since old versions cannot learn it later.
+- A test lists the public routes, so that a change is always deliberate.
 
 ## 5. Changes to existing components
 
@@ -244,6 +262,15 @@ The app follows the look of the website (Bootstrap 5.3 defaults, snowflake favic
 - **Illustrations**: the unDraw illustrations already used on the website (same license), on the Welcome, Pending and empty screens, with the ice blue accent.
 - **Frost nights**: on the locations and detail screens, nights at or below the threshold are highlighted with the tertiary color **and** a snowflake icon, never by color alone (accessibility).
 - All colors, type and shapes live in `ui/theme/` (`Color.kt`, `Type.kt`, `Theme.kt`). Screens never use hard-coded colors.
+
+### 6.8 Backend wake-up
+
+The Function App stops when idle, so the first call can take several seconds. The app calls `GET /healthz`, without waiting for the answer:
+
+- when it comes to the foreground (launch, or return from another app such as the user's email);
+- when a new user taps "Get started", so that the backend is ready by the time the email is typed.
+
+Not more than once a minute, and errors are ignored: the next real call reports them.
 
 ## 7. Security and privacy
 
