@@ -10,8 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.frostalerts.app.AppContainer
 import net.frostalerts.app.data.session.SessionState
+import net.frostalerts.app.ui.home.HomeNavHost
 import net.frostalerts.app.ui.onboarding.OnboardingNavHost
-import net.frostalerts.app.ui.signedin.SignedInScreen
 
 /**
  * Picks the part of the app from the session: when it is cleared (logout, `401`),
@@ -25,7 +25,7 @@ fun AppRoot(container: AppContainer) {
         when (val s = state) {
             SessionState.Loading -> Box(Modifier.fillMaxSize())
             SessionState.SignedOut -> OnboardingNavHost(container.auth, wakeUpBackend = container.backend::wakeUp)
-            is SessionState.SignedIn -> SignedInScreen(email = s.email, auth = container.auth)
+            is SessionState.SignedIn -> HomeNavHost(s.email, container.locations, onLogout = container::logout)
         }
     }
 }

@@ -2,6 +2,7 @@ package net.frostalerts.app.data.api
 
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.SerializationException
 import retrofit2.Response
 
 sealed interface ApiResult<out T> {
@@ -52,4 +53,16 @@ internal suspend fun <T, R> call(request: suspend () -> Response<T>, transform: 
         throw e
     } catch (e: IOException) {
         ApiResult.Failure(ApiError.Network)
+    } catch (e: SerializationException) {
+        ApiResult.Failure(UNREADABLE)
     }
+
+/** Same as [call], for answers that must have a body. */
+internal suspend fun <T : Any, R> callForBody(request: suspend () -> Response<T>, transform: (T) -> R): ApiResult<R> =
+    when (val result = call(request) { it }) {
+        is ApiResult.Success -> result.value?.let { ApiResult.Success(transform(it)) } ?: ApiResult.Failure(UNREADABLE)
+        is ApiResult.Failure -> result
+    }
+
+/** Successful status, but the answer is missing or cannot be read. */
+private val UNREADABLE = ApiError.Server(200)

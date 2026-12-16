@@ -81,9 +81,10 @@ Run `./gradlew installDebug` without the property again to go back to the defaul
 |---|---|
 | `app/src/main/java/net/frostalerts/app/data/api/` | Retrofit interface of `mobile-api`, error mapping (`400`, `401`, `410`, `429` + `Retry-After`) |
 | `app/src/main/java/net/frostalerts/app/data/session/` | device session: email, device token encrypted with an Android Keystore key, `installId` |
-| `app/src/main/java/net/frostalerts/app/data/` | sign-in calls (`AuthRepository`), early start of the backend (`BackendWarmUp`), email and code validation, language sent to the backend |
+| `app/src/main/java/net/frostalerts/app/data/` | sign-in calls (`AuthRepository`), locations and forecasts (`LocationsRepository`), alert rule and temperature format (`Temperature.kt`), early start of the backend (`BackendWarmUp`), email and code validation, language sent to the backend |
 | `app/src/main/java/net/frostalerts/app/ui/onboarding/` | Welcome, Email and Code screens |
-| `app/src/main/java/net/frostalerts/app/ui/signedin/` | temporary signed-in screen (language, logout) until the locations screens |
+| `app/src/main/java/net/frostalerts/app/ui/home/` | signed-in part: locations, pending or no location screen, and location detail. One `HomeViewModel` for all, reloaded when its data is older than 30 minutes |
+| `app/src/main/java/net/frostalerts/app/ui/settings/` | Settings screen: language, logout |
 | `app/src/main/java/net/frostalerts/app/ui/theme/` | all colors and type (spec 6.7): screens use no hard-coded colors |
 | `app/src/main/res/values/`, `values-fr/` | English (default) and French texts (spec 6.5) |
 | `app/src/main/res/drawable/`, `mipmap*/` | snowflake app icon and notification icon, from the website favicon |
@@ -99,7 +100,7 @@ Run `./gradlew installDebug` without the property again to go back to the defaul
 
 ## Language
 
-The app follows the phone language (English for any language other than French). The signed-in screen lets the
+The app follows the phone language (English for any language other than French). The Settings screen lets the
 user choose another language for the app only (`AppCompatDelegate.setApplicationLocales`). To test it from the
 command line on Android 13 or later:
 
@@ -177,7 +178,7 @@ The release build reads the upload key from environment variables, never from th
 - **versionCode**: Play refuses a `versionCode` it has already received. The pipeline passes `Build.BuildId`
   (`-Pfrostalert.versionCode=...`), which grows with every run. Without the property (local builds) it is `1`.
   Release the newest AAB: an older run has a smaller `versionCode`.
-- **versionName** (`0.1.0`, shown to users): change it by hand in `app/build.gradle.kts`.
+- **versionName** (`0.2.0`, shown to users): change it by hand in `app/build.gradle.kts`.
 - **Backend**: the release build uses `frostalert.apiBaseUrl` from `gradle.properties` (see
   [Backend URL](#backend-url)): it must be the production `mobile-api`.
 - **R8 mapping**: the release build is minified. Upload `mapping.txt` from the `android-release-mapping`
