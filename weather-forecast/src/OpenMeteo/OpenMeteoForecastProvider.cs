@@ -11,10 +11,10 @@ internal class OpenMeteoForecastProvider(HttpClient httpClient, IOptions<OpenMet
 
 	public async Task<List<Forecast>> GetDailyForecastsAsync(ILocation location, CancellationToken cancellationToken)
 	{
-		var requestUri = BuildRequestUri(location, options.Value.ApiUrl);
-
 		try
 		{
+			var requestUri = BuildRequestUri(location, options.Value.ApiUrl);
+
 			using var response = await httpClient.GetAsync(requestUri, cancellationToken);
 			if (!response.IsSuccessStatusCode)
 			{
