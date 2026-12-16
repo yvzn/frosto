@@ -74,7 +74,7 @@ class HomeViewModel(
 
     private var refreshJob: Job? = null
 
-    /** Time of the last refresh where everything was loaded. */
+    /** Time of the last refresh where everything was loaded. Null when a forecast failed since: it must be loaded again. */
     private var lastLoaded: Long? = null
 
     /** When a screen becomes visible: the forecast of yesterday must not stay on screen. */
@@ -91,7 +91,7 @@ class HomeViewModel(
                     _state.update {
                         it.copy(content = contentOf(result.value).withForecastsOf(it.content), refreshError = null)
                     }
-                    if (loadForecasts(result.value.locations)) lastLoaded = now()
+                    lastLoaded = if (loadForecasts(result.value.locations)) now() else null
                 }
                 is ApiResult.Failure -> _state.update {
                     when (it.content) {

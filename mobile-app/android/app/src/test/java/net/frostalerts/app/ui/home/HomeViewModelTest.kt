@@ -154,6 +154,18 @@ class HomeViewModelTest {
         assertEquals(2, api.locationCalls)
     }
 
+    @Test
+    fun `refreshIfStale loads again when a forecast fails after a successful load`() {
+        api.locations = { Response.success(LocationsResponse(listOf(paris))) }
+        viewModel.refreshIfStale()
+        api.forecast = { Response.error(502, "".toResponseBody()) }
+        viewModel.refresh()
+
+        viewModel.refreshIfStale()
+
+        assertEquals(3, api.locationCalls)
+    }
+
     private inner class FakeApi : MobileApi {
         var locationCalls = 0
         var locations: suspend () -> Response<LocationsResponse> = { error("not expected") }
