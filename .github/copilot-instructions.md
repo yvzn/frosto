@@ -32,6 +32,9 @@ frosto/
 ├── weather-forecast/     # Shared C# library (net11.0) — weather forecast service and providers (Open-Meteo), referenced by api, batch & mobile-api
 │   ├── src/              # weather-forecast.csproj
 │   └── tests/            # xUnit tests
+├── push-notifications/   # Shared C# library (net11.0) — push notification helpers (FCM service account key), referenced by batch & admin
+│   ├── src/              # push-notifications.csproj
+│   └── tests/            # xUnit tests
 ├── entities/             # Shared C# entity models
 │   ├── src/              # Production project and source
 │   └── tests/            # Separate entity test project
