@@ -54,15 +54,26 @@
 
     <!-- Pending -->
     <string name="pending_title">Request received</string>
-    <string name="pending_body">Your request is waiting for validation. Your forecast will appear here once it is active.</string>
+    <string name="pending_body">Your request is waiting for validation. You will get a notification once it is active, and your forecast will appear here.</string>
     <string name="pending_section">Pending requests</string>
     <string name="pending_status">Waiting for validation</string>
 
     <!-- No location (until signup is available in the app) -->
     <string name="no_location_title">No location yet</string>
-    <string name="no_location_body">No location is linked to %1$s. Sign up on our website with this email address to follow a location.</string>
-    <string name="no_location_sign_up">Sign up on the website</string>
-    <string name="sign_up_url">https://www.frostalert.net/sign-up.html</string>
+    <string name="no_location_body">No location is linked to %1$s yet. Choose the place where you want to receive frost alerts.</string>
+    <string name="no_location_sign_up">Choose a location</string>
+
+    <string name="sign_up_title">Frost alerts</string>
+    <string name="sign_up_body">Where do you want to receive frost alerts? Alerts will be sent to the app for %1$s.</string>
+    <string name="sign_up_city">City</string>
+    <string name="sign_up_zip_code">Postal code (optional)</string>
+    <string name="sign_up_country">Country</string>
+    <string name="sign_up_required">Required</string>
+    <string name="sign_up_unit">Temperature unit</string>
+    <string name="sign_up_celsius">Celsius (°C)</string>
+    <string name="sign_up_fahrenheit">Fahrenheit (°F)</string>
+    <string name="sign_up_submit">Send my request</string>
+    <string name="sign_up_validation_note">We will set up your alerts soon. You will get a notification once they are active.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>

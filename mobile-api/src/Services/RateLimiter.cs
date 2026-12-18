@@ -13,6 +13,8 @@ public class RateLimiter(IAzureClientFactory<TableClient> azureClientFactory)
 
 	public static string EmailKey(string normalizedEmail) => $"email:{Secrets.Hash(normalizedEmail)}";
 
+	public static string SignUpKey(string normalizedEmail) => $"signup:{Secrets.Hash(normalizedEmail)}";
+
 	public static string IpKey(string ip) => $"ip:{ip}";
 
 	/// <summary>Hourly window, UTC, e.g. 2026120114.</summary>

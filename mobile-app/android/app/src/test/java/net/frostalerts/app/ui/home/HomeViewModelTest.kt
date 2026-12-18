@@ -18,6 +18,8 @@ import net.frostalerts.app.data.api.LocationsResponse
 import net.frostalerts.app.data.api.MobileApi
 import net.frostalerts.app.data.api.PendingSignUp
 import net.frostalerts.app.data.api.PutDeviceRequest
+import net.frostalerts.app.data.api.SignUpRequest
+import net.frostalerts.app.data.api.SignUpResponse
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -36,7 +38,7 @@ class HomeViewModelTest {
     private val api = FakeApi()
     private var time = 0L
     private val viewModel = HomeViewModel(
-        repository = LocationsRepository(api),
+        repository = LocationsRepository(api, currentLang = { "en" }),
         now = { time },
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
     )
@@ -185,5 +187,6 @@ class HomeViewModelTest {
         override suspend fun verify(body: AuthVerifyRequest): Response<AuthVerifyResponse> = error("not expected")
         override suspend fun putDevice(body: PutDeviceRequest): Response<Unit> = error("not expected")
         override suspend fun deleteDevice(): Response<Unit> = error("not expected")
+        override suspend fun signUp(body: SignUpRequest): Response<SignUpResponse> = error("not expected")
     }
 }

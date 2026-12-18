@@ -137,7 +137,8 @@ public partial class LocationService(IAzureClientFactory<TableClient> azureClien
 		return (validLocationEntity.PartitionKey, validLocationEntity.RowKey).ToId();
 	}
 
-	internal async Task<string> UpdateValidLocationAsync(Location? validLocation, CancellationToken cancellationToken)
+	/// <returns>The id, which changes with the country, and the users that were not in the location before.</returns>
+	internal async Task<ValidLocationUpdate> UpdateValidLocationAsync(Location? validLocation, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(validLocation);
 
@@ -147,6 +148,7 @@ public partial class LocationService(IAzureClientFactory<TableClient> azureClien
 		var entity = await _validLocationTableClient.GetEntityAsync<LocationEntity>(partitionKey, rowKey, cancellationToken: cancellationToken);
 		var validLocationEntity = entity.Value;
 		var originalETag = validLocationEntity.ETag;
+		var previousUsers = ParseUsers(validLocationEntity.users);
 
 		validLocationEntity.city = validLocation.city.Trim();
 		validLocationEntity.country = Capitalize(validLocation.country);
@@ -179,7 +181,9 @@ public partial class LocationService(IAzureClientFactory<TableClient> azureClien
 			await _validLocationTableClient.DeleteEntityAsync(partitionKey, rowKey, originalETag, cancellationToken: cancellationToken);
 		}
 
-		return (validLocationEntity.PartitionKey, validLocationEntity.RowKey).ToId();
+		return new(
+			(validLocationEntity.PartitionKey, validLocationEntity.RowKey).ToId(),
+			AddedUsers(previousUsers, ParseUsers(validLocationEntity.users)));
 	}
 
 	internal async Task<IList<Location>> GetValidLocationsAsync(CancellationToken cancellationToken)
@@ -391,6 +395,13 @@ public partial class LocationService(IAzureClientFactory<TableClient> azureClien
 		entity.RowKey = entityRowKey;
 		await _locationTableClient.UpdateEntityAsync(entity, entity.ETag, cancellationToken: cancellationToken);
 		return true;
+	}
+
+	/// <summary>Users of <paramref name="after"/> missing from <paramref name="before"/>, compared as normalized emails.</summary>
+	internal static IReadOnlyList<string> AddedUsers(IEnumerable<string> before, IEnumerable<string> after)
+	{
+		var previous = before.Select(Frosto.Entities.EmailAddress.Normalize).ToHashSet();
+		return [.. after.Where(email => !previous.Contains(Frosto.Entities.EmailAddress.Normalize(email)))];
 	}
 
 	internal static IReadOnlyList<string> ParseUsers(string? users)
@@ -612,6 +623,10 @@ public partial class LocationService(IAzureClientFactory<TableClient> azureClien
 		return null;
 	}
 }
+
+public sealed record ValidLocationUpdate(
+	string Id,
+	IReadOnlyList<string> AddedUsers);
 
 public sealed record ValidLocationMoveResult(
 	string DestinationId,

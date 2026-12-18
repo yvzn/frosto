@@ -52,15 +52,26 @@
 
     <!-- Pending -->
     <string name="pending_title">Demande reçue</string>
-    <string name="pending_body">Votre demande est en attente de validation. Vos prévisions apparaîtront ici dès qu\'elle sera active.</string>
+    <string name="pending_body">Votre demande est en attente de validation. Vous recevrez une notification dès qu\'elle sera active, et vos prévisions apparaîtront ici.</string>
     <string name="pending_section">Demandes en attente</string>
     <string name="pending_status">En attente de validation</string>
 
     <!-- No location (until signup is available in the app) -->
     <string name="no_location_title">Aucun lieu pour le moment</string>
-    <string name="no_location_body">Aucun lieu n\'est associé à %1$s. Inscrivez-vous sur notre site avec cette adresse e-mail pour suivre un lieu.</string>
-    <string name="no_location_sign_up">S\'inscrire sur le site</string>
-    <string name="sign_up_url">https://www.alertegelee.fr/sign-up.html</string>
+    <string name="no_location_body">Aucun lieu n\'est encore associé à %1$s. Choisissez le lieu pour lequel vous souhaitez recevoir les alertes gel.</string>
+    <string name="no_location_sign_up">Choisir un lieu</string>
+
+    <string name="sign_up_title">Alertes gel</string>
+    <string name="sign_up_body">Où souhaitez-vous recevoir les alertes gel ? Les alertes seront envoyées dans l\'application pour %1$s.</string>
+    <string name="sign_up_city">Ville</string>
+    <string name="sign_up_zip_code">Code postal (facultatif)</string>
+    <string name="sign_up_country">Pays</string>
+    <string name="sign_up_required">Obligatoire</string>
+    <string name="sign_up_unit">Unité de température</string>
+    <string name="sign_up_celsius">Celsius (°C)</string>
+    <string name="sign_up_fahrenheit">Fahrenheit (°F)</string>
+    <string name="sign_up_submit">Envoyer ma demande</string>
+    <string name="sign_up_validation_note">Nous allons configurer vos alertes rapidement. Vous recevrez une notification dès qu\'elles seront actives.</string>
 
     <!-- Settings -->
     <string name="settings_title">Paramètres</string>

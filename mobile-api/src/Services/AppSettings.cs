@@ -21,6 +21,9 @@ internal static class AppSettings
 	private static readonly int authRequestsPerIpPerHour = GetInt("RATE_LIMIT_AUTH_PER_IP_PER_HOUR", 20);
 	public static int AuthRequestsPerIpPerHour => authRequestsPerIpPerHour;
 
+	private static readonly int signUpsPerEmailPerHour = GetInt("RATE_LIMIT_SIGNUPS_PER_EMAIL_PER_HOUR", 3);
+	public static int SignUpsPerEmailPerHour => signUpsPerEmailPerHour;
+
 	public static readonly TimeSpan CodeLifetime = TimeSpan.FromMinutes(10);
 	public const int MaxCodeAttempts = 5;
 	public static readonly TimeSpan DeviceRetention = TimeSpan.FromDays(270);

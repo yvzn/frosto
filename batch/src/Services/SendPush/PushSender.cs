@@ -21,9 +21,6 @@ public sealed class PushSender
 {
 	public const string HttpClientName = "fcm";
 
-	/// <summary>The app registers its device again every month: no news for longer means it is not used anymore.</summary>
-	internal static readonly TimeSpan ActivePeriod = TimeSpan.FromDays(60);
-
 	private readonly Func<string, Task<IReadOnlyList<DeviceEntity>>> readDevices;
 	private readonly Func<DeviceEntity, Task> deleteDevice;
 	private readonly Func<PushMessage, Task<PushResult>> send;
@@ -66,7 +63,7 @@ public sealed class PushSender
 		try
 		{
 			var devices = await Task.WhenAll(users.Select(EmailAddress.Normalize).Distinct().Select(readDevices));
-			return [.. devices.SelectMany(d => d).Where(device => IsActive(device, utcNow))];
+			return [.. devices.SelectMany(d => d).Where(device => device.IsActive(utcNow))];
 		}
 		catch (Exception ex)
 		{
@@ -74,9 +71,6 @@ public sealed class PushSender
 			return [];
 		}
 	}
-
-	internal static bool IsActive(DeviceEntity device, DateTimeOffset utcNow)
-		=> !string.IsNullOrWhiteSpace(device.fcmToken) && device.lastSeen >= utcNow - ActivePeriod;
 
 	public async Task SendAsync(IReadOnlyCollection<DeviceEntity> devices, List<weather.Forecast> forecasts, LocationEntity location)
 		=> await Task.WhenAll(devices.Select(device => SendAsync(device, forecasts, location)));

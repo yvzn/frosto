@@ -14,6 +14,7 @@ public class SignUpModel(
 	GeocodingService geocodingService,
 	GeographicalDataService geographicalDataService,
 	SignUpService signUpService,
+	ActivationNotifier activationNotifier,
 	IConfiguration configuration,
 	ILogger<SignUpModel> logger) : PageModel
 {
@@ -112,8 +113,11 @@ public class SignUpModel(
 		var savedId = await locationService.CreateValidLocationAsync(ValidLocation, HttpContext.RequestAborted);
 		await signUpService.DeleteSignUpAsync(ValidLocation?.Id, HttpContext.RequestAborted);
 
+		var activation = await activationNotifier.NotifyAsync(
+			LocationService.ParseUsers(ValidLocation?.users), ValidLocation!, DateTimeOffset.UtcNow, HttpContext.RequestAborted);
+
 		TempData.SetStatusMessage(
-			$"Validated {ValidLocation?.city} ({ValidLocation?.RowKey}).",
+			$"Validated {ValidLocation?.city} ({ValidLocation?.RowKey})." + (activation.IsEmpty ? "" : $" {activation}"),
 			"Edit location",
 			Url.Page("./Edit", new { id = savedId }));
 		return RedirectToPage("./Index");

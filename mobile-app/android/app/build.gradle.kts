@@ -17,7 +17,7 @@ android {
         targetSdk = 36
         // Play refuses a versionCode it has already received: the pipeline passes a growing number (README, Pipeline)
         versionCode = providers.gradleProperty("frostalert.versionCode").orNull?.toInt() ?: 1
-        versionName = "0.2.0"
+        versionName = "0.3.0"
 
         val apiBaseUrl = providers.gradleProperty("frostalert.apiBaseUrl").get()
         require(apiBaseUrl.endsWith("/")) { "frostalert.apiBaseUrl must end with /" }

@@ -150,7 +150,7 @@ const descriptions: Record<string, string> = {
   'scaleway-api-key':
     'Scaleway API secret key, sent as `X-Auth-Token` by **batch** (`SCALEWAY_API_KEY`). Not needed with `MOCKS=scaleway`.',
   'fcm-service-account-key':
-    'Firebase service account key **batch** uses to send push notifications to the Android app (`FCM_SERVICE_ACCOUNT_KEY`): the JSON file downloaded from Firebase, **base64-encoded**. Not needed with `MOCKS=fcm`.',
+    'Firebase service account key **batch** and **admin** use to send push notifications to the Android app (`FCM_SERVICE_ACCOUNT_KEY`): the JSON file downloaded from Firebase, **base64-encoded**. Not needed with `MOCKS=fcm`.',
   'azure-maps-connection-string':
     'Azure Maps subscription key used by **admin** for geocoding, time zones and the map pages (`ConnectionStrings__AzureMaps`). The map widgets in the browser always need a real key; geocoding and time zones are not needed with `MOCKS=maps`.',
   'admin-smtp-connection-string':
@@ -220,6 +220,9 @@ await functionApp('support', ports.support, ['support', 'support.csproj'], ['--c
 // With the smtp mock: batch and admin talk to the fake SMTP server on localhost:465 (any login).
 // With another mock but not smtp: placeholder values so they start (the smtp channel would fail).
 const smtp = mocked.has('smtp');
+// Push notifications: batch (frost alerts) and admin (activation of a signup) share the key and the API URL.
+const fcmServiceAccountKey = mocked.has('fcm') ? mockFcmServiceAccountKey() : await param('fcm-service-account-key', true);
+const fcmApiUrl = mocked.has('fcm') ? `${mockUrl}/fcm` : ''; // empty: real Firebase
 const batch = await functionApp('batch', ports.batch, ['batch', 'src', 'batch.csproj'])
   .withEnvironment('SITE_FR_URL', url.siteFr)
   .withEnvironment('SITE_EN_URL', url.siteEn)
@@ -236,8 +239,8 @@ const batch = await functionApp('batch', ports.batch, ['batch', 'src', 'batch.cs
   .withEnvironment('SCALEWAY_API_URL', await setting('scaleway', 'scaleway-api-url', `${mockUrl}/scaleway`))
   .withEnvironment('SCALEWAY_PROJECT_ID', await setting('scaleway', 'scaleway-project-id', 'mock'))
   .withEnvironment('SCALEWAY_API_KEY', await setting('scaleway', 'scaleway-api-key', 'mock', true))
-  .withEnvironment('FCM_SERVICE_ACCOUNT_KEY', mocked.has('fcm') ? mockFcmServiceAccountKey() : await param('fcm-service-account-key', true))
-  .withEnvironment('FCM_API_URL', mocked.has('fcm') ? `${mockUrl}/fcm` : ''); // empty: real Firebase
+  .withEnvironment('FCM_SERVICE_ACCOUNT_KEY', fcmServiceAccountKey)
+  .withEnvironment('FCM_API_URL', fcmApiUrl);
 if (mocks) await batch.waitFor(mocks);
 else await batch.withExplicitStart();
 
@@ -266,6 +269,8 @@ const admin = dotnetProject('admin', 'admin', 'src', 'admin.csproj')
   .withEnvironment('SiteEnUrl', url.siteEn)
   .withEnvironment('DKIM_PRIVATE_KEY_PATH', dkim?.privateKey ?? '')
   .withEnvironment('DKIM_PUBLIC_KEY_PATH', dkim?.publicKey ?? '')
+  .withEnvironment('FCM_SERVICE_ACCOUNT_KEY', fcmServiceAccountKey)
+  .withEnvironment('FCM_API_URL', fcmApiUrl)
   .waitFor(db);
 if (mocked.has('maps')) await admin.withEnvironment('AzureMapsEndpoint', mockUrl).waitFor(mocks!);
 else await admin;

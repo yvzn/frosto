@@ -11,7 +11,7 @@ using weather;
 string[] tableNames =
 [
 	TableNames.AuthCode, TableNames.Device, TableNames.AppUser, TableNames.RateLimit,
-	TableNames.ValidLocation, TableNames.SignUp, TableNames.User,
+	TableNames.ValidLocation, TableNames.SignUp, TableNames.User, TableNames.Location,
 ];
 
 var host = new HostBuilder()
