@@ -122,6 +122,53 @@ public class DeviceServiceTests
 		Assert.Empty(summary.ByAppVersion);
 	}
 
+	[Fact]
+	public async Task GetAppUserAsync_ReadsTheNormalizedEmail_WithoutOtherColumns()
+	{
+		var appUsers = new Mock<TableClient>();
+		IEnumerable<string>? selected = null;
+		appUsers.Setup(x => x.GetEntityIfExistsAsync<AppUserEntity>("alice@example.com", AppUserEntity.RowKeyValue, It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+			.Callback<string, string, IEnumerable<string>, CancellationToken>((_, _, select, _) => selected = select)
+			.ReturnsAsync(Response.FromValue(new AppUserEntity
+			{
+				PartitionKey = "alice@example.com",
+				RowKey = AppUserEntity.RowKeyValue,
+				channels = AppUserEntity.ChannelsPush,
+				createdAt = Now.AddDays(-30),
+				deviceLostMailAt = Now.AddDays(-2),
+			}, Mock.Of<Response>()));
+		var service = CreateService(new Mock<TableClient>(), appUsers);
+
+		var appUser = await service.GetAppUserAsync(" Alice@Example.com ", CancellationToken.None);
+
+		Assert.Equal(new AppUser(AppUserEntity.ChannelsPush, Now.AddDays(-30), Now.AddDays(-2)), appUser);
+		Assert.Equal(["PartitionKey", "RowKey", "channels", "createdAt", "deviceLostMailAt"], selected);
+	}
+
+	[Fact]
+	public async Task GetAppUserAsync_WhenNoRow_ReturnsNull()
+	{
+		var missing = new Mock<NullableResponse<AppUserEntity>>();
+		missing.SetupGet(x => x.HasValue).Returns(false);
+		var appUsers = new Mock<TableClient>();
+		appUsers.Setup(x => x.GetEntityIfExistsAsync<AppUserEntity>(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+			.ReturnsAsync(missing.Object);
+		var service = CreateService(new Mock<TableClient>(), appUsers);
+
+		Assert.Null(await service.GetAppUserAsync("website@example.com", CancellationToken.None));
+	}
+
+	[Fact]
+	public async Task GetAppUserAsync_WhenTableIsMissing_ReturnsNull()
+	{
+		var appUsers = new Mock<TableClient>();
+		appUsers.Setup(x => x.GetEntityIfExistsAsync<AppUserEntity>(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new RequestFailedException(404, "Not found"));
+		var service = CreateService(new Mock<TableClient>(), appUsers);
+
+		Assert.Null(await service.GetAppUserAsync("website@example.com", CancellationToken.None));
+	}
+
 	private static DeviceEntity Entity(string email, string installId, string? fid, DateTimeOffset lastSeen, string lang, string appVersion) => new()
 	{
 		PartitionKey = email,
@@ -158,10 +205,11 @@ public class DeviceServiceTests
 		return CreateService(client);
 	}
 
-	private static DeviceService CreateService(Mock<TableClient> client)
+	private static DeviceService CreateService(Mock<TableClient> client, Mock<TableClient>? appUsers = null)
 	{
 		var factory = new Mock<IAzureClientFactory<TableClient>>();
 		factory.Setup(x => x.CreateClient("deviceTableClient")).Returns(client.Object);
+		factory.Setup(x => x.CreateClient("appuserTableClient")).Returns((appUsers ?? new Mock<TableClient>()).Object);
 		return new DeviceService(factory.Object);
 	}
 }

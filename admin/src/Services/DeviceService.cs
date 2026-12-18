@@ -6,7 +6,7 @@ using Microsoft.Extensions.Azure;
 
 namespace admin.Services;
 
-/// <summary>Read-only view of the mobile app devices (table written by mobile-api).</summary>
+/// <summary>Read-only view of the mobile app devices and accounts (tables written by mobile-api and batch).</summary>
 public class DeviceService(IAzureClientFactory<TableClient> azureClientFactory)
 {
 	internal const int ShortInstallIdLength = 8;
@@ -15,7 +15,34 @@ public class DeviceService(IAzureClientFactory<TableClient> azureClientFactory)
 	// fcmToken is read only to compute the status: it never leaves this service
 	private static readonly string[] Columns = ["PartitionKey", "RowKey", "fcmToken", "lang", "appVersion", "createdAt", "lastSeen"];
 
+	private static readonly string[] AppUserColumns = ["PartitionKey", "RowKey", "channels", "createdAt", "deviceLostMailAt"];
+
 	private readonly TableClient _tableClient = azureClientFactory.CreateClient($"{TableNames.Device}TableClient");
+	private readonly TableClient _appUserTableClient = azureClientFactory.CreateClient($"{TableNames.AppUser}TableClient");
+
+	/// <summary>Null for website users, who never signed in to the app.</summary>
+	public async Task<AppUser?> GetAppUserAsync(string email, CancellationToken cancellationToken)
+	{
+		var normalizedEmail = EmailAddress.Normalize(email);
+		if (normalizedEmail.Length == 0)
+		{
+			return null;
+		}
+
+		try
+		{
+			var response = await _appUserTableClient.GetEntityIfExistsAsync<AppUserEntity>(
+				normalizedEmail, AppUserEntity.RowKeyValue, AppUserColumns, cancellationToken);
+			return response.HasValue && response.Value is { } entity
+				? new AppUser(entity.channels, entity.createdAt, entity.deviceLostMailAt)
+				: null;
+		}
+		catch (RequestFailedException ex) when (ex.Status == 404)
+		{
+			// The table is created by mobile-api: no table, no app user
+			return null;
+		}
+	}
 
 	public async Task<IList<Device>> GetByEmailAsync(string email, DateTimeOffset utcNow, CancellationToken cancellationToken)
 	{

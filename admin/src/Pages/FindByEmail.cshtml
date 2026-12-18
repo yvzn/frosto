@@ -1,5 +1,6 @@
 @page
 @model admin.Pages.FindByEmailModel
+@using admin.Pages.Shared
 @{
 	ViewData["Title"] = "Find by email";
 }
@@ -28,56 +29,67 @@
 			{
 				<div class="alert alert-warning" role="alert">Please enter an email address.</div>
 			}
-			else if (Model.MatchingLocations.Count == 0)
-			{
-				<div class="alert alert-info" role="alert">
-					No valid locations were found for <strong>@Model.Email</strong>.
-				</div>
-			}
 			else
 			{
-				<div class="table-responsive">
-					<table class="table table-striped align-middle">
-						<caption>@Model.MatchingLocations.Count item(s)</caption>
-						<thead>
-							<tr>
-								<th>City</th>
-								<th>Country</th>
-								<th>Language</th>
-								<th>Users</th>
-								<th></th>
-							</tr>
-						</thead>
-						<tbody>
-							@foreach (var location in Model.MatchingLocations)
-							{
-								<tr>
-									<td>@location.city</td>
-									<td>@location.country</td>
-									<td>@location.lang</td>
-									<td>@location.users</td>
-									<td>
-										<a asp-page="./Edit" asp-route-id="@location.Id">Edit</a>
-									</td>
-								</tr>
-							}
-						</tbody>
-					</table>
-				</div>
-			}
-
-			@if (!string.IsNullOrEmpty(Model.Email))
-			{
-				<h2 class="h4 mt-4">Devices</h2>
-				@if (Model.Devices.Count == 0)
+				<h2 class="h5">Locations (@Model.MatchingLocations.Count)</h2>
+				@if (Model.MatchingLocations.Count == 0)
 				{
-					<div class="alert alert-info" role="alert">
-						No devices for <strong>@Model.Email</strong>.
-					</div>
+					<p class="text-muted">No location.</p>
 				}
 				else
 				{
-					<partial name="_DeviceTable" model="new admin.Pages.Shared.DeviceTableModel(Model.Devices, ShowEmail: false)" />
+					<div class="table-responsive">
+						<table class="table table-striped table-hover align-middle">
+							<thead>
+								<tr>
+									<th>City</th>
+									<th>Country</th>
+									<th>Language</th>
+									<th>Users</th>
+								</tr>
+							</thead>
+							<tbody>
+								@foreach (var location in Model.MatchingLocations)
+								{
+									<tr>
+										<td><a asp-page="./Edit" asp-route-id="@location.Id">@location.city</a></td>
+										<td>@location.country</td>
+										<td>@location.lang</td>
+										<td>@location.users</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+				}
+
+				<h2 class="h5 mt-4">Mobile app account (@(Model.HasAppAccount ? 1 : 0))</h2>
+				@if (!Model.HasAppAccount)
+				{
+					<p class="text-muted">No mobile app account.</p>
+				}
+				else
+				{
+					<div class="table-responsive">
+						<table class="table table-striped table-hover align-middle">
+							<thead>
+								<tr>
+									<th>Account</th>
+									<th>Since</th>
+									<th>Alerts go by</th>
+									<th>Devices</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td><a asp-page="./AppAccount" asp-route-email="@Model.Email">@Model.Email</a></td>
+									<td>@(Model.AppUser?.CreatedAt?.ToString("yyyy-MM-dd") ?? "—")</td>
+									<td><span class="badge @AlertDeliveryText.BadgeCss(Model.Delivery)">@AlertDeliveryText.Label(Model.Delivery)</span></td>
+									<td>@AlertDeliveryText.DeviceCount(Model.ActiveDevices, Model.Devices.Count)</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
 				}
 			}
 		</div>

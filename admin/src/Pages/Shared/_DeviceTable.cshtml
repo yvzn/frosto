@@ -34,7 +34,7 @@
 				<tr>
 					@if (Model.ShowEmail)
 					{
-						<td><a asp-page="/FindByEmail" asp-route-Email="@device.Email">@device.Email</a></td>
+						<td><a asp-page="/AppAccount" asp-route-email="@device.Email">@device.Email</a></td>
 					}
 					<td><code>@device.ShortInstallId</code></td>
 					<td>@device.Lang</td>
