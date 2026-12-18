@@ -4,6 +4,10 @@ namespace mobile_api.Tests;
 
 public class AuthTests
 {
+	[Fact]
+	public void CodePartitionKeyIsTheSameHashAsBefore()
+		=> Assert.Equal(Secrets.Hash("user@example.com"), Frosto.Entities.AuthCodeEntity.PartitionKeyFor("user@example.com"));
+
 	[Theory]
 	[InlineData("  User@Example.COM ", "user@example.com")]
 	[InlineData("a.b+c@sub.example.fr", "a.b+c@sub.example.fr")]

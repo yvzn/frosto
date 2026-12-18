@@ -155,6 +155,16 @@ else
 			<div class="col-lg-6 p-5 mb-5 border rounded-3 bg-light">
 				<h2 class="text-muted mb-3">No entries found</h2>
 				<p>No matching subscriptions or user records reference <strong>@Model.Email</strong>.</p>
+				@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+				{
+					<div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+				}
+				<form method="post" asp-page-handler="Select" class="mb-3">
+					<input type="hidden" name="Email" value="@Model.Email" />
+					<input type="hidden" name="RequestId" value="@Model.RequestId" />
+					<p class="small text-muted mb-2">The email may still have mobile app data (signed in to the app without a subscription).</p>
+					<button type="submit" class="btn btn-danger">Delete mobile app data, if any</button>
+				</form>
 				<a class="btn btn-primary" asp-page="/UnsubscribeEmail" asp-route-requestId="@Model.RequestId">Search again</a>
 			</div>
 		</div>
