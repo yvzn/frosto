@@ -90,8 +90,11 @@ public class NotifyAtLocation2(
 		var restrictedDomains = await restrictedEmailDomainReader.GetAsync(cancellationToken);
 		var eligibleUsers = FilterRestrictedUsers(users, restrictedDomains);
 		// All users: the restrictions are about mail providers, they do not apply to push
-		var devices = await pushSender.GetActiveDevicesAsync(users, DateTimeOffset.UtcNow);
-		if (eligibleUsers.Length == 0 && devices.Count == 0)
+		var utcNow = DateTimeOffset.UtcNow;
+		var recipients = await pushSender.GetRecipientsAsync(users, utcNow);
+		var devices = recipients.SelectMany(recipient => recipient.ActiveDevices).ToList();
+		var mailUsers = ExcludePushOnlyUsers(eligibleUsers, recipients);
+		if (mailUsers.Length == 0 && devices.Count == 0)
 		{
 			logger.LogWarning(
 				"Skipping location {City} {Country} because all users are at restricted email domains",
@@ -118,9 +121,10 @@ public class NotifyAtLocation2(
 		// In addition to the mails, and not awaited: neither waits for the other nor fails with it
 		_ = pushSender.SendAsync(devices, forecastsBelowThreshold, location);
 
-		if (eligibleUsers.Length != 0)
+		if (mailUsers.Length != 0)
 		{
-			await ScheduleMailAsync(forecastsBelowThreshold, location, eligibleUsers);
+			await ScheduleMailAsync(forecastsBelowThreshold, location, mailUsers);
+			await ScheduleDeviceLostMailsAsync(location, recipients, mailUsers, utcNow);
 		}
 
 		_ = ScheduleMonitoringAsync(forecastsBelowThreshold, location);
@@ -131,13 +135,68 @@ public class NotifyAtLocation2(
 		var notification = BuildNotification(forecasts, location);
 		notification.to = eligibleUsers;
 
-		string channel = "default";
-		if (!string.IsNullOrEmpty(location.channel) && SendNotification2.channels.Contains(location.channel))
-		{
-			channel = location.channel;
-		}
+		await ScheduleNotificationAsync(notification, MailChannel(location));
+	}
 
-		await ScheduleNotificationAsync(notification, channel);
+	private static string MailChannel(LocationEntity location)
+		=> !string.IsNullOrEmpty(location.channel) && SendNotification2.channels.Contains(location.channel)
+			? location.channel
+			: "default";
+
+	/// <summary>Push-only users who get the push have no mail (spec 5.1). The others keep theirs, as before.</summary>
+	internal static string[] ExcludePushOnlyUsers(IEnumerable<string> users, IEnumerable<AppRecipient> recipients)
+	{
+		var pushedOnly = recipients.Where(recipient => recipient.SkipsMail).Select(recipient => recipient.Email).ToHashSet();
+		return [.. users.Where(user => !pushedOnly.Contains(EmailAddress.Normalize(user)))];
+	}
+
+	/// <summary>
+	/// Push-only users without an active device get this alert by mail, and once a mail telling them so.
+	/// Never fails the alert: it is scheduled already.
+	/// </summary>
+	private async Task ScheduleDeviceLostMailsAsync(LocationEntity location, IReadOnlyList<AppRecipient> recipients, string[] mailUsers, DateTimeOffset utcNow)
+	{
+		var mailed = mailUsers.ToDictionary(EmailAddress.Normalize, user => user);
+		foreach (var recipient in recipients.Where(recipient => recipient.NeedsDeviceLostMail && mailed.ContainsKey(recipient.Email)))
+		{
+			try
+			{
+				if (!await pushSender.ClaimDeviceLostMailAsync(recipient.AppUser!, utcNow))
+				{
+					continue;
+				}
+
+				var notification = BuildDeviceLostNotification(location);
+				notification.to = [mailed[recipient.Email]];
+				await ScheduleNotificationAsync(notification, MailChannel(location));
+			}
+			catch (Exception ex)
+			{
+				logger.LogError(ex, "Failed to schedule the device lost mail for location {LocationId}", location.RowKey);
+			}
+		}
+	}
+
+	private static Notification BuildDeviceLostNotification(LocationEntity location)
+	{
+		var language = location.lang ?? "fr";
+		var (subject, body, text) = DeviceLostFormatter.Format(language, location);
+		var (displayName, address) = language == "en" ? FromEnglish : FromFrench;
+
+		return new Notification
+		{
+			subject = subject,
+			body = body,
+			raw = text,
+			lang = language,
+			partitionKey = location.PartitionKey,
+			rowKey = location.RowKey,
+			from = new()
+			{
+				address = Encoding.UTF8.GetString(Convert.FromBase64String(address)),
+				displayName = displayName
+			},
+		};
 	}
 
 	internal static string[] FilterRestrictedUsers(

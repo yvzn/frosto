@@ -12,8 +12,21 @@ using Microsoft.Extensions.Logging;
 
 namespace batch.Services.SendPush;
 
+/// <summary>Mobile app state of one user of a location. Without app user row, a website user: mails only.</summary>
+public sealed record AppRecipient(string Email, AppUserEntity? AppUser, IReadOnlyList<DeviceEntity> ActiveDevices)
+{
+	/// <summary>Signed up in the app: push only, unless no device can receive it.</summary>
+	public bool IsPushOnly => AppUser?.channels == AppUserEntity.ChannelsPush;
+
+	/// <summary>Push only and reachable by push: no mail (spec 5.1).</summary>
+	public bool SkipsMail => IsPushOnly && ActiveDevices.Count > 0;
+
+	/// <summary>Push only but no active device left: alerts by mail, and one mail to say so (spec 5.1).</summary>
+	public bool NeedsDeviceLostMail => IsPushOnly && ActiveDevices.Count == 0 && AppUser!.deviceLostMailAt is null;
+}
+
 /// <summary>
-/// Sends frost alerts to the phones of the users (mobile app), in addition to the mails.
+/// Sends frost alerts to the phones of the users (mobile app), in addition to the mails or instead of them (push only).
 /// Never throws: a push failure must not prevent the mails.
 /// Logs never contain emails or the ids used to reach the phones.
 /// </summary>
@@ -21,7 +34,9 @@ public sealed class PushSender
 {
 	public const string HttpClientName = "fcm";
 
+	private readonly Func<string, Task<AppUserEntity?>> readAppUser;
 	private readonly Func<string, Task<IReadOnlyList<DeviceEntity>>> readDevices;
+	private readonly Func<AppUserEntity, DateTimeOffset, Task<bool>> claimDeviceLostMail;
 	private readonly Func<DeviceEntity, Task> deleteDevice;
 	private readonly Func<PushMessage, Task<PushResult>> send;
 	private readonly ILogger<PushSender> logger;
@@ -31,6 +46,7 @@ public sealed class PushSender
 		IHttpClientFactory httpClientFactory,
 		ILogger<PushSender> logger)
 	{
+		var appUserTableClient = azureClientFactory.CreateClient($"{TableNames.AppUser}TableClient");
 		var deviceTableClient = azureClientFactory.CreateClient($"{TableNames.Device}TableClient");
 
 		// Created on first use: without a valid key, only the push fails and not the whole app
@@ -39,36 +55,66 @@ public sealed class PushSender
 			FcmServiceAccountKey.FromEnvironment(),
 			AppSettings.FcmApiUrl));
 
+		readAppUser = email => ReadAppUserAsync(appUserTableClient, email);
 		readDevices = email => ReadDevicesAsync(deviceTableClient, email);
+		claimDeviceLostMail = (appUser, utcNow) => ClaimDeviceLostMailAsync(appUserTableClient, appUser, utcNow);
 		deleteDevice = device => DeleteDeviceAsync(deviceTableClient, device);
 		send = message => fcmClient.Value.SendAsync(message);
 		this.logger = logger;
 	}
 
 	internal PushSender(
+		Func<string, Task<AppUserEntity?>> readAppUser,
 		Func<string, Task<IReadOnlyList<DeviceEntity>>> readDevices,
+		Func<AppUserEntity, DateTimeOffset, Task<bool>> claimDeviceLostMail,
 		Func<DeviceEntity, Task> deleteDevice,
 		Func<PushMessage, Task<PushResult>> send,
 		ILogger<PushSender> logger)
 	{
+		this.readAppUser = readAppUser;
 		this.readDevices = readDevices;
+		this.claimDeviceLostMail = claimDeviceLostMail;
 		this.deleteDevice = deleteDevice;
 		this.send = send;
 		this.logger = logger;
 	}
 
-	/// <summary>Devices of the users that can receive a push. Empty when they cannot be read.</summary>
-	public async Task<IReadOnlyList<DeviceEntity>> GetActiveDevicesAsync(IEnumerable<string> users, DateTimeOffset utcNow)
+	/// <summary>
+	/// App user row and active devices of each user, by normalized email.
+	/// A user whose rows cannot be read counts as a website user: mails, no push.
+	/// </summary>
+	public async Task<IReadOnlyList<AppRecipient>> GetRecipientsAsync(IEnumerable<string> users, DateTimeOffset utcNow)
+		=> await Task.WhenAll(users.Select(EmailAddress.Normalize).Distinct().Select(email => GetRecipientAsync(email, utcNow)));
+
+	private async Task<AppRecipient> GetRecipientAsync(string email, DateTimeOffset utcNow)
 	{
 		try
 		{
-			var devices = await Task.WhenAll(users.Select(EmailAddress.Normalize).Distinct().Select(readDevices));
-			return [.. devices.SelectMany(d => d).Where(device => device.IsActive(utcNow))];
+			var appUser = readAppUser(email);
+			var devices = readDevices(email);
+			return new(email, await appUser, [.. (await devices).Where(device => device.IsActive(utcNow))]);
 		}
 		catch (Exception ex)
 		{
-			logger.LogError(ex, "Failed to read the devices to notify");
-			return [];
+			logger.LogError(ex, "Failed to read the app user and devices to notify");
+			return new(email, null, []);
+		}
+	}
+
+	/// <summary>
+	/// Records that the "device lost" mail is sent to this user, before sending it: at most one, even when
+	/// several locations of the user are processed at once. False when it is sent already, or cannot be recorded.
+	/// </summary>
+	public async Task<bool> ClaimDeviceLostMailAsync(AppUserEntity appUser, DateTimeOffset utcNow)
+	{
+		try
+		{
+			return await claimDeviceLostMail(appUser, utcNow);
+		}
+		catch (Exception ex)
+		{
+			logger.LogError(ex, "Failed to record the device lost mail");
+			return false;
 		}
 	}
 
@@ -113,6 +159,37 @@ public sealed class PushSender
 			Tag = location.RowKey,
 			Data = new Dictionary<string, string> { ["locationId"] = location.RowKey },
 		};
+	}
+
+	private static async Task<AppUserEntity?> ReadAppUserAsync(TableClient tableClient, string email)
+		=> await RetryStrategy.For.DataAccess.ExecuteAsync(async cancellationToken =>
+		{
+			try
+			{
+				var response = await tableClient.GetEntityIfExistsAsync<AppUserEntity>(email, AppUserEntity.RowKeyValue, cancellationToken: cancellationToken);
+				return response.HasValue ? response.Value : null;
+			}
+			catch (RequestFailedException ex) when (ex.Status == 404)
+			{
+				// The table is created by mobile-api: no table, no app user
+				return null;
+			}
+		});
+
+	private static async Task<bool> ClaimDeviceLostMailAsync(TableClient tableClient, AppUserEntity appUser, DateTimeOffset utcNow)
+	{
+		try
+		{
+			// Only this property: the app may change the others meanwhile
+			var update = new TableEntity(appUser.PartitionKey, appUser.RowKey) { [nameof(AppUserEntity.deviceLostMailAt)] = utcNow };
+			await tableClient.UpdateEntityAsync(update, appUser.ETag, TableUpdateMode.Merge);
+			return true;
+		}
+		catch (RequestFailedException ex) when (ex.Status is 404 or 412)
+		{
+			// Changed since it was read (another location claimed the mail, or the app changed the user), or deleted
+			return false;
+		}
 	}
 
 	private static async Task<IReadOnlyList<DeviceEntity>> ReadDevicesAsync(TableClient tableClient, string email)

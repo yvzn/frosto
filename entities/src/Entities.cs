@@ -321,6 +321,8 @@ public class AppUserEntity : EntityBase
 
     public string? channels { get; set; }
     public DateTimeOffset? createdAt { get; set; }
+    /// <summary>When batch told a push-only user that alerts now come by email, because no device is active. Set once, never repeated.</summary>
+    public DateTimeOffset? deviceLostMailAt { get; set; }
 }
 
 /// <summary>Request counter for a time window. PK = <c>email:&lt;hash&gt;</c>, <c>signup:&lt;hash&gt;</c> or <c>ip:&lt;ip&gt;</c>, RK = window (yyyyMMddHH, UTC).</summary>
