@@ -286,9 +286,30 @@ public class DeviceEntity : EntityBase
     /// <summary>The app registers its device again every month: no news for longer means it is not used anymore.</summary>
     public static readonly TimeSpan ActivePeriod = TimeSpan.FromDays(60);
 
-    /// <summary>Can receive a push. Same rule for batch (alerts) and admin (activation).</summary>
-    public bool IsActive(DateTimeOffset utcNow)
-        => !string.IsNullOrWhiteSpace(fcmToken) && lastSeen >= utcNow - ActivePeriod;
+    /// <summary>Can receive a push. Same rule for batch (alerts) and admin (activation, device pages).</summary>
+    public bool IsActive(DateTimeOffset utcNow) => GetStatus(utcNow) == DeviceStatus.Active;
+
+    public DeviceStatus GetStatus(DateTimeOffset utcNow)
+    {
+        if (string.IsNullOrWhiteSpace(fcmToken))
+        {
+            return DeviceStatus.NoPush;
+        }
+        return lastSeen >= utcNow - ActivePeriod ? DeviceStatus.Active : DeviceStatus.Stale;
+    }
+}
+
+/// <summary>
+/// Whether a device gets pushes. A logout deletes the device row, so it has no status.
+/// </summary>
+public enum DeviceStatus
+{
+    /// <summary>Push id registered and seen within <see cref="DeviceEntity.ActivePeriod"/>: gets pushes.</summary>
+    Active,
+    /// <summary>Push id registered but not seen for longer than <see cref="DeviceEntity.ActivePeriod"/>: no pushes.</summary>
+    Stale,
+    /// <summary>Email verified but no push id registered yet: no pushes.</summary>
+    NoPush,
 }
 
 /// <summary>Mobile app user. PK = normalized email, RK = <see cref="RowKeyValue"/>.</summary>

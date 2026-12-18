@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace admin.Pages;
 
-public class FindByEmailModel(LocationService locationService) : PageModel
+public class FindByEmailModel(LocationService locationService, DeviceService deviceService) : PageModel
 {
 	[BindProperty(SupportsGet = true)]
 	[EmailAddress]
@@ -15,6 +15,8 @@ public class FindByEmailModel(LocationService locationService) : PageModel
 	public bool EmailSubmitted { get; private set; }
 
 	public IList<Location> MatchingLocations { get; private set; } = [];
+
+	public IList<Device> Devices { get; private set; } = [];
 
 	public async Task OnGetAsync()
 	{
@@ -27,7 +29,11 @@ public class FindByEmailModel(LocationService locationService) : PageModel
 		}
 
 		Email = normalizedEmail;
-		MatchingLocations = [.. (await locationService.FindValidLocationsByUserAsync(Email, HttpContext.RequestAborted))
-			.OrderBy(location => location.country).ThenBy(location => location.city)];
+		var cancellationToken = HttpContext.RequestAborted;
+		var locations = locationService.FindValidLocationsByUserAsync(Email, cancellationToken);
+		var devices = deviceService.GetByEmailAsync(Email, DateTimeOffset.UtcNow, cancellationToken);
+
+		MatchingLocations = [.. (await locations).OrderBy(location => location.country).ThenBy(location => location.city)];
+		Devices = await devices;
 	}
 }

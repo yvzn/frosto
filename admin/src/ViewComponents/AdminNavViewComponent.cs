@@ -76,7 +76,7 @@ public record AdminNavModel(
 {
 	public static readonly string[] MorePages =
 	[
-		"/RestrictedEmailDomains", "/UnsubscribeEmail", "/Cities", "/Map", "/MonitoringMap", "/Batch", "/MonitoringCleanup",
+		"/RestrictedEmailDomains", "/UnsubscribeEmail", "/Cities", "/Map", "/MonitoringMap", "/Devices", "/Batch", "/MonitoringCleanup",
 	];
 
 	public bool IsActive(string page) => string.Equals(CurrentSection, page, StringComparison.OrdinalIgnoreCase);

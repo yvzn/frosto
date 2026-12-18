@@ -39,6 +39,7 @@ builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<MonitoringService>();
 builder.Services.AddScoped<FeedbackService>();
 builder.Services.AddScoped<RestrictedEmailDomainService>();
+builder.Services.AddScoped<DeviceService>();
 builder.Services.AddSingleton<JwtValidationService>();
 builder.Services.AddScoped<SmtpMailSender>();
 builder.Services.AddScoped<MailTemplates>();

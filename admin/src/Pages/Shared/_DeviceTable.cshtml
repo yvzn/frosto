@@ -1,0 +1,49 @@
+@model admin.Pages.Shared.DeviceTableModel
+
+@functions {
+	static string StatusCss(DeviceStatus status) => status switch
+	{
+		DeviceStatus.Active => "text-bg-success",
+		DeviceStatus.Stale => "text-bg-warning",
+		_ => "text-bg-secondary",
+	};
+
+	static string Date(DateTimeOffset? value) => value?.ToString("yyyy-MM-dd") ?? "—";
+}
+
+<div class="table-responsive">
+	<table class="table table-striped align-middle">
+		<caption>@Model.Devices.Count device(s)</caption>
+		<thead>
+			<tr>
+				@if (Model.ShowEmail)
+				{
+					<th>Email</th>
+				}
+				<th>Install id</th>
+				<th>Language</th>
+				<th>App version</th>
+				<th>Created</th>
+				<th>Last seen</th>
+				<th>Status</th>
+			</tr>
+		</thead>
+		<tbody>
+			@foreach (var device in Model.Devices)
+			{
+				<tr>
+					@if (Model.ShowEmail)
+					{
+						<td><a asp-page="/FindByEmail" asp-route-Email="@device.Email">@device.Email</a></td>
+					}
+					<td><code>@device.ShortInstallId</code></td>
+					<td>@device.Lang</td>
+					<td>@device.AppVersion</td>
+					<td>@Date(device.CreatedAt)</td>
+					<td>@Date(device.LastSeen)</td>
+					<td><span class="badge @StatusCss(device.Status)">@admin.Pages.Shared.DeviceTableModel.Label(device.Status)</span></td>
+				</tr>
+			}
+		</tbody>
+	</table>
+</div>
