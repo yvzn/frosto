@@ -136,13 +136,14 @@ public class DeviceServiceTests
 				channels = AppUserEntity.ChannelsPush,
 				createdAt = Now.AddDays(-30),
 				deviceLostMailAt = Now.AddDays(-2),
+				deletionRequestedAt = Now.AddDays(-1),
 			}, Mock.Of<Response>()));
 		var service = CreateService(new Mock<TableClient>(), appUsers);
 
 		var appUser = await service.GetAppUserAsync(" Alice@Example.com ", CancellationToken.None);
 
-		Assert.Equal(new AppUser(AppUserEntity.ChannelsPush, Now.AddDays(-30), Now.AddDays(-2)), appUser);
-		Assert.Equal(["PartitionKey", "RowKey", "channels", "createdAt", "deviceLostMailAt"], selected);
+		Assert.Equal(new AppUser(AppUserEntity.ChannelsPush, Now.AddDays(-30), Now.AddDays(-2), Now.AddDays(-1)), appUser);
+		Assert.Equal(["PartitionKey", "RowKey", "channels", "createdAt", "deviceLostMailAt", "deletionRequestedAt"], selected);
 	}
 
 	[Fact]

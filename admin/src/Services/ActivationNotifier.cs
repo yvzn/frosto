@@ -20,7 +20,8 @@ public record ActivationResult(int Pushed, int Mailed, int Failed)
 
 /// <summary>
 /// Tells app users that their alerts are active, once their signup is validated (spec 5.2):
-/// by push on their active devices, else by email. Website users (no app user row) get nothing, as before.
+/// by push on their active devices, else by email. Website users (no app user row) get nothing, as before,
+/// nor app users who requested account deletion.
 /// Never throws: the location is saved already. Logs never contain emails or the ids used to reach the phones.
 /// </summary>
 public class ActivationNotifier
@@ -109,7 +110,8 @@ public class ActivationNotifier
 	{
 		try
 		{
-			if (await readAppUser(email, cancellationToken) is null)
+			// Website users, and app users who requested account deletion (spec 3.6), are not told
+			if (await readAppUser(email, cancellationToken) is not { deletionRequestedAt: null })
 			{
 				return Outcome.Skipped;
 			}

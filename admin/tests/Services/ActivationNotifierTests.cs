@@ -68,6 +68,19 @@ public class ActivationNotifierTests
 	}
 
 	[Fact]
+	public async Task IgnoresAppUsersWhoRequestedDeletion()
+	{
+		AppUser("app@example.com", Device("phone", "fid-phone", lastSeen: Now));
+		appUsers["app@example.com"].deletionRequestedAt = Now.AddDays(-1);
+
+		var result = await CreateSut().NotifyAsync(["app@example.com"], Location(), Now, CancellationToken.None);
+
+		Assert.True(result.IsEmpty);
+		Assert.Empty(pushes);
+		Assert.Empty(mails);
+	}
+
+	[Fact]
 	public async Task NotifiesEachUserOnce()
 	{
 		AppUser("app@example.com", Device("phone", "fid-phone", lastSeen: Now));

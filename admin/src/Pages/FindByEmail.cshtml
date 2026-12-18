@@ -84,7 +84,13 @@
 								<tr>
 									<td><a asp-page="./AppAccount" asp-route-email="@Model.Email">@Model.Email</a></td>
 									<td>@(Model.AppUser?.CreatedAt?.ToString("yyyy-MM-dd") ?? "—")</td>
-									<td><span class="badge @AlertDeliveryText.BadgeCss(Model.Delivery)">@AlertDeliveryText.Label(Model.Delivery)</span></td>
+									<td>
+										<span class="badge @AlertDeliveryText.BadgeCss(Model.Delivery)">@AlertDeliveryText.Label(Model.Delivery)</span>
+										@if (Model.AppUser?.DeletionRequested == true)
+										{
+											<span class="badge text-bg-warning">deletion requested</span>
+										}
+									</td>
 									<td>@AlertDeliveryText.DeviceCount(Model.ActiveDevices, Model.Devices.Count)</td>
 								</tr>
 							</tbody>

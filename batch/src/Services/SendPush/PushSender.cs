@@ -15,10 +15,13 @@ namespace batch.Services.SendPush;
 /// <summary>Mobile app state of one user of a location. Without app user row, a website user: mails only.</summary>
 public sealed record AppRecipient(string Email, AppUserEntity? AppUser, IReadOnlyList<DeviceEntity> ActiveDevices)
 {
-	public AlertDelivery Delivery => AppUserEntity.GetDelivery(AppUser?.channels, ActiveDevices.Count > 0);
+	public AlertDelivery Delivery => AppUserEntity.GetDelivery(AppUser?.channels, ActiveDevices.Count > 0, AppUser?.deletionRequestedAt is not null);
 
-	/// <summary>Push only and reachable by push: no mail (spec 5.1).</summary>
-	public bool SkipsMail => Delivery == AlertDelivery.Push;
+	/// <summary>Devices that get the push: none once the account deletion is requested (spec 3.6).</summary>
+	public IReadOnlyList<DeviceEntity> PushedDevices => Delivery is AlertDelivery.Push or AlertDelivery.EmailAndPush ? ActiveDevices : [];
+
+	/// <summary>Push only and reachable by push (spec 5.1), or push only with account deletion requested (spec 3.6): no mail.</summary>
+	public bool SkipsMail => Delivery is AlertDelivery.Push or AlertDelivery.None;
 
 	/// <summary>Push only but no active device left: alerts by mail, and one mail to say so (spec 5.1).</summary>
 	public bool NeedsDeviceLostMail => AppUser?.channels == AppUserEntity.ChannelsPush

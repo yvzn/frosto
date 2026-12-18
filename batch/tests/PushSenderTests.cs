@@ -35,12 +35,13 @@ public class PushSenderTests
 		lastSeen = Now.AddDays(-lastSeenDaysAgo),
 	};
 
-	private static AppUserEntity AppUser(string channels, DateTimeOffset? deviceLostMailAt = null) => new()
+	private static AppUserEntity AppUser(string channels, DateTimeOffset? deviceLostMailAt = null, DateTimeOffset? deletionRequestedAt = null) => new()
 	{
 		PartitionKey = "user@example.com",
 		RowKey = AppUserEntity.RowKeyValue,
 		channels = channels,
 		deviceLostMailAt = deviceLostMailAt,
+		deletionRequestedAt = deletionRequestedAt,
 	};
 
 	private PushSender CreateSender(
@@ -153,6 +154,51 @@ public class PushSenderTests
 		var recipient = Assert.Single(await sender.GetRecipientsAsync(["user@example.com"], Now));
 
 		Assert.Single(recipient.ActiveDevices);
+		Assert.False(recipient.SkipsMail);
+		Assert.False(recipient.NeedsDeviceLostMail);
+	}
+
+	[Fact]
+	public async Task PushOnlyAndBothUsers_WithAnActiveDevice_GetThePush()
+	{
+		foreach (var channels in new[] { AppUserEntity.ChannelsPush, AppUserEntity.ChannelsBoth })
+		{
+			var sender = CreateSender(read: _ => [Device("active")], readAppUser: _ => AppUser(channels));
+
+			var recipient = Assert.Single(await sender.GetRecipientsAsync(["user@example.com"], Now));
+
+			Assert.Single(recipient.PushedDevices);
+		}
+	}
+
+	[Theory]
+	[InlineData(0)]
+	[InlineData(1)]
+	public async Task PushOnlyUser_WithDeletionRequested_GetsNeitherPushNorMail(int activeDevices)
+	{
+		var sender = CreateSender(
+			read: _ => [.. Enumerable.Range(0, activeDevices).Select(i => Device($"active-{i}"))],
+			readAppUser: _ => AppUser(AppUserEntity.ChannelsPush, deletionRequestedAt: Now.AddDays(-1)));
+
+		var recipient = Assert.Single(await sender.GetRecipientsAsync(["user@example.com"], Now));
+
+		Assert.Equal(AlertDelivery.None, recipient.Delivery);
+		Assert.Empty(recipient.PushedDevices);
+		Assert.True(recipient.SkipsMail);
+		Assert.False(recipient.NeedsDeviceLostMail);
+	}
+
+	[Fact]
+	public async Task BothUser_WithDeletionRequested_KeepsTheMail_WithoutPush()
+	{
+		var sender = CreateSender(
+			read: _ => [Device("active")],
+			readAppUser: _ => AppUser(AppUserEntity.ChannelsBoth, deletionRequestedAt: Now.AddDays(-1)));
+
+		var recipient = Assert.Single(await sender.GetRecipientsAsync(["user@example.com"], Now));
+
+		Assert.Equal(AlertDelivery.Email, recipient.Delivery);
+		Assert.Empty(recipient.PushedDevices);
 		Assert.False(recipient.SkipsMail);
 		Assert.False(recipient.NeedsDeviceLostMail);
 	}

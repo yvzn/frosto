@@ -21,7 +21,7 @@ public class AppAccountModel(DeviceService deviceService) : PageModel
 	public int ActiveDevices => Devices.Count(device => device.Status == DeviceStatus.Active);
 
 	/// <summary>How batch sends this user's alerts now: same rule as batch.</summary>
-	public AlertDelivery Delivery => AppUserEntity.GetDelivery(AppUser?.Channels, ActiveDevices > 0);
+	public AlertDelivery Delivery => AppUserEntity.GetDelivery(AppUser?.Channels, ActiveDevices > 0, AppUser?.DeletionRequested == true);
 
 	public bool IsPushOnly => AppUser?.Channels == AppUserEntity.ChannelsPush;
 

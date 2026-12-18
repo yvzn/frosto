@@ -24,7 +24,12 @@ public record DeviceSummary(
 /// </summary>
 /// <param name="Channels"><see cref="AppUserEntity.ChannelsPush"/> or <see cref="AppUserEntity.ChannelsBoth"/>.</param>
 /// <param name="DeviceLostMailAt">When batch emailed this push-only user that their alerts now come by email.</param>
+/// <param name="DeletionRequestedAt">When the user deleted their account in the app; kept until the unsubscribe request is processed.</param>
 public record AppUser(
 	string? Channels,
 	DateTimeOffset? CreatedAt,
-	DateTimeOffset? DeviceLostMailAt);
+	DateTimeOffset? DeviceLostMailAt,
+	DateTimeOffset? DeletionRequestedAt = null)
+{
+	public bool DeletionRequested => DeletionRequestedAt is not null;
+}

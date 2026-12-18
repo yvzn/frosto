@@ -24,4 +24,16 @@ public class AlertDeliveryTests
     [Fact]
     public void WebsiteUser_GetsEmail()
         => Assert.Equal(AlertDelivery.Email, AppUserEntity.GetDelivery(null, hasActiveDevice: false));
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PushOnlyUserWithDeletionRequested_GetsNothing(bool hasActiveDevice)
+        => Assert.Equal(AlertDelivery.None, AppUserEntity.GetDelivery(AppUserEntity.ChannelsPush, hasActiveDevice, deletionRequested: true));
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void BothUserWithDeletionRequested_KeepsEmailOnly(bool hasActiveDevice)
+        => Assert.Equal(AlertDelivery.Email, AppUserEntity.GetDelivery(AppUserEntity.ChannelsBoth, hasActiveDevice, deletionRequested: true));
 }

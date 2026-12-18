@@ -22,7 +22,7 @@ public class FindByEmailModel(LocationService locationService, DeviceService dev
 	public AppUser? AppUser { get; private set; }
 
 	/// <summary>How batch sends this user's alerts now: same rule as batch.</summary>
-	public AlertDelivery Delivery => AppUserEntity.GetDelivery(AppUser?.Channels, ActiveDevices > 0);
+	public AlertDelivery Delivery => AppUserEntity.GetDelivery(AppUser?.Channels, ActiveDevices > 0, AppUser?.DeletionRequested == true);
 
 	public int ActiveDevices => Devices.Count(device => device.Status == DeviceStatus.Active);
 

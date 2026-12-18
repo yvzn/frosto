@@ -18,6 +18,7 @@ public static class AlertDeliveryText
 		AlertDelivery.Push => "push only",
 		AlertDelivery.EmailAndPush => "email + push",
 		AlertDelivery.Email => "email only",
+		AlertDelivery.None => "none",
 		_ => delivery.ToString(),
 	};
 
@@ -25,6 +26,7 @@ public static class AlertDeliveryText
 	{
 		AlertDelivery.Push => "text-bg-primary",
 		AlertDelivery.EmailAndPush => "text-bg-success",
+		AlertDelivery.None => "text-bg-warning",
 		_ => "text-bg-secondary",
 	};
 
@@ -33,7 +35,9 @@ public static class AlertDeliveryText
 	{
 		AlertDelivery.Push => $"Alerts go by push only, to {Devices(activeDevices)}.",
 		AlertDelivery.EmailAndPush => $"Alerts go by email and by push, to {Devices(activeDevices)}.",
+		AlertDelivery.None => "No alerts: account deletion requested in the app, waiting for the unsubscribe request to be processed.",
 		_ when appUser is null => "Alerts go by email only: no app account.",
+		_ when appUser.DeletionRequested => "Alerts go by email only until the unsubscribe request is processed: account deletion requested in the app.",
 		_ => "Alerts go by email only: no active device.",
 	};
 

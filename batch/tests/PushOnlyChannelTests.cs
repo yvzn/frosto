@@ -6,10 +6,16 @@ namespace batch.Tests;
 
 public class PushOnlyChannelTests
 {
-	private static AppRecipient Recipient(string email, string? channels, int activeDevices)
+	private static AppRecipient Recipient(string email, string? channels, int activeDevices, bool deletionRequested = false)
 		=> new(
 			email,
-			channels is null ? null : new AppUserEntity { PartitionKey = email, RowKey = AppUserEntity.RowKeyValue, channels = channels },
+			channels is null ? null : new AppUserEntity
+			{
+				PartitionKey = email,
+				RowKey = AppUserEntity.RowKeyValue,
+				channels = channels,
+				deletionRequestedAt = deletionRequested ? DateTimeOffset.UtcNow : null,
+			},
 			[.. Enumerable.Range(0, activeDevices).Select(i => new DeviceEntity { PartitionKey = email, RowKey = $"install-{i}" })]);
 
 	[Fact]
@@ -25,6 +31,19 @@ public class PushOnlyChannelTests
 			]);
 
 		Assert.Equal(["no-device@example.com", "both@example.com", "website@example.com"], mailUsers);
+	}
+
+	[Fact]
+	public void ExcludePushOnlyUsers_RemovesPushOnlyUsersWhoRequestedDeletion_EvenWithoutDevice()
+	{
+		var mailUsers = NotifyAtLocation2.ExcludePushOnlyUsers(
+			["deleted-push@example.com", "deleted-both@example.com"],
+			[
+				Recipient("deleted-push@example.com", AppUserEntity.ChannelsPush, activeDevices: 0, deletionRequested: true),
+				Recipient("deleted-both@example.com", AppUserEntity.ChannelsBoth, activeDevices: 1, deletionRequested: true),
+			]);
+
+		Assert.Equal(["deleted-both@example.com"], mailUsers);
 	}
 
 	[Theory]

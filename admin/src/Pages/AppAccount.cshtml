@@ -36,6 +36,12 @@ else
 		<dt class="col-sm-4">Chosen channel</dt>
 		<dd class="col-sm-8">@AlertDeliveryText.ChannelsLabel(Model.AppUser?.Channels)</dd>
 
+		@if (Model.AppUser?.DeletionRequestedAt is { } deletionRequestedAt)
+		{
+			<dt class="col-sm-4">Account deletion</dt>
+			<dd class="col-sm-8"><span class="badge text-bg-warning">Requested @Date(deletionRequestedAt)</span> waiting for the unsubscribe request to be processed</dd>
+		}
+
 		@if (Model.IsPushOnly)
 		{
 			<dt class="col-sm-4">"No active device" email</dt>
@@ -70,6 +76,8 @@ else
 					<tr><td>email + push</td><td>no</td><td>email only</td></tr>
 					<tr><td>push only</td><td>yes</td><td>push only</td></tr>
 					<tr><td>push only</td><td>no</td><td>email only, plus the "no active device" email once</td></tr>
+					<tr><td>email + push, deletion requested</td><td>—</td><td>email only, until the unsubscribe request is processed</td></tr>
+					<tr><td>push only, deletion requested</td><td>—</td><td>none</td></tr>
 				</tbody>
 			</table>
 			<ul class="mb-0">
