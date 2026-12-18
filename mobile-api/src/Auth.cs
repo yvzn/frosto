@@ -62,7 +62,7 @@ public class Auth
 		}
 
 		var lang = Lang.Normalize(body.lang);
-		var partitionKey = Secrets.Hash(email);
+		var partitionKey = AuthCodeEntity.PartitionKeyFor(email);
 
 		// A new code replaces the previous ones: only the last code received is valid
 		await foreach (var previous in authCodeEntities.QueryAsync<AuthCodeEntity>(
@@ -114,7 +114,7 @@ public class Auth
 
 		var code = body.code!;
 		var installId = installGuid.ToString();
-		var partitionKey = Secrets.Hash(email);
+		var partitionKey = AuthCodeEntity.PartitionKeyFor(email);
 		var invalidCode = Problem.BadRequest("Invalid or expired code");
 
 		var codes = new List<AuthCodeEntity>();

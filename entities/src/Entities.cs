@@ -266,6 +266,10 @@ public static class EntityTableExtensions
 /// <summary>Pending 6-digit code sent to verify an email (mobile app). PK = SHA-256 of the normalized email, RK = code id.</summary>
 public class AuthCodeEntity : EntityBase
 {
+    /// <summary>PartitionKey of the codes of an email: SHA-256 (hex, lowercase) of the normalized email. Shared by mobile-api and admin.</summary>
+    public static string PartitionKeyFor(string normalizedEmail)
+        => Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(normalizedEmail)));
+
     public string? codeHash { get; set; }
     public DateTimeOffset? expiresAt { get; set; }
     public int attempts { get; set; }

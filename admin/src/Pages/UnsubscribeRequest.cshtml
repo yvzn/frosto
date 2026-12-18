@@ -1,5 +1,6 @@
 @page
 @model admin.Pages.UnsubscribeRequestModel
+@using admin.Pages.Shared
 @{
 	ViewData["Title"] = "Unsubscribe requests";
 	var hasEmail = !string.IsNullOrWhiteSpace(Model.CurrentRequest?.email);
@@ -30,6 +31,10 @@
 							<tr>
 								<td><strong>Email</strong></td>
 								<td>@Model.CurrentRequest?.email</td>
+							</tr>
+							<tr>
+								<td><strong>Origin</strong></td>
+								<td><span class="badge @UnsubscribeOrigin.BadgeCss(Model.CurrentRequest?.origin)">@UnsubscribeOrigin.Label(Model.CurrentRequest?.origin)</span></td>
 							</tr>
 							@if (hasLocid)
 							{
@@ -124,6 +129,7 @@
 						@if (plan.ValidLocation is not null) { <li>Remove the user from valid location @plan.ValidLocation.city (@plan.ValidLocation.country)</li> }
 						@if (plan.Location is not null) { <li>Anonymize the user in location @plan.Location.city (@plan.Location.country)</li> }
 						@if (plan.User is not null) { <li>Anonymize the user record</li> }
+						<li>Delete the mobile app data (devices, app account, sign-in codes), if any, once no location is left</li>
 						<li>Send the confirmation mail to @plan.Email (lang: @(string.IsNullOrEmpty(plan.Lang) ? "default" : plan.Lang))</li>
 						<li>Discard this request</li>
 					</ul>
@@ -229,6 +235,7 @@
 						<tr>
 							<th>Token</th>
 							<th>Email</th>
+							<th>Origin</th>
 							<th>Language</th>
 							<th>Last Modified</th>
 							<th></th>
@@ -244,6 +251,7 @@
 									</span>
 								</td>
 								<td>@Html.DisplayFor(modelItem => request.email)</td>
+								<td><span class="badge @UnsubscribeOrigin.BadgeCss(request.origin)">@UnsubscribeOrigin.Label(request.origin)</span></td>
 								<td>@Html.DisplayFor(modelItem => request.lang)</td>
 								<td>@Html.DisplayFor(modelItem => request.Timestamp)</td>
 								<td><a asp-page-handler="Process" asp-route-id="@request.Id">Process</a></td>

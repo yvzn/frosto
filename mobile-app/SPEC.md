@@ -79,7 +79,7 @@ Same as 3.1. The email verification gives a new device token. The old device row
 1. Settings → "Delete my account", with a confirmation screen.
 2. The app calls `DELETE /me`.
 3. `mobile-api` immediately deletes the user's devices and pending codes: push stops right away. It **keeps** the `appuser` row and sets `deletionRequestedAt` on it.
-4. `mobile-api` creates an entry in the existing `unsubscribe` table (`origin = "app"`), so the admin removes the email from `users` as today.
+4. `mobile-api` creates an entry in the existing `unsubscribe` table (`origin = "app"`), so the admin removes the email from `users` as today, and the remaining app data (5.2).
 5. The screen says that email alerts, if any, stop once the request has been processed.
 
 Until the request is processed, the marked `appuser` row tells `batch` and `admin` what to do. Without it, a push-only user with no device would fall back to email alerts, which they never had:
@@ -180,7 +180,7 @@ Phones keep old versions of the app for a long time, so `mobile-api` must keep a
 - After `AddValidLocationAsync`: send the "activated" push to every email in `users`.
 - After `UpdateValidLocationAsync`: compare `users` before and after, and send the "activated" push only to newly added emails (merge case).
 - No "activated" notification for a user whose account deletion is requested (3.6). The find-by-email and app account pages show the request.
-- Unsubscribe requests with `origin = "app"` are processed like the others.
+- Unsubscribe requests with `origin = "app"` are processed like the others. Processing any unsubscribe request (website, email link or app) also deletes the user's app data (devices, `appuser` row with its deletion marker, pending codes) once the email is left in no location: an email link targets one location, so a user with other locations keeps the app. Their app session is then rejected on next use. The request pages show the origin, to see how much the app is used.
 - Optional: show registered devices on the find-by-email page.
 
 ### 5.3 `api`, `support`, websites
