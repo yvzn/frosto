@@ -48,8 +48,16 @@ public class LocationEntity : ILocation, ITableEntity
     public ETag ETag { get; set; }
 }
 
+/// <summary>
+/// One row per location assigned to a batch.
+/// PartitionKey is the batch ("{day_index}-{slot_index}", see <see cref="ToPartitionKey"/>),
+/// RowKey is the location id ("{location PartitionKey}|{location RowKey}").
+/// day_index and slot_index are kept as properties for stats and diagnostics.
+/// </summary>
 public class LocationBatchEntity : ITableEntity
 {
+    public static string ToPartitionKey(int dayIndex, int slotIndex) => $"{dayIndex}-{slotIndex}";
+
     public int slot_index { get; set; }
     public int day_index { get; set; }
     public string PartitionKey { get; set; } = string.Empty;

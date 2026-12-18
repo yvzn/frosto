@@ -1,4 +1,5 @@
 using admin.Models;
+using Azure;
 using Azure.Data.Tables;
 using Microsoft.Extensions.Azure;
 using Microsoft.Extensions.Logging;
@@ -15,13 +16,9 @@ public class BatchService(
 
 	private const int SlotsPerDay = 72;
 
-	internal async Task DeleteAllBatches(CancellationToken cancellationToken)
-	{
-		await foreach (var entity in _locationBatchTableClient.QueryAsync<TableEntity>(select: ["PartitionKey", "RowKey"], cancellationToken: cancellationToken))
-		{
-			await _locationBatchTableClient.DeleteEntityAsync(entity.PartitionKey, entity.RowKey, cancellationToken: cancellationToken);
-		}
-	}
+	// Azure Table Storage limit: at most 100 operations per transaction, all in the same partition.
+	private const int MaxTransactionSize = 100;
+	private const int MaxParallelTransactions = 8;
 
 	internal async Task<int> CreateBatches(int periodInDays, double capacityGuardMultiplier, CancellationToken cancellationToken)
 	{
@@ -32,6 +29,12 @@ public class BatchService(
 			cancellationToken)).AssignedCount;
 	}
 
+	/// <summary>
+	/// Assigns valid locations to a (day, slot) batch. Assignments are computed in memory, then only the
+	/// differences with the stored batches are written, in transactions grouped by batch partition.
+	/// With <paramref name="rebuildAllBatches"/>, every location is reassigned and the rows that are no longer
+	/// needed (including rows in the legacy one-partition-per-country format) are deleted.
+	/// </summary>
 	internal async Task<BatchBuildResult> BuildBatches(
 		int periodInDays,
 		double capacityGuardMultiplier,
@@ -41,46 +44,57 @@ public class BatchService(
 		var totalStopwatch = Stopwatch.StartNew();
 		List<BatchBuildStepTiming> timings = [];
 
-		if (rebuildAllBatches)
-		{
-			var stopwatch = Stopwatch.StartNew();
-			await DeleteAllBatches(cancellationToken);
-			stopwatch.Stop();
-			timings.Add(new("Delete existing batches", stopwatch.Elapsed.TotalMilliseconds));
-		}
-
-		var locationsStopwatch = Stopwatch.StartNew();
+		var stopwatch = Stopwatch.StartNew();
 		var allLocations = await GetValidLocationsAsync(cancellationToken);
-		locationsStopwatch.Stop();
-		timings.Add(new("Load valid locations", locationsStopwatch.Elapsed.TotalMilliseconds));
-		var totalLocations = allLocations.Count;
+		timings.Add(new("Load valid locations", stopwatch.Elapsed.TotalMilliseconds));
 
-		if (totalLocations == 0)
+		if (allLocations.Count == 0 && !rebuildAllBatches)
 		{
 			return CompleteBatchBuildResult(0, rebuildAllBatches, timings, totalStopwatch);
 		}
 
-		var assignedStopwatch = Stopwatch.StartNew();
-		var assignedIds = await GetAssignedLocationIdsAsync(cancellationToken);
-		assignedStopwatch.Stop();
-		timings.Add(new("Load existing assignments", assignedStopwatch.Elapsed.TotalMilliseconds));
+		stopwatch.Restart();
+		var existingRows = await GetExistingBatchRowsAsync(cancellationToken);
+		timings.Add(new("Load existing batches", stopwatch.Elapsed.TotalMilliseconds));
+
+		stopwatch.Restart();
+		// On rebuild, start from empty batches; otherwise keep the current assignments and their load.
+		// Legacy rows (keyed by location instead of batch) are not kept: the batch function no longer reads them.
+		List<LocationBatchEntity> keptRows = rebuildAllBatches
+			? []
+			: existingRows.Where(IsCurrentFormat).ToList();
+		var newRows = AssignLocations(allLocations, keptRows, periodInDays, capacityGuardMultiplier);
+		timings.Add(new("Assign locations to batches", stopwatch.Elapsed.TotalMilliseconds));
+
+		stopwatch.Restart();
+		var actions = GetChanges(existingRows, newRows, deleteUnmatchedRows: rebuildAllBatches);
+		await SubmitTransactionsAsync(actions, cancellationToken);
+		timings.Add(new("Save batches", stopwatch.Elapsed.TotalMilliseconds));
+
+		return CompleteBatchBuildResult(newRows.Count, rebuildAllBatches, timings, totalStopwatch);
+	}
+
+	private List<LocationBatchEntity> AssignLocations(
+		List<LocationWithBatchInfo> allLocations,
+		List<LocationBatchEntity> keptRows,
+		int periodInDays,
+		double capacityGuardMultiplier)
+	{
+		var assignedIds = keptRows.Select(row => row.RowKey).ToHashSet(StringComparer.Ordinal);
 
 		var unassigned = allLocations
 			.Where(l => !assignedIds.Contains(l.Id))
 			.OrderBy(l => l.Id)
 			.ToList();
 
-		// Pre-fill bucket load from existing assignments per day
+		// Pre-fill bucket load from kept assignments per day
 		var bucketLoads = new int[periodInDays][];
 		for (int d = 0; d < periodInDays; d++)
 		{
 			bucketLoads[d] = new int[SlotsPerDay];
 		}
 
-		var loadsStopwatch = Stopwatch.StartNew();
-		await foreach (var row in _locationBatchTableClient.QueryAsync<LocationBatchEntity>(
-			select: ["PartitionKey", "RowKey", "slot_index", "day_index"],
-			cancellationToken: cancellationToken))
+		foreach (var row in keptRows)
 		{
 			if (row.day_index >= 0 && row.day_index < periodInDays
 				&& row.slot_index >= 0 && row.slot_index < SlotsPerDay)
@@ -88,13 +102,10 @@ public class BatchService(
 				bucketLoads[row.day_index][row.slot_index]++;
 			}
 		}
-		loadsStopwatch.Stop();
-		timings.Add(new("Calculate existing batch loads", loadsStopwatch.Elapsed.TotalMilliseconds));
 
-		int capacityLimit = (int)Math.Ceiling((double)totalLocations / (SlotsPerDay * (double)periodInDays));
+		int capacityLimit = (int)Math.Ceiling((double)allLocations.Count / (SlotsPerDay * (double)periodInDays));
 
-		var assignmentStopwatch = Stopwatch.StartNew();
-		int assigned = 0;
+		List<LocationBatchEntity> newRows = [];
 		foreach (var location in unassigned)
 		{
 			var dayIndex = (int)(StableHash(location.Id) % (uint)periodInDays);
@@ -136,24 +147,64 @@ public class BatchService(
 					.First();
 			}
 
-			var (partitionKey, rowKey) = location.Id.ToKeys();
-			var batchEntity = new LocationBatchEntity
+			newRows.Add(new LocationBatchEntity
 			{
-				PartitionKey = partitionKey ?? string.Empty,
-				RowKey = rowKey ?? string.Empty,
+				PartitionKey = LocationBatchEntity.ToPartitionKey(dayIndex, bestSlot.Value),
+				RowKey = location.Id,
 				slot_index = bestSlot.Value,
 				day_index = dayIndex,
-			};
-			await _locationBatchTableClient.UpsertEntityAsync(batchEntity, TableUpdateMode.Replace, cancellationToken: cancellationToken);
+			});
 
 			bucketLoads[dayIndex][bestSlot.Value]++;
-			assigned++;
 		}
-		assignmentStopwatch.Stop();
-		timings.Add(new("Assign locations to batches", assignmentStopwatch.Elapsed.TotalMilliseconds));
 
-		return CompleteBatchBuildResult(assigned, rebuildAllBatches, timings, totalStopwatch);
+		return newRows;
 	}
+
+	/// <summary>
+	/// Upserts the new rows that are not already stored (the batch is part of the key, so an existing
+	/// row with the same keys is unchanged) and, when asked, deletes the stored rows that were not reassigned.
+	/// </summary>
+	private static List<TableTransactionAction> GetChanges(
+		List<LocationBatchEntity> existingRows,
+		List<LocationBatchEntity> newRows,
+		bool deleteUnmatchedRows)
+	{
+		var existingKeys = existingRows.Select(row => (row.PartitionKey, row.RowKey)).ToHashSet();
+		var newKeys = newRows.Select(row => (row.PartitionKey, row.RowKey)).ToHashSet();
+
+		List<TableTransactionAction> actions = [];
+		actions.AddRange(newRows
+			.Where(row => !existingKeys.Contains((row.PartitionKey, row.RowKey)))
+			.Select(row => new TableTransactionAction(TableTransactionActionType.UpsertReplace, row)));
+
+		if (deleteUnmatchedRows)
+		{
+			actions.AddRange(existingRows
+				.Where(row => !newKeys.Contains((row.PartitionKey, row.RowKey)))
+				.Select(row => new TableTransactionAction(
+					TableTransactionActionType.Delete,
+					new TableEntity(row.PartitionKey, row.RowKey),
+					ETag.All)));
+		}
+
+		return actions;
+	}
+
+	private async Task SubmitTransactionsAsync(List<TableTransactionAction> actions, CancellationToken cancellationToken)
+	{
+		var transactions = actions
+			.GroupBy(action => action.Entity.PartitionKey, StringComparer.Ordinal)
+			.SelectMany(partition => partition.Chunk(MaxTransactionSize));
+
+		await Parallel.ForEachAsync(
+			transactions,
+			new ParallelOptions { MaxDegreeOfParallelism = MaxParallelTransactions, CancellationToken = cancellationToken },
+			async (transaction, token) => await _locationBatchTableClient.SubmitTransactionAsync(transaction, token));
+	}
+
+	private static bool IsCurrentFormat(LocationBatchEntity row) =>
+		row.PartitionKey == LocationBatchEntity.ToPartitionKey(row.day_index, row.slot_index);
 
 	private static BatchBuildResult CompleteBatchBuildResult(
 		int assignedCount,
@@ -185,16 +236,16 @@ public class BatchService(
 		return results;
 	}
 
-	private async Task<HashSet<string>> GetAssignedLocationIdsAsync(CancellationToken cancellationToken)
+	private async Task<List<LocationBatchEntity>> GetExistingBatchRowsAsync(CancellationToken cancellationToken)
 	{
-		var ids = new HashSet<string>();
-		await foreach (var entity in _locationBatchTableClient.QueryAsync<TableEntity>(
-			select: ["PartitionKey", "RowKey"],
+		var rows = new List<LocationBatchEntity>();
+		await foreach (var row in _locationBatchTableClient.QueryAsync<LocationBatchEntity>(
+			select: ["PartitionKey", "RowKey", "slot_index", "day_index"],
 			cancellationToken: cancellationToken))
 		{
-			ids.Add((entity.PartitionKey, entity.RowKey).ToId());
+			rows.Add(row);
 		}
-		return ids;
+		return rows;
 	}
 
 	internal async Task<BatchStats> GetBatchStatsAsync(CancellationToken cancellationToken)
@@ -233,7 +284,8 @@ public class BatchService(
 
 		foreach (var entry in batchEntries)
 		{
-			locationLookup.TryGetValue((entry.PartitionKey, entry.RowKey).ToId(), out var loc);
+			// RowKey is the location id
+			locationLookup.TryGetValue(entry.RowKey, out var loc);
 
 			if (loc.UtcOffset is null)
 				stats.MissingOffset++;
@@ -251,7 +303,7 @@ public class BatchService(
 			{
 				stats.OutOfWindow.Add(new OutOfWindowLocation(
 					loc.City ?? "(unknown)",
-					loc.Country ?? entry.PartitionKey ?? "",
+					loc.Country ?? CountryOf(entry),
 					entry.slot_index,
 					localMinutes));
 			}
@@ -261,10 +313,10 @@ public class BatchService(
 		var rng = new Random();
 		foreach (var entry in batchEntries.OrderBy(_ => rng.Next()).Take(sampleSize))
 		{
-			locationLookup.TryGetValue((entry.PartitionKey, entry.RowKey).ToId(), out var loc);
+			locationLookup.TryGetValue(entry.RowKey, out var loc);
 			stats.RandomSamples.Add(new BatchSampleLocation(
 				loc.City ?? "(unknown)",
-				loc.Country ?? entry.PartitionKey ?? "",
+				loc.Country ?? CountryOf(entry),
 				loc.Hemisphere ?? "?",
 				entry.day_index,
 				entry.slot_index,
@@ -273,6 +325,10 @@ public class BatchService(
 
 		return stats;
 	}
+
+	// Location PartitionKey is the country
+	private static string CountryOf(LocationBatchEntity entry) =>
+		entry.RowKey.ToKeys().PartitionKey ?? entry.PartitionKey ?? string.Empty;
 
 	internal static uint StableHash(string locationId)
 	{

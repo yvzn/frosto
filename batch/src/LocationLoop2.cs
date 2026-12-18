@@ -68,17 +68,21 @@ public class LocationLoop2(IHttpClientFactory httpClientFactory, IAzureClientFac
 	private async Task LoopOverBatchAsync(int slotIndex, int dayIndex, DateTime utcNow)
 	{
 		int locationIndex = 0;
+		var batchPartitionKey = LocationBatchEntity.ToPartitionKey(dayIndex, slotIndex);
 
+		// One partition per batch; RowKey is the location id ("{PartitionKey}|{RowKey}")
 		await foreach (var batchEntry in locationBatchTableClient.QueryAsync<LocationBatchEntity>(
-			e => e.slot_index == slotIndex && e.day_index == dayIndex))
+			e => e.PartitionKey == batchPartitionKey,
+			select: ["PartitionKey", "RowKey"]))
 		{
-			if (batchEntry.PartitionKey is null || batchEntry.RowKey is null)
+			var (partitionKey, rowKey) = batchEntry.RowKey.ToKeys();
+			if (partitionKey is null || rowKey is null)
 			{
 				continue;
 			}
 
 			var currentIndex = locationIndex++;
-			_ = ScheduleLocationAsync(batchEntry.PartitionKey, batchEntry.RowKey, currentIndex, utcNow);
+			_ = ScheduleLocationAsync(partitionKey, rowKey, currentIndex, utcNow);
 		}
 
 		if (locationIndex == 0)
