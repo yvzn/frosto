@@ -15,7 +15,7 @@ public class DeviceService(IAzureClientFactory<TableClient> azureClientFactory)
 	// fcmToken is read only to compute the status: it never leaves this service
 	private static readonly string[] Columns = ["PartitionKey", "RowKey", "fcmToken", "lang", "appVersion", "createdAt", "lastSeen"];
 
-	private static readonly string[] AppUserColumns = ["PartitionKey", "RowKey", "channels", "createdAt", "deviceLostMailAt"];
+	private static readonly string[] AppUserColumns = ["PartitionKey", "RowKey", "channels", "createdAt", "deviceLostMailAt", "deletionRequestedAt"];
 
 	private readonly TableClient _tableClient = azureClientFactory.CreateClient($"{TableNames.Device}TableClient");
 	private readonly TableClient _appUserTableClient = azureClientFactory.CreateClient($"{TableNames.AppUser}TableClient");
@@ -34,7 +34,7 @@ public class DeviceService(IAzureClientFactory<TableClient> azureClientFactory)
 			var response = await _appUserTableClient.GetEntityIfExistsAsync<AppUserEntity>(
 				normalizedEmail, AppUserEntity.RowKeyValue, AppUserColumns, cancellationToken);
 			return response.HasValue && response.Value is { } entity
-				? new AppUser(entity.channels, entity.createdAt, entity.deviceLostMailAt)
+				? new AppUser(entity.channels, entity.createdAt, entity.deviceLostMailAt, entity.deletionRequestedAt)
 				: null;
 		}
 		catch (RequestFailedException ex) when (ex.Status == 404)

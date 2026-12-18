@@ -78,9 +78,18 @@ Same as 3.1. The email verification gives a new device token. The old device row
 
 1. Settings → "Delete my account", with a confirmation screen.
 2. The app calls `DELETE /me`.
-3. `mobile-api` immediately deletes the user's devices, the `appuser` row and pending codes: push stops right away.
+3. `mobile-api` immediately deletes the user's devices and pending codes: push stops right away. It **keeps** the `appuser` row and sets `deletionRequestedAt` on it.
 4. `mobile-api` creates an entry in the existing `unsubscribe` table (`origin = "app"`), so the admin removes the email from `users` as today.
 5. The screen says that email alerts, if any, stop once the request has been processed.
+
+Until the request is processed, the marked `appuser` row tells `batch` and `admin` what to do. Without it, a push-only user with no device would fall back to email alerts, which they never had:
+
+- no push, whatever the channels;
+- `channels = push`: no email either, and no "last device lost" email;
+- `channels = both`: email alerts continue, as for a website unsubscribe;
+- no "activated" notification if a pending signup is validated in the meantime.
+
+The admin deletes the `appuser` row when processing the request.
 6. The existing website unsubscribe page is used as the web link required by Google Play.
 
 ## 4. `mobile-api` (new Function App)
@@ -115,7 +124,7 @@ All routes start with `/api/v1` (4.7), left out of this document.
 |---|---|---|---|
 | `authcode` | SHA-256 of normalized email | code id (GUID) | `codeHash`, `expiresAt` (10 min), `attempts`, `lang` |
 | `device` | normalized email | `installId` | `tokenHash`, `fcmToken`, `lang`, `appVersion`, `createdAt`, `lastSeen` |
-| `appuser` | normalized email | `"appuser"` | `channels` (`push` / `both`), `createdAt` |
+| `appuser` | normalized email | `"appuser"` | `channels` (`push` / `both`), `createdAt`, `deviceLostMailAt`, `deletionRequestedAt` (3.6) |
 | `ratelimit` | `email:<hash>` or `ip:<ip>` | time window (e.g. `2026120114`) | `count` |
 
 Normalized email: trimmed, lowercased. The same normalization must be used by `batch` and `admin`.
@@ -164,11 +173,13 @@ Phones keep old versions of the app for a long time, so `mobile-api` must keep a
 - Push payload: short title and body (same formatters as the email subject), data `{locationId}`.
 - On FCM `UNREGISTERED` (not any other `404`, such as a wrong project): delete that `device` row.
 - **Last device lost**: when a `channels = push` user has no active device left, send **one** email offering to keep alerts by email (switch to `both`) or to unsubscribe. Record that it was sent so it is not repeated.
+- **Account deletion requested** (`deletionRequestedAt` set, 3.6): no push; no email for `channels = push`; email kept for `channels = both`.
 
 ### 5.2 `admin`
 
 - After `AddValidLocationAsync`: send the "activated" push to every email in `users`.
 - After `UpdateValidLocationAsync`: compare `users` before and after, and send the "activated" push only to newly added emails (merge case).
+- No "activated" notification for a user whose account deletion is requested (3.6). The find-by-email and app account pages show the request.
 - Unsubscribe requests with `origin = "app"` are processed like the others.
 - Optional: show registered devices on the find-by-email page.
 

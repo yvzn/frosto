@@ -323,14 +323,26 @@ public class AppUserEntity : EntityBase
     public DateTimeOffset? createdAt { get; set; }
     /// <summary>When batch told a push-only user that alerts now come by email, because no device is active. Set once, never repeated.</summary>
     public DateTimeOffset? deviceLostMailAt { get; set; }
+    /// <summary>
+    /// When the user deleted their account in the app. The row is kept as a marker until the admin processes
+    /// the unsubscribe request, so that batch does not fall back to emails for a push-only user (spec 3.6).
+    /// </summary>
+    public DateTimeOffset? deletionRequestedAt { get; set; }
 
     /// <summary>
     /// How batch sends the frost alerts of this user (spec 5.1). Same rule for batch (sending) and admin (display).
     /// Push goes to every active device; the email is kept unless the user is push only and a device is active.
+    /// Once the account deletion is requested, no push; push-only users get no email either, the others keep it
+    /// until the admin processes the request (spec 3.6).
     /// </summary>
     /// <param name="channels"><see cref="channels"/> of the app user row; null for website users, who have none.</param>
-    public static AlertDelivery GetDelivery(string? channels, bool hasActiveDevice)
+    /// <param name="deletionRequested">The app user row has <see cref="deletionRequestedAt"/>.</param>
+    public static AlertDelivery GetDelivery(string? channels, bool hasActiveDevice, bool deletionRequested = false)
     {
+        if (deletionRequested)
+        {
+            return channels == ChannelsPush ? AlertDelivery.None : AlertDelivery.Email;
+        }
         if (!hasActiveDevice)
         {
             return AlertDelivery.Email;
@@ -342,12 +354,14 @@ public class AppUserEntity : EntityBase
 /// <summary>How a user receives the frost alerts. See <see cref="AppUserEntity.GetDelivery"/>.</summary>
 public enum AlertDelivery
 {
-    /// <summary>No active device: email only, whatever the channels.</summary>
+    /// <summary>No active device: email only, whatever the channels. Also email + push users who requested account deletion.</summary>
     Email,
     /// <summary>Active device and channels <c>both</c> (or no app user row): email and push.</summary>
     EmailAndPush,
     /// <summary>Active device and channels <c>push</c> (signed up in the app): push only, no email.</summary>
     Push,
+    /// <summary>Push-only user who requested account deletion: nothing until the admin processes the request.</summary>
+    None,
 }
 
 /// <summary>Request counter for a time window. PK = <c>email:&lt;hash&gt;</c>, <c>signup:&lt;hash&gt;</c> or <c>ip:&lt;ip&gt;</c>, RK = window (yyyyMMddHH, UTC).</summary>

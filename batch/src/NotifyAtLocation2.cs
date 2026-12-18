@@ -92,7 +92,7 @@ public class NotifyAtLocation2(
 		// All users: the restrictions are about mail providers, they do not apply to push
 		var utcNow = DateTimeOffset.UtcNow;
 		var recipients = await pushSender.GetRecipientsAsync(users, utcNow);
-		var devices = recipients.SelectMany(recipient => recipient.ActiveDevices).ToList();
+		var devices = recipients.SelectMany(recipient => recipient.PushedDevices).ToList();
 		var mailUsers = ExcludePushOnlyUsers(eligibleUsers, recipients);
 		if (mailUsers.Length == 0 && devices.Count == 0)
 		{
@@ -143,7 +143,10 @@ public class NotifyAtLocation2(
 			? location.channel
 			: "default";
 
-	/// <summary>Push-only users who get the push have no mail (spec 5.1). The others keep theirs, as before.</summary>
+	/// <summary>
+	/// Push-only users who get the push have no mail (spec 5.1), nor push-only users who requested account deletion (spec 3.6).
+	/// The others keep theirs, as before.
+	/// </summary>
 	internal static string[] ExcludePushOnlyUsers(IEnumerable<string> users, IEnumerable<AppRecipient> recipients)
 	{
 		var pushedOnly = recipients.Where(recipient => recipient.SkipsMail).Select(recipient => recipient.Email).ToHashSet();
