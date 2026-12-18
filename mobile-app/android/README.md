@@ -104,10 +104,11 @@ Run `./gradlew installDebug` without the property again to go back to the defaul
 
 `batch` sends frost alerts with Firebase Cloud Messaging (spec 3.4, 6.3).
 
-- **`app/google-services.json`** identifies the Firebase project. It is not secret and must be committed (spec 7.1).
-  Download it from the Firebase console (*Project settings > Your apps*), once both `net.frostalerts.app` and
-  `net.frostalerts.app.debug` are registered: one file covers both. **Without it the app builds with a warning and
-  works, but never receives a push.** Check that it is there before a release.
+- **`app/google-services.json`** identifies the Firebase project. It is git-ignored, not committed (spec 7.1):
+  each developer puts it in `app/` locally, and the `Release` job gets it from an Azure DevOps secure file
+  ([Pipeline](#pipeline)). Download it from the Firebase console (*Project settings > Your apps*), once both
+  `net.frostalerts.app` and `net.frostalerts.app.debug` are registered: one file covers both. **Without it the app
+  builds with a warning and works, but never receives a push.**
 - The phone is registered after sign-in, at each launch, when the language changes and once a month
   (`push/PushRegistration.kt`). Firebase identifies it by its installation ID, sent to `PUT /me/device` as `fcmToken`.
 - Android 13 and later: the permission is asked once, after an explanation. When notifications are disabled, the
@@ -177,6 +178,10 @@ The release build reads the upload key from environment variables, never from th
 2. **Upload the keystore to Azure DevOps**: *Pipelines > Library > Secure files > + Secure file*, file
    `frostalert-upload.jks` (the name is fixed in `azure-pipelines.yml`). In its *Pipeline permissions*, allow
    this pipeline (or approve the access request on its first run).
+
+   Upload `google-services.json` the same way, as a secure file named `google-services.json` (also fixed in
+   `azure-pipelines.yml`), and allow this pipeline. The `Release` job copies it into `app/`. To replace it, delete
+   the secure file and upload the new one under the same name, then allow the pipeline again.
 
 3. **Create the variable group** `android-signing` (*Pipelines > Library > + Variable group*), with the
    variables below. Lock the passwords (secret): secret variables reach the build only through the `env` mapping

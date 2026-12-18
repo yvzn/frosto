@@ -8,3 +8,5 @@ captures/
 .cxx/
 *.jks
 *.keystore
+# Firebase project config: a secure file in Azure DevOps, copied in by the Release job (README.md, Push notifications)
+app/google-services.json
