@@ -35,15 +35,27 @@ public class PushSenderTests
 		lastSeen = Now.AddDays(-lastSeenDaysAgo),
 	};
 
+	private static AppUserEntity AppUser(string channels, DateTimeOffset? deviceLostMailAt = null) => new()
+	{
+		PartitionKey = "user@example.com",
+		RowKey = AppUserEntity.RowKeyValue,
+		channels = channels,
+		deviceLostMailAt = deviceLostMailAt,
+	};
+
 	private PushSender CreateSender(
 		Func<PushMessage, Task<PushResult>>? send = null,
-		Func<string, IReadOnlyList<DeviceEntity>>? read = null)
+		Func<string, IReadOnlyList<DeviceEntity>>? read = null,
+		Func<string, AppUserEntity?>? readAppUser = null,
+		Func<AppUserEntity, Task<bool>>? claim = null)
 		=> new(
+			email => Task.FromResult(readAppUser?.Invoke(email)),
 			email =>
 			{
 				emailsRead.Add(email);
 				return Task.FromResult(read?.Invoke(email) ?? []);
 			},
+			(appUser, _) => claim?.Invoke(appUser) ?? Task.FromResult(true),
 			device =>
 			{
 				deleted.Add(device);
@@ -57,15 +69,15 @@ public class PushSenderTests
 			logger);
 
 	[Fact]
-	public async Task GetActiveDevices_NormalizesEmails_AndReadsEachOnce()
+	public async Task GetRecipients_NormalizesEmails_AndReadsEachOnce()
 	{
-		await CreateSender().GetActiveDevicesAsync(["User@Example.com", " user@example.com", "other@example.com"], Now);
+		await CreateSender().GetRecipientsAsync(["User@Example.com", " user@example.com", "other@example.com"], Now);
 
 		Assert.Equal(["user@example.com", "other@example.com"], emailsRead);
 	}
 
 	[Fact]
-	public async Task GetActiveDevices_ExcludesOldDevicesAndDevicesWithoutToken()
+	public async Task GetRecipients_KeepsOnlyActiveDevices()
 	{
 		var sender = CreateSender(read: _ =>
 		[
@@ -76,17 +88,81 @@ public class PushSenderTests
 			new DeviceEntity { RowKey = "never-seen", fcmToken = "synthetic-token" },
 		]);
 
-		var devices = await sender.GetActiveDevicesAsync(["user@example.com"], Now);
+		var devices = Assert.Single(await sender.GetRecipientsAsync(["user@example.com"], Now)).ActiveDevices;
 
 		Assert.Equal(["active", "limit"], devices.Select(d => d.RowKey));
 	}
 
 	[Fact]
-	public async Task GetActiveDevices_IsEmpty_WhenTheTableCannotBeRead()
+	public async Task GetRecipients_IsAWebsiteUser_WhenTheTablesCannotBeRead()
 	{
-		var sender = CreateSender(read: _ => throw new InvalidOperationException("storage down"));
+		var sender = CreateSender(
+			read: _ => throw new InvalidOperationException("storage down"),
+			readAppUser: _ => AppUser(AppUserEntity.ChannelsPush));
 
-		Assert.Empty(await sender.GetActiveDevicesAsync(["user@example.com"], Now));
+		var recipient = Assert.Single(await sender.GetRecipientsAsync(["user@example.com"], Now));
+
+		Assert.Null(recipient.AppUser);
+		Assert.Empty(recipient.ActiveDevices);
+		Assert.False(recipient.SkipsMail);
+		Assert.False(recipient.NeedsDeviceLostMail);
+	}
+
+	[Fact]
+	public async Task PushOnlyUser_WithAnActiveDevice_SkipsTheMail()
+	{
+		var sender = CreateSender(read: _ => [Device("active")], readAppUser: _ => AppUser(AppUserEntity.ChannelsPush));
+
+		var recipient = Assert.Single(await sender.GetRecipientsAsync(["user@example.com"], Now));
+
+		Assert.True(recipient.SkipsMail);
+		Assert.False(recipient.NeedsDeviceLostMail);
+	}
+
+	[Fact]
+	public async Task PushOnlyUser_WithoutActiveDevice_KeepsTheMail_AndNeedsTheDeviceLostMail()
+	{
+		var sender = CreateSender(read: _ => [Device("old", lastSeenDaysAgo: 61)], readAppUser: _ => AppUser(AppUserEntity.ChannelsPush));
+
+		var recipient = Assert.Single(await sender.GetRecipientsAsync(["user@example.com"], Now));
+
+		Assert.False(recipient.SkipsMail);
+		Assert.True(recipient.NeedsDeviceLostMail);
+	}
+
+	[Fact]
+	public async Task PushOnlyUser_DoesNotNeedTheDeviceLostMailTwice()
+	{
+		var sender = CreateSender(readAppUser: _ => AppUser(AppUserEntity.ChannelsPush, deviceLostMailAt: Now.AddDays(-10)));
+
+		var recipient = Assert.Single(await sender.GetRecipientsAsync(["user@example.com"], Now));
+
+		Assert.False(recipient.SkipsMail);
+		Assert.False(recipient.NeedsDeviceLostMail);
+	}
+
+	[Theory]
+	[InlineData(AppUserEntity.ChannelsBoth)]
+	[InlineData(null)]
+	public async Task ExistingSubscribers_KeepTheMail_WithOrWithoutDevice(string? channels)
+	{
+		var sender = CreateSender(
+			read: _ => [Device("active")],
+			readAppUser: _ => channels is null ? null : AppUser(channels));
+
+		var recipient = Assert.Single(await sender.GetRecipientsAsync(["user@example.com"], Now));
+
+		Assert.Single(recipient.ActiveDevices);
+		Assert.False(recipient.SkipsMail);
+		Assert.False(recipient.NeedsDeviceLostMail);
+	}
+
+	[Fact]
+	public async Task ClaimDeviceLostMail_IsFalse_WhenItCannotBeRecorded()
+	{
+		var sender = CreateSender(claim: _ => throw new InvalidOperationException("storage down"));
+
+		Assert.False(await sender.ClaimDeviceLostMailAsync(AppUser(AppUserEntity.ChannelsPush), Now));
 	}
 
 	[Fact]

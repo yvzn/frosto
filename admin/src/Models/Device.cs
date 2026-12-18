@@ -18,3 +18,13 @@ public record DeviceSummary(
 	IReadOnlyList<KeyValuePair<DeviceStatus, int>> ByStatus,
 	IReadOnlyList<KeyValuePair<string, int>> ByAppVersion,
 	IReadOnlyList<KeyValuePair<string, int>> ByLang);
+
+/// <summary>
+/// Mobile app account of an email, as shown to the admin (table written by mobile-api and batch).
+/// </summary>
+/// <param name="Channels"><see cref="AppUserEntity.ChannelsPush"/> or <see cref="AppUserEntity.ChannelsBoth"/>.</param>
+/// <param name="DeviceLostMailAt">When batch emailed this push-only user that their alerts now come by email.</param>
+public record AppUser(
+	string? Channels,
+	DateTimeOffset? CreatedAt,
+	DateTimeOffset? DeviceLostMailAt);
