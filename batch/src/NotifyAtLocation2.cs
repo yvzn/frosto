@@ -10,6 +10,7 @@ using System.Text;
 using Azure.Data.Tables;
 using batch.Models;
 using batch.Services;
+using batch.Services.SendPush;
 using System.Net;
 using System.Threading;
 using Microsoft.Azure.Functions.Worker;
@@ -24,6 +25,7 @@ public class NotifyAtLocation2(
 	IAzureClientFactory<TableClient> azureClientFactory,
 	RestrictedEmailDomainReader restrictedEmailDomainReader,
 	weather.WeatherForecastService weatherForecastService,
+	PushSender pushSender,
 	ILogger<NotifyAtLocation2> logger)
 {
 	private static readonly (string, string) FromFrench = ("Yvan de AlerteGelee.fr", "eXZhbkBhbGVydGVnZWxlZXMuZnI=");
@@ -87,7 +89,9 @@ public class NotifyAtLocation2(
 
 		var restrictedDomains = await restrictedEmailDomainReader.GetAsync(cancellationToken);
 		var eligibleUsers = FilterRestrictedUsers(users, restrictedDomains);
-		if (eligibleUsers.Length == 0)
+		// All users: the restrictions are about mail providers, they do not apply to push
+		var devices = await pushSender.GetActiveDevicesAsync(users, DateTimeOffset.UtcNow);
+		if (eligibleUsers.Length == 0 && devices.Count == 0)
 		{
 			logger.LogWarning(
 				"Skipping location {City} {Country} because all users are at restricted email domains",
@@ -111,7 +115,20 @@ public class NotifyAtLocation2(
 			return;
 		}
 
-		var notification = BuildNotification(forecastsBelowThreshold, location);
+		// In addition to the mails, and not awaited: neither waits for the other nor fails with it
+		_ = pushSender.SendAsync(devices, forecastsBelowThreshold, location);
+
+		if (eligibleUsers.Length != 0)
+		{
+			await ScheduleMailAsync(forecastsBelowThreshold, location, eligibleUsers);
+		}
+
+		_ = ScheduleMonitoringAsync(forecastsBelowThreshold, location);
+	}
+
+	private async Task ScheduleMailAsync(List<weather.Forecast> forecasts, LocationEntity location, string[] eligibleUsers)
+	{
+		var notification = BuildNotification(forecasts, location);
 		notification.to = eligibleUsers;
 
 		string channel = "default";
@@ -121,8 +138,6 @@ public class NotifyAtLocation2(
 		}
 
 		await ScheduleNotificationAsync(notification, channel);
-
-		_ = ScheduleMonitoringAsync(forecastsBelowThreshold, location);
 	}
 
 	internal static string[] FilterRestrictedUsers(

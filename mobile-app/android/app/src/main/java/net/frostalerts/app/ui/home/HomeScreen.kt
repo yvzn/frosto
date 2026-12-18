@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -17,8 +18,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -27,12 +33,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import java.time.LocalDate
 import net.frostalerts.app.R
 import net.frostalerts.app.data.api.Forecast
 import net.frostalerts.app.data.api.LocationSummary
 import net.frostalerts.app.data.api.PendingSignUp
 import net.frostalerts.app.data.isAlert
+import net.frostalerts.app.push.Notifications
 import net.frostalerts.app.ui.common.BrandEmblem
 import net.frostalerts.app.ui.common.errorMessage
 import net.frostalerts.app.ui.theme.FrostAlertTheme
@@ -62,13 +70,46 @@ fun HomeScreen(
             )
         },
     ) { padding ->
+        val alertsEnabled = frostAlertsEnabled()
         RefreshableList(state, onRefresh, padding) {
+            if (!alertsEnabled) item { NotificationsDisabledBanner() }
             when (val content = state.content) {
                 HomeContent.Loading -> item { LoadingIndicator() }
                 is HomeContent.Failed -> item { ErrorWithRetry(errorMessage(content.error), onRefresh) }
                 is HomeContent.Locations -> locations(content, onOpenLocation)
                 is HomeContent.Pending -> pending(content)
                 HomeContent.NoLocation -> item { NoLocation(email) }
+            }
+        }
+    }
+}
+
+/** Read again when the user comes back from the system settings. */
+@Composable
+private fun frostAlertsEnabled(): Boolean {
+    val context = LocalContext.current
+    var enabled by remember { mutableStateOf(Notifications.areFrostAlertsEnabled(context)) }
+    LifecycleResumeEffect(Unit) {
+        enabled = Notifications.areFrostAlertsEnabled(context)
+        onPauseOrDispose { }
+    }
+    return enabled
+}
+
+@Composable
+private fun NotificationsDisabledBanner() {
+    val context = LocalContext.current
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.notifications_disabled), style = MaterialTheme.typography.bodyLarge)
+            Button(onClick = { context.startActivity(Notifications.settingsIntent(context)) }) {
+                Text(stringResource(R.string.notifications_open_settings))
             }
         }
     }

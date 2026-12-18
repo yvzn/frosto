@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "572806284535",
+    "project_id": "frosto-558da",
+    "storage_bucket": "frosto-558da.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:572806284535:android:879f3a5a75dd352099bff2",
+        "android_client_info": {
+          "package_name": "net.frostalerts.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD7myK5vonyNlUlje4Jm6UjoAuDlrBEft0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:572806284535:android:4822afe20e4ef91f99bff2",
+        "android_client_info": {
+          "package_name": "net.frostalerts.app.debug"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD7myK5vonyNlUlje4Jm6UjoAuDlrBEft0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

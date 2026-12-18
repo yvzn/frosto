@@ -22,9 +22,19 @@ import net.frostalerts.app.ui.settings.SettingsScreen
 @Serializable private data class LocationRoute(val id: String)
 @Serializable private data object SettingsRoute
 
-/** Signed-in part of the app: locations (or pending, or no location), then detail or settings (spec 6.2). */
+/**
+ * Signed-in part of the app: locations (or pending, or no location), then detail or settings (spec 6.2).
+ *
+ * @param locationToOpen location of the notification the user has just opened
+ */
 @Composable
-fun HomeNavHost(email: String, locations: LocationsRepository, onLogout: () -> Unit) {
+fun HomeNavHost(
+    email: String,
+    locations: LocationsRepository,
+    locationToOpen: String?,
+    onLocationOpened: () -> Unit,
+    onLogout: () -> Unit,
+) {
     val navController = rememberNavController()
     val goHome: () -> Unit = { navController.popBackStack(HomeRoute, inclusive = false) }
 
@@ -55,6 +65,14 @@ fun HomeNavHost(email: String, locations: LocationsRepository, onLogout: () -> U
         }
         composable<SettingsRoute> {
             SettingsScreen(email = email, onBack = goHome, onLogout = onLogout)
+        }
+    }
+
+    // After NavHost, which sets the graph. A location the user no longer has goes back to the list.
+    LaunchedEffect(locationToOpen) {
+        if (locationToOpen != null) {
+            navController.navigate(LocationRoute(locationToOpen)) { popUpTo(HomeRoute) }
+            onLocationOpened()
         }
     }
 }

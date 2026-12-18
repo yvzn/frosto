@@ -7,6 +7,7 @@ import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 
 @Serializable
@@ -17,6 +18,10 @@ data class AuthVerifyRequest(val email: String, val code: String, val installId:
 
 @Serializable
 data class AuthVerifyResponse(val deviceToken: String)
+
+/** @property fcmToken Firebase installation id: what FCM needs to reach this phone. Never log it. */
+@Serializable
+data class PutDeviceRequest(val fcmToken: String, val lang: String, val appVersion: String)
 
 @Serializable
 data class LocationsResponse(
@@ -65,6 +70,10 @@ interface MobileApi {
 
     @POST("$V1/auth/verify")
     suspend fun verify(@Body body: AuthVerifyRequest): Response<AuthVerifyResponse>
+
+    @PUT("$V1/me/device")
+    @Authenticated
+    suspend fun putDevice(@Body body: PutDeviceRequest): Response<Unit>
 
     @DELETE("$V1/me/device")
     @Authenticated

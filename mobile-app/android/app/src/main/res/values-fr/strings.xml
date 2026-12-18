@@ -29,6 +29,16 @@
     <string name="code_resent">Un nouveau code a été envoyé.</string>
     <string name="code_change_email">Changer d\'adresse e-mail</string>
 
+    <!-- Notifications -->
+    <string name="notifications_title">Recevez les alertes de gel sur votre téléphone</string>
+    <string name="notifications_body">Nous vous prévenons quand du gel est prévu dans l\'un de vos lieux, pour vous laisser le temps d\'agir. Vous recevez toujours vos alertes par e-mail.</string>
+    <string name="notifications_allow">Autoriser les notifications</string>
+    <string name="notifications_skip">Pas maintenant</string>
+    <string name="notifications_disabled">Les notifications sont désactivées : ce téléphone n\'affiche pas les alertes de gel.</string>
+    <string name="notifications_open_settings">Ouvrir les paramètres</string>
+    <string name="channel_frost_alerts">Alertes de gel</string>
+    <string name="channel_account">Compte</string>
+
     <!-- Locations and forecast -->
     <string name="home_title">Mes lieux</string>
     <string name="location_unnamed">Lieu</string>

@@ -36,12 +36,13 @@ const devStorage = 'UseDevelopmentStorage=true'; // Azurite
 const builder = await createBuilder();
 
 // --- Mocks of external services (optional) -------------------------------------------------
-// MOCKS=all | comma list of: weather, scaleway, maps   (unset = real services, as before)
+// MOCKS=all | comma list of: weather, scaleway, maps, smtp, fcm   (unset = real services, as before)
 //   weather  Open-Meteo forecast   scaleway  Scaleway TEM   maps  Azure Maps (admin)
 // A mocked service needs no parameter: its URL/credentials are set here.
 //   smtp  fake SMTP server on localhost:465 (implicit TLS) for batch's "smtp" channel and admin;
 //         needs the ASP.NET dev certificate to exist and be trusted (checked below)
-const allMocks = ['weather', 'scaleway', 'maps', 'smtp'];
+//   fcm   Firebase Cloud Messaging (push notifications of batch to the Android app)
+const allMocks = ['weather', 'scaleway', 'maps', 'smtp', 'fcm'];
 const requested = (process.env.MOCKS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
 const mocked = new Set(requested.includes('all') ? allMocks : requested);
 for (const m of mocked) {
@@ -104,6 +105,27 @@ const dkim = mocked.has('smtp') || mocked.has('scaleway') ? dkimKeyPair() : unde
 const mockPort = 7090;
 const mockUrl = `${origin(mockPort)}`;
 
+/**
+ * Service account key for the mocked Firebase: same format as the real one (base64-encoded JSON), with a
+ * throwaway private key. Its token_uri makes batch ask the mock, not Google, for an access token.
+ */
+function mockFcmServiceAccountKey(): string {
+  const { privateKey } = generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+  });
+  const key = {
+    type: 'service_account',
+    project_id: 'mock',
+    private_key_id: 'mock',
+    private_key: privateKey,
+    client_email: 'mock@mock.iam.gserviceaccount.com',
+    token_uri: `${mockUrl}/fcm/token`,
+  };
+  return Buffer.from(JSON.stringify(key)).toString('base64');
+}
+
 // --- Parameters (values: `aspire secret set Parameters:<name> <value>`, or the dashboard) ---
 // Created on first use, so a mocked service does not ask for its parameter.
 type Param = Awaited<ReturnType<typeof builder.addParameter>>;
@@ -127,6 +149,8 @@ const descriptions: Record<string, string> = {
     'Scaleway project id sent with each mail by **batch** (`SCALEWAY_PROJECT_ID`). Not needed with `MOCKS=scaleway`.',
   'scaleway-api-key':
     'Scaleway API secret key, sent as `X-Auth-Token` by **batch** (`SCALEWAY_API_KEY`). Not needed with `MOCKS=scaleway`.',
+  'fcm-service-account-key':
+    'Firebase service account key **batch** uses to send push notifications to the Android app (`FCM_SERVICE_ACCOUNT_KEY`): the JSON file downloaded from Firebase, **base64-encoded**. Not needed with `MOCKS=fcm`.',
   'azure-maps-connection-string':
     'Azure Maps subscription key used by **admin** for geocoding, time zones and the map pages (`ConnectionStrings__AzureMaps`). The map widgets in the browser always need a real key; geocoding and time zones are not needed with `MOCKS=maps`.',
   'admin-smtp-connection-string':
@@ -159,7 +183,7 @@ const mocks = mocked.size
       .withEnvironment('PORT', String(mockPort))
       .withHttpEndpoint({ port: mockPort, targetPort: mockPort, isProxied: false })
       .withHttpHealthCheck({ path: '/healthz' })
-      .withUrl(`${mockUrl}/`, { displayText: 'Mock mail inbox' })
+      .withUrl(`${mockUrl}/`, { displayText: 'Mock inbox (mails and pushes)' })
   : undefined;
 
 // --- .NET projects (Aspire.Hosting.Dotnet): Aspire builds them all before starting them, in one coordinated
@@ -211,7 +235,9 @@ const batch = await functionApp('batch', ports.batch, ['batch', 'src', 'batch.cs
   .withEnvironment('DKIM_PRIVATE_KEY_PATH', dkim?.privateKey ?? '')
   .withEnvironment('SCALEWAY_API_URL', await setting('scaleway', 'scaleway-api-url', `${mockUrl}/scaleway`))
   .withEnvironment('SCALEWAY_PROJECT_ID', await setting('scaleway', 'scaleway-project-id', 'mock'))
-  .withEnvironment('SCALEWAY_API_KEY', await setting('scaleway', 'scaleway-api-key', 'mock', true));
+  .withEnvironment('SCALEWAY_API_KEY', await setting('scaleway', 'scaleway-api-key', 'mock', true))
+  .withEnvironment('FCM_SERVICE_ACCOUNT_KEY', mocked.has('fcm') ? mockFcmServiceAccountKey() : await param('fcm-service-account-key', true))
+  .withEnvironment('FCM_API_URL', mocked.has('fcm') ? `${mockUrl}/fcm` : ''); // empty: real Firebase
 if (mocks) await batch.waitFor(mocks);
 else await batch.withExplicitStart();
 

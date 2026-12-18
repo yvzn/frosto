@@ -29,6 +29,16 @@
     <string name="code_resent">A new code has been sent.</string>
     <string name="code_change_email">Change email address</string>
 
+    <!-- Notifications -->
+    <string name="notifications_title">Get frost alerts on your phone</string>
+    <string name="notifications_body">We notify you when frost is forecast for one of your locations, so you have time to act. You still receive your alerts by email.</string>
+    <string name="notifications_allow">Allow notifications</string>
+    <string name="notifications_skip">Not now</string>
+    <string name="notifications_disabled">Notifications are disabled: this phone does not show frost alerts.</string>
+    <string name="notifications_open_settings">Open settings</string>
+    <string name="channel_frost_alerts">Frost alerts</string>
+    <string name="channel_account">Account</string>
+
     <!-- Locations and forecast -->
     <string name="home_title">My locations</string>
     <string name="location_unnamed">Location</string>
