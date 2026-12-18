@@ -65,6 +65,21 @@
 					</table>
 				</div>
 			}
+
+			@if (!string.IsNullOrEmpty(Model.Email))
+			{
+				<h2 class="h4 mt-4">Devices</h2>
+				@if (Model.Devices.Count == 0)
+				{
+					<div class="alert alert-info" role="alert">
+						No devices for <strong>@Model.Email</strong>.
+					</div>
+				}
+				else
+				{
+					<partial name="_DeviceTable" model="new admin.Pages.Shared.DeviceTableModel(Model.Devices, ShowEmail: false)" />
+				}
+			}
 		</div>
 	</div>
 }

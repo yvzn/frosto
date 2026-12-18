@@ -1,0 +1,48 @@
+@page
+@model admin.Pages.DevicesModel
+@{
+	ViewData["Title"] = "Devices";
+}
+
+@{
+	void CountTable(string title, IEnumerable<KeyValuePair<string, int>> counts)
+	{
+		<div class="col-md-4">
+			<div class="border rounded-3 p-3 h-100">
+				<h2 class="h6 text-muted text-uppercase">@title</h2>
+				<table class="table table-sm mb-0">
+					<tbody>
+						@foreach (var (key, count) in counts)
+						{
+							<tr><td>@key</td><td class="text-end">@count</td></tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	}
+}
+
+<h1 class="display-6">Devices</h1>
+<p class="text-muted">
+	Mobile app installations. <em>Active</em> devices get pushes; <em>stale</em> ones were not seen for more than
+	@DeviceEntity.ActivePeriod.TotalDays days; <em>no push</em> ones never registered for notifications.
+</p>
+
+<div class="row g-3 mb-4">
+	@{
+		CountTable($"Status ({Model.Summary.Total})",
+			Model.Summary.ByStatus.Select(pair => KeyValuePair.Create(admin.Pages.Shared.DeviceTableModel.Label(pair.Key), pair.Value)));
+		CountTable("App version", Model.Summary.ByAppVersion);
+		CountTable("Language", Model.Summary.ByLang);
+	}
+</div>
+
+@if (Model.Devices.Count == 0)
+{
+	<div class="alert alert-info" role="alert">No devices.</div>
+}
+else
+{
+	<partial name="_DeviceTable" model="new admin.Pages.Shared.DeviceTableModel(Model.Devices, ShowEmail: true)" />
+}
