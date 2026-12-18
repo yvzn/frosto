@@ -17,6 +17,7 @@ import net.frostalerts.app.data.api.LocationSummary
 import net.frostalerts.app.data.api.LocationsResponse
 import net.frostalerts.app.data.api.MobileApi
 import net.frostalerts.app.data.api.PendingSignUp
+import net.frostalerts.app.data.api.PutDeviceRequest
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -182,6 +183,7 @@ class HomeViewModelTest {
         override suspend fun health(): Response<Unit> = error("not expected")
         override suspend fun requestCode(body: AuthCodeRequest): Response<Unit> = error("not expected")
         override suspend fun verify(body: AuthVerifyRequest): Response<AuthVerifyResponse> = error("not expected")
+        override suspend fun putDevice(body: PutDeviceRequest): Response<Unit> = error("not expected")
         override suspend fun deleteDevice(): Response<Unit> = error("not expected")
     }
 }

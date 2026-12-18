@@ -82,6 +82,8 @@ Run `./gradlew installDebug` without the property again to go back to the defaul
 | `app/src/main/java/net/frostalerts/app/data/api/` | Retrofit interface of `mobile-api`, error mapping (`400`, `401`, `410`, `429` + `Retry-After`) |
 | `app/src/main/java/net/frostalerts/app/data/session/` | device session: email, device token encrypted with an Android Keystore key, `installId` |
 | `app/src/main/java/net/frostalerts/app/data/` | sign-in calls (`AuthRepository`), locations and forecasts (`LocationsRepository`), alert rule and temperature format (`Temperature.kt`), early start of the backend (`BackendWarmUp`), email and code validation, language sent to the backend |
+| `app/src/main/java/net/frostalerts/app/push/` | Firebase registration, refresh (WorkManager), notification channels and display |
+| `app/src/main/java/net/frostalerts/app/ui/notifications/` | notification permission screen |
 | `app/src/main/java/net/frostalerts/app/ui/onboarding/` | Welcome, Email and Code screens |
 | `app/src/main/java/net/frostalerts/app/ui/home/` | signed-in part: locations, pending or no location screen, and location detail. One `HomeViewModel` for all, reloaded when its data is older than 30 minutes |
 | `app/src/main/java/net/frostalerts/app/ui/settings/` | Settings screen: language, logout |
@@ -97,6 +99,27 @@ Run `./gradlew installDebug` without the property again to go back to the defaul
 - Logout calls `DELETE /me/device`, then clears the session even when offline.
 - The `installId` is created on first launch and kept until uninstall.
 - App data is excluded from backups: a restored token could not be decrypted on another phone anyway.
+
+## Push notifications
+
+`batch` sends frost alerts with Firebase Cloud Messaging (spec 3.4, 6.3).
+
+- **`app/google-services.json`** identifies the Firebase project. It is not secret and must be committed (spec 7.1).
+  Download it from the Firebase console (*Project settings > Your apps*), once both `net.frostalerts.app` and
+  `net.frostalerts.app.debug` are registered: one file covers both. **Without it the app builds with a warning and
+  works, but never receives a push.** Check that it is there before a release.
+- The phone is registered after sign-in, at each launch, when the language changes and once a month
+  (`push/PushRegistration.kt`). Firebase identifies it by its installation ID, sent to `PUT /me/device` as `fcmToken`.
+- Android 13 and later: the permission is asked once, after an explanation. When notifications are disabled, the
+  locations screen shows a banner that opens the system settings.
+- Logout removes the phone from `mobile-api` and from Firebase.
+
+To receive a push on a test phone or an emulator with Google Play, see *Push notifications* in
+[`../../apphost/README.md`](../../apphost/README.md#push-notifications). To check only what opening a notification does:
+
+```bash
+adb shell am start -n net.frostalerts.app.debug/net.frostalerts.app.MainActivity --es locationId <location RowKey>
+```
 
 ## Language
 

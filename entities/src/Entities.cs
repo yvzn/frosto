@@ -268,6 +268,7 @@ public class AuthCodeEntity : EntityBase
 public class DeviceEntity : EntityBase
 {
     public string? tokenHash { get; set; }
+    /// <summary>Firebase installation id (FID), which replaces the former FCM registration tokens.</summary>
     public string? fcmToken { get; set; }
     public string? lang { get; set; }
     public string? appVersion { get; set; }

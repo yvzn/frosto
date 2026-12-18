@@ -2,8 +2,11 @@
 //   GET  /open-meteo   fixed forecast, frost in the next 2-3 days (any coordinates)
 //   POST /scaleway     Scaleway TEM stand-in: stores the mail, answers 200
 //   GET  /geocode, /timezone/byCoordinates/json   Azure Maps stand-ins (same place for any address)
+//   POST /fcm/token, /fcm/v1/projects/<id>/messages:send   Firebase Cloud Messaging stand-in: stores the push;
+//        an installation id (fid) starting with "unregistered" gets the answer of an uninstalled app
 //   SMTP on 465 (implicit TLS, any login)   stores the mail (only when MOCK_SMTP_PFX is set)
 //   GET  /             inbox of the stored mails;  GET /mail/<id> shows headers + body (/raw: smtp raw message);  GET /healthz
+//   GET  /api/pushes   stored pushes as JSON;  DELETE /api/pushes   clears them
 //   GET  /api/mails[?to=<address>]   stored mails as JSON (e2e tests);  DELETE /api/mails   clears the inbox
 // Dependencies: smtp-server, mailparser (npm install in this folder).
 
@@ -14,6 +17,7 @@ import { SMTPServer } from 'smtp-server';
 
 const port = Number(process.env.PORT ?? 7090);
 const mails = [];
+const pushes = [];
 
 const day = (offset) => {
   const d = new Date();
@@ -126,6 +130,27 @@ async function storeMail(req, res, via) {
   send(res, 200, 'application/json', JSON.stringify({ id: mail.id }));
 }
 
+// Firebase stand-in. The installation id of the phone is cut: never shown in full.
+async function storePush(req, res) {
+  let message = {};
+  try { message = JSON.parse(await readBody(req)).message ?? {}; } catch { /* keep empty */ }
+  const { fid = '', ...content } = message;
+  if (fid.startsWith('unregistered')) {
+    return send(res, 404, 'application/json', JSON.stringify({
+      error: {
+        code: 404,
+        message: 'Requested entity was not found.',
+        status: 'NOT_FOUND',
+        details: [{ '@type': 'type.googleapis.com/google.firebase.fcm.v1.FcmError', errorCode: 'UNREGISTERED' }],
+      },
+    }));
+  }
+  const push = { id: pushes.length + 1, at: new Date().toISOString(), device: `${fid.slice(0, 8)}...`, ...content };
+  pushes.push(push);
+  console.log(`[mock fcm] push #${push.id}: ${content.notification?.title}`);
+  send(res, 200, 'application/json', JSON.stringify({ name: `projects/mock/messages/${push.id}` }));
+}
+
 // SMTP stand-in (batch "smtp" channel and admin): implicit TLS on 465 like the real servers,
 // any login accepted. Needs a certificate the clients trust for "localhost" (see README):
 // MOCK_SMTP_PFX (path) and MOCK_SMTP_PFX_PASSWORD. Without them the SMTP part is not started.
@@ -178,6 +203,15 @@ createServer(async (req, res) => {
     if (req.method === 'GET' && pathname === '/geocode') return send(res, 200, 'application/json', JSON.stringify(geocode(url.searchParams.get('query'))));
     if (req.method === 'GET' && pathname.startsWith('/timezone/byCoordinates')) return send(res, 200, 'application/json', JSON.stringify(timezone()));
     if (req.method === 'POST' && pathname === '/scaleway') return await storeMail(req, res, 'scaleway');
+    if (req.method === 'POST' && pathname === '/fcm/token') return send(res, 200, 'application/json', JSON.stringify({ access_token: 'mock', expires_in: 3600, token_type: 'Bearer' }));
+    if (req.method === 'POST' && /^\/fcm\/v1\/projects\/[^/]+\/messages:send$/.test(pathname)) return await storePush(req, res);
+    if (pathname === '/api/pushes') {
+      if (req.method === 'DELETE') {
+        pushes.length = 0;
+        return send(res, 204, 'text/plain', '');
+      }
+      if (req.method === 'GET') return send(res, 200, 'application/json', JSON.stringify(pushes));
+    }
     if (pathname === '/api/mails') {
       if (req.method === 'DELETE') {
         mails.length = 0;
@@ -192,8 +226,10 @@ createServer(async (req, res) => {
     }
     if (req.method === 'GET' && pathname === '/') {
       const rows = mails.map((m) => `<tr><td>${m.id}</td><td>${esc(m.at)}</td><td>${m.via}</td><td>${esc(m.to)}</td><td><a href="/mail/${m.id}">${esc(m.subject)}</a></td></tr>`).join('');
+      const pushRows = pushes.map((p) => `<tr><td>${p.id}</td><td>${esc(p.at)}</td><td>${esc(p.device)}</td><td>${esc(p.notification?.title)}</td><td>${esc(p.notification?.body)}</td></tr>`).join('');
       return send(res, 200, 'text/html; charset=utf-8',
-        `<!doctype html><meta charset="utf-8"><title>Mock mails</title><h1>Mock mail inbox</h1><p>${mails.length} mail(s)</p><table border="1" cellpadding="4"><tr><th>#</th><th>at</th><th>via</th><th>to</th><th>subject</th></tr>${rows}</table>`);
+        `<!doctype html><meta charset="utf-8"><title>Mock inbox</title><h1>Mock mail inbox</h1><p>${mails.length} mail(s)</p><table border="1" cellpadding="4"><tr><th>#</th><th>at</th><th>via</th><th>to</th><th>subject</th></tr>${rows}</table>` +
+        `<h1>Mock push notifications</h1><p>${pushes.length} push(es)</p><table border="1" cellpadding="4"><tr><th>#</th><th>at</th><th>device</th><th>title</th><th>body</th></tr>${pushRows}</table>`);
     }
     const m = pathname.match(/^\/mail\/(\d+)(?:\/(body|raw))?$/);
     if (req.method === 'GET' && m) {

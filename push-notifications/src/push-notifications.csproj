@@ -7,4 +7,12 @@
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
 
+	<ItemGroup>
+		<PackageReference Include="Google.Apis.Auth" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="push-notifications.Tests" />
+	</ItemGroup>
+
 </Project>

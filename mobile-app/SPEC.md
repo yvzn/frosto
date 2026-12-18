@@ -40,7 +40,7 @@ The `users` field of `validlocation` is the only stable link between a person an
 3. The user enters the code (autofill or App Link from the email, when available).
 4. The app calls `POST /auth/verify` and receives a device token.
 5. The app asks for the notification permission (Android 13+), explaining why.
-6. The app registers its FCM token with `PUT /me/device`.
+6. The app registers its Firebase installation ID with `PUT /me/device`.
 7. The app calls `GET /me/locations`:
    - at least one active location: **existing user**, go to 3.2;
    - only pending signups: go to the "pending" screen (3.3, step 3);
@@ -102,7 +102,7 @@ All routes start with `/api/v1` (4.7), left out of this document.
 | `GET /healthz` | | | `200` | Wakes up the Function App (6.8). Also at `/api/healthz`, without version, for monitoring. |
 | `POST /auth/code` | Play Integrity | `{email, lang, userConsent}` | `202` always | Creates a code and sends it by email. Never says whether the email is known. |
 | `POST /auth/verify` | Play Integrity | `{email, code, installId}` | `200 {deviceToken}` / `400` | Max 5 tries per code, then the code is invalidated. Creates or replaces the `device` row for `(email, installId)`. Creates the `appuser` row if missing. |
-| `PUT /me/device` | Bearer | `{fcmToken, lang, appVersion}` | `204` | Idempotent. Called after verification, on `onNewToken`, and by the monthly refresh. Updates `lastSeen`. |
+| `PUT /me/device` | Bearer | `{fcmToken, lang, appVersion}` | `204` | Idempotent. `fcmToken` is the Firebase installation ID (FID), which replaces FCM registration tokens. Called after verification, at launch, on `onRegistered`, and by the monthly refresh. Updates `lastSeen`. |
 | `DELETE /me/device` | Bearer | | `204` | Logout on this phone. |
 | `GET /me/locations` | Bearer | | `200 {locations: [...], pending: [...]}` | Active locations (3.1) whose `users` contain the email, and pending signups made with that email. See 4.4. |
 | `GET /me/locations/{id}/forecast` | Bearer | | `200 {location, forecasts}` / `404` | `id` is the location `RowKey`. Checks that the email is in that location's `users`; otherwise `404`. `502` when the weather API fails. `location` is the same object as in `GET /me/locations`; `forecasts` is the same list as in `api` `weather-forecast`. |
@@ -162,7 +162,7 @@ Phones keep old versions of the app for a long time, so `mobile-api` must keep a
   - send the push to every **active** device (seen in the last 60 days);
   - keep the email unless `channels = push` and at least one device is active.
 - Push payload: short title and body (same formatters as the email subject), data `{locationId}`.
-- On FCM `UNREGISTERED` / `404`: delete that `device` row.
+- On FCM `UNREGISTERED` (not any other `404`, such as a wrong project): delete that `device` row.
 - **Last device lost**: when a `channels = push` user has no active device left, send **one** email offering to keep alerts by email (switch to `both`) or to unsubscribe. Record that it was sent so it is not repeated.
 
 ### 5.2 `admin`
@@ -180,7 +180,7 @@ No change required. The anonymous `weather-forecast` endpoint stays for the webs
 
 Firebase does not reliably report uninstalls. The app does the following:
 
-- the app refreshes its FCM token and calls `PUT /me/device` about once a month (WorkManager periodic job);
+- the app registers again at Firebase and calls `PUT /me/device` about once a month (WorkManager periodic job);
 - devices not seen for 60 days are considered inactive by `batch`;
 - devices not seen for 270 days are deleted (FCM expires their tokens anyway);
 - `UNREGISTERED` answers from FCM delete the row immediately.
@@ -194,7 +194,7 @@ Firebase does not reliably report uninstalls. The app does the following:
 - DataStore for settings. Device token encrypted with an Android Keystore key.
 - Firebase Cloud Messaging. No Firebase Analytics.
 - Play Integrity API.
-- WorkManager for the monthly token refresh and retries of `PUT /me/device`.
+- WorkManager for the monthly registration refresh and retries of `PUT /me/device`.
 - `minSdk` 24 (Android 7.0): required by current Navigation Compose (2.10+); the rest of AndroidX is following. `targetSdk` = latest required by Google Play. `compileSdk` = the level required by the current AndroidX libraries (37 at the time of writing), independent of `targetSdk`.
 - Core library desugaring enabled (for `java.time` below API 26).
 - Android 7.1 and older do not trust the Let's Encrypt root (ISRG Root X1). The current `*.azurewebsites.net` base URL is fine. If `mobile-api` moves to a custom domain, its certificate must chain to a widely trusted root (Azure managed certificates do), or the app must bundle the root through a network security config.
@@ -215,8 +215,8 @@ Firebase does not reliably report uninstalls. The app does the following:
 ### 6.3 Background and notifications
 
 - `FirebaseMessagingService`:
-  - `onNewToken` → enqueue `PUT /me/device`;
-  - `onMessageReceived` → show the notification; tapping it opens the location detail (or the locations list for "activated").
+  - `onRegistered` → enqueue `PUT /me/device`;
+  - `onMessageReceived` → show the notification (Firebase does it itself when the app is in the background); tapping it opens the location detail (or the locations list for "activated").
 - Notification channels: **Frost alerts** (high importance) and **Account** (default importance).
 - If the notification permission is denied, show a banner on the locations screen.
 
@@ -277,8 +277,8 @@ Not more than once a minute, and errors are ignored: the next real call reports 
 - A location's keys are never shown to the user and are not needed by the app.
 - The forecast endpoint checks that the location belongs to the caller.
 - Codes and device tokens are stored only as hashes.
-- Logs never contain codes, device tokens or full FCM tokens.
-- The Google Play data safety form must declare: email address, approximate location (city), device identifiers (FCM token), used for app functionality only.
+- Logs never contain codes, device tokens or full Firebase installation IDs.
+- The Google Play data safety form must declare: email address, approximate location (city), device identifiers (Firebase installation ID), used for app functionality only.
 - Account deletion is available in the app and on the web (3.6).
 
 ### 7.1 Firebase

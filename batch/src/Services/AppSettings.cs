@@ -21,6 +21,9 @@ internal static class AppSettings
 	private static readonly string scalewayProjectId = TryGetEnvironmentVariable("SCALEWAY_PROJECT_ID");
 	public static string ScalewayProjectId => scalewayProjectId;
 
+	/// <summary>Optional, for local runs: another host than Firebase to send the push notifications.</summary>
+	public static string? FcmApiUrl => Environment.GetEnvironmentVariable("FCM_API_URL");
+
 	public static readonly string unsubscribeUrl = TryGetEnvironmentVariable("UNSUBSCRIBE_URL");
 	public static string UnsubscribeUrl => unsubscribeUrl;
 

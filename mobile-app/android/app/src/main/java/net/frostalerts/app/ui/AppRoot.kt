@@ -5,12 +5,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.StateFlow
 import net.frostalerts.app.AppContainer
 import net.frostalerts.app.data.session.SessionState
+import net.frostalerts.app.push.Notifications
 import net.frostalerts.app.ui.home.HomeNavHost
+import net.frostalerts.app.ui.notifications.NotificationPermissionScreen
 import net.frostalerts.app.ui.onboarding.OnboardingNavHost
 
 /**
@@ -18,14 +23,43 @@ import net.frostalerts.app.ui.onboarding.OnboardingNavHost
  * the user is back on the welcome screen (spec 6.4).
  */
 @Composable
-fun AppRoot(container: AppContainer) {
+fun AppRoot(container: AppContainer, locationToOpen: StateFlow<String?>, onLocationOpened: () -> Unit) {
     val state by container.session.state.collectAsStateWithLifecycle()
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         when (val s = state) {
             SessionState.Loading -> Box(Modifier.fillMaxSize())
             SessionState.SignedOut -> OnboardingNavHost(container.auth, wakeUpBackend = container.backend::wakeUp)
-            is SessionState.SignedIn -> HomeNavHost(s.email, container.locations, onLogout = container::logout)
+            is SessionState.SignedIn -> SignedIn(s.email, container, locationToOpen, onLocationOpened)
         }
+    }
+}
+
+/** The notification permission first, once (spec 3.1), then the locations. */
+@Composable
+private fun SignedIn(
+    email: String,
+    container: AppContainer,
+    locationToOpen: StateFlow<String?>,
+    onLocationOpened: () -> Unit,
+) {
+    LaunchedEffect(email) { container.registerDevice() }
+
+    val context = LocalContext.current
+    // Null until it is read: no screen must flash
+    val asked by container.session.notificationsAsked.collectAsStateWithLifecycle(initialValue = null)
+    val location by locationToOpen.collectAsStateWithLifecycle()
+
+    when {
+        asked == null -> Box(Modifier.fillMaxSize())
+        asked == false && !Notifications.hasPermission(context) ->
+            NotificationPermissionScreen(onDone = container::onNotificationsAsked)
+        else -> HomeNavHost(
+            email = email,
+            locations = container.locations,
+            locationToOpen = location,
+            onLocationOpened = onLocationOpened,
+            onLogout = container::logout,
+        )
     }
 }

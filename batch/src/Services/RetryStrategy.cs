@@ -93,6 +93,25 @@ internal class RetryStrategy
 			.AddTimeout(DefaultTimeout);
 	}
 
+	/// <summary>
+	/// Policy of the calls to Firebase (Program.cs). Other errors are final, such as 404 for an uninstalled app.
+	/// </summary>
+	public static void ConfigurePushHttp(ResiliencePipelineBuilder<HttpResponseMessage> builder)
+	{
+		builder
+			.AddRetry(new()
+			{
+				ShouldHandle = new PredicateBuilder<HttpResponseMessage>()
+					.Handle<Exception>(ex => IsHttpException(ex) || IsTimeoutException(ex))
+					.HandleResult(r => r.StatusCode == System.Net.HttpStatusCode.TooManyRequests || (int)r.StatusCode >= 500),
+				Delay = TimeSpan.FromSeconds(1),
+				MaxRetryAttempts = MaxRetries,
+				BackoffType = DelayBackoffType.Exponential,
+				UseJitter = true,
+			})
+			.AddTimeout(DefaultTimeout);
+	}
+
 	private static bool IsHttpException(Exception ex) => ex is SocketException or IOException or HttpRequestException;
 
 	private static bool IsTimeoutException(Exception ex) => ex is TimeoutRejectedException;

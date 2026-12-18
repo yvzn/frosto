@@ -3,6 +3,7 @@ using System.Reflection;
 using Azure.Data.Tables;
 using batch.Services;
 using batch.Services.SendMail;
+using batch.Services.SendPush;
 using Frosto.Entities;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Azure;
@@ -34,6 +35,10 @@ var host = new HostBuilder()
 			})
 			.AddResilienceHandler("external-http", RetryStrategy.ConfigureExternalHttp);
 
+		// Same overall timeout as the weather client: longer than all the retries
+		services.AddHttpClient(PushSender.HttpClientName, client => client.Timeout = TimeSpan.FromMinutes(5))
+			.AddResilienceHandler("push-http", RetryStrategy.ConfigurePushHttp);
+
 		services.AddApplicationInsightsTelemetryWorkerService();
 		services.ConfigureFunctionsApplicationInsights();
 
@@ -43,7 +48,7 @@ var host = new HostBuilder()
 
 		services.AddAzureClients(clientBuilder =>
 		{
-			string[] tableNames = ["validlocation", "batch", "locationbatch", "monitoring", "feedback", "restricteddomain"];
+			string[] tableNames = ["validlocation", "batch", "locationbatch", "monitoring", "feedback", "restricteddomain", TableNames.Device];
       
 			foreach (var tableName in tableNames)
 			{
@@ -56,6 +61,7 @@ var host = new HostBuilder()
 
 		services.AddSingleton<Unsubscribe>();
 		services.AddSingleton<RestrictedEmailDomainReader>();
+		services.AddSingleton<PushSender>();
 		services.AddKeyedScoped<IMailSender, SmtpMailSender>("smtp");
 		services.AddKeyedScoped<IMailSender, ScalewayMailSender>("scaleway");
 		services.AddKeyedScoped<IMailSender, ScalewayMailSender>("default");
