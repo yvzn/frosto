@@ -8,6 +8,7 @@
 {
 	<link rel="stylesheet" href="~/lib/azure-maps-control/dist/atlas.min.css" type="text/css">
 	<script src="~/lib/azure-maps-control/dist/atlas.min.js"></script>
+	<script src="~/lib/chart.js/dist/chart.umd.min.js"></script>
 }
 
 <div class="text-center">
@@ -16,6 +17,14 @@
 
 <div class="row">
 	<div id="myMap" class="col-12" style="height: 75vh"></div>
+</div>
+
+<div class="row my-4">
+	<div class="col-12">
+		<h2>New locations per month</h2>
+		<p class="text-muted">Last 5 years, based on the last edit date of each location.</p>
+		<canvas id="locationsPerMonthChart" height="60"></canvas>
+	</div>
 </div>
 
 @section Scripts
@@ -52,6 +61,7 @@
 
 				source.importDataFromUrl('/api/location/valid').then(() => {
 					var points = source.toJson()
+					RenderLocationsPerMonthChart(points.features || [], 60)
 				})
 
 				map.layers.add(layer)
@@ -81,6 +91,42 @@
 
 			map.events.add('mouseleave', layer, function () {
 				popup.close()
+			})
+		}
+
+		function RenderLocationsPerMonthChart(features, months) {
+			var counts = {}
+			features.forEach(f => {
+				var timestamp = f.properties && f.properties.timestamp
+				if (timestamp) {
+					var month = new Date(timestamp).toISOString().slice(0, 7)
+					counts[month] = (counts[month] || 0) + 1
+				}
+			})
+
+			var labels = []
+			var today = new Date()
+			for (var i = months - 1; i >= 0; i--) {
+				var d = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - i, 1))
+				labels.push(d.toISOString().slice(0, 7))
+			}
+
+			new Chart(document.getElementById('locationsPerMonthChart'), {
+				type: 'bar',
+				data: {
+					labels: labels,
+					datasets: [{
+						label: 'New locations per month',
+						data: labels.map(l => counts[l] || 0),
+						backgroundColor: 'rgba(33, 158, 188, 0.6)',
+						borderColor: 'rgba(33, 158, 188, 1)',
+						borderWidth: 1
+					}]
+				},
+				options: {
+					plugins: { legend: { display: false } },
+					scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+				}
 			})
 		}
 

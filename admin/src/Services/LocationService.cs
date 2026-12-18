@@ -215,6 +215,7 @@ public partial class LocationService(IAzureClientFactory<TableClient> azureClien
 					{
 						city,
 						lang,
+						timestamp = validLocationEntity.Timestamp,
 					}
 				});
 			}
