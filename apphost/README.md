@@ -47,7 +47,7 @@ What `apphost.mts` wires:
 - **Storage**: Local Aspire runs use `ALERTS_CONNECTION_STRING` for `api`, `support`, `batch`, and `mobile-api`, `ConnectionStrings__Alerts` for `admin`, and `AzureWebJobsStorage` for the Functions host; all point to `UseDevelopmentStorage=true` (Azurite). Deployed apps use managed identity by setting `ALERTS_TABLE_ENDPOINT` for `api`, `support`, `batch`, and `mobile-api`, or `Alerts__TableEndpoint` for `admin`. A missing endpoint (and missing local connection string) fails at startup. `tools` also supports `ALERTS_TABLE_ENDPOINT` with the developer identity from `az login`.
 - **Ports**: each function app gets `--port <port>` as a Functions host argument; `admin` gets an HTTP endpoint on its port.
 - **CORS**: `api` and `support` get `--cors <site fr, site en, app origins>` as a Functions host argument (the browser calls them cross-origin; in production CORS is an Azure setting). Add a new browser origin to `corsOrigins`.
-- **Push notification key**: `batch` reads the Firebase Cloud Messaging service account JSON, base64-encoded, from `FCM_SERVICE_ACCOUNT_KEY` through `FcmServiceAccountKey` in `push-notifications`. Aspire sets it from the `fcm-service-account-key` parameter (see [Push notifications](#push-notifications)). Once deployed, it is an app setting; without it, mails are still sent but push fails with an error in the logs. `admin` will read the same key when it sends pushes; no other app gets it.
+- **Push notification key**: `batch` reads the Firebase Cloud Messaging service account JSON, base64-encoded, from `FCM_SERVICE_ACCOUNT_KEY` through `FcmServiceAccountKey` in `push-notifications`. Aspire sets it from the `fcm-service-account-key` parameter (see [Push notifications](#push-notifications)). `admin` gets the same key, to send the "activated" push when a signup from the app is validated. Once deployed, it is an app setting of both; without it, mails are still sent but push fails with an error in the logs (admin then mails the app user instead). No other app gets it.
 - **Functions runtime**: `FUNCTIONS_WORKER_RUNTIME=dotnet-isolated`.
 - **Aspire parameters** for everything environment-specific or secret (below).
 
@@ -69,7 +69,7 @@ aspire secret set Parameters:smtp-password "..."
 | `smtp-password` | yes | batch | `SMTP_PASSWORD` |
 | `scaleway-api-url`, `scaleway-project-id` | | batch, mobile-api | `SCALEWAY_API_URL`, `SCALEWAY_PROJECT_ID` |
 | `scaleway-api-key` | yes | batch, mobile-api | `SCALEWAY_API_KEY` |
-| `fcm-service-account-key` | yes | batch | `FCM_SERVICE_ACCOUNT_KEY` (base64-encoded JSON key) |
+| `fcm-service-account-key` | yes | batch, admin | `FCM_SERVICE_ACCOUNT_KEY` (base64-encoded JSON key) |
 | `azure-maps-connection-string` | yes | admin | `ConnectionStrings__AzureMaps` |
 | `admin-smtp-connection-string` | yes | admin | `ConnectionStrings__Smtp` |
 
@@ -100,7 +100,7 @@ $env:MOCKS = 'all'; aspire run       # PowerShell
 | `scaleway` | Scaleway TEM (`batch`) | stores the mail, answers 200 |
 | `maps` | Azure Maps geocoding and time zone (`admin`, server side) | same place (Paris, `Europe/Paris`) for any address or coordinates |
 | `smtp` | SMTP (`batch` "smtp" channel, `admin`) | fake SMTP server on `localhost:465` (implicit TLS, any login accepted), mails shown in the inbox as `smtp` |
-| `fcm` | Firebase Cloud Messaging (`batch`) | stores the push, answers 200; an installation id (`fcmToken` of the device) starting with `unregistered` gets the answer of an uninstalled app |
+| `fcm` | Firebase Cloud Messaging (`batch`, `admin`) | stores the push, answers 200; an installation id (`fcmToken` of the device) starting with `unregistered` gets the answer of an uninstalled app |
 
 Sent mails are listed at http://localhost:7090/ (link in the dashboard); open one to see its headers and body. `smtp` mails show the real headers received (DKIM-Signature, List-Unsubscribe...) plus a raw message link; `scaleway` mails show headers rebuilt from the API request (the real provider builds the final ones). A mocked service needs no parameter: its URL and
 credentials are set by the AppHost. With any mock on, `INTERNAL_API_KEY` and `PERIOD_IN_DAYS` also get local values.

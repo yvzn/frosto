@@ -282,6 +282,13 @@ public class DeviceEntity : EntityBase
     public string? appVersion { get; set; }
     public DateTimeOffset? createdAt { get; set; }
     public DateTimeOffset? lastSeen { get; set; }
+
+    /// <summary>The app registers its device again every month: no news for longer means it is not used anymore.</summary>
+    public static readonly TimeSpan ActivePeriod = TimeSpan.FromDays(60);
+
+    /// <summary>Can receive a push. Same rule for batch (alerts) and admin (activation).</summary>
+    public bool IsActive(DateTimeOffset utcNow)
+        => !string.IsNullOrWhiteSpace(fcmToken) && lastSeen >= utcNow - ActivePeriod;
 }
 
 /// <summary>Mobile app user. PK = normalized email, RK = <see cref="RowKeyValue"/>.</summary>
@@ -295,7 +302,7 @@ public class AppUserEntity : EntityBase
     public DateTimeOffset? createdAt { get; set; }
 }
 
-/// <summary>Request counter for a time window. PK = <c>email:&lt;hash&gt;</c> or <c>ip:&lt;ip&gt;</c>, RK = window (yyyyMMddHH, UTC).</summary>
+/// <summary>Request counter for a time window. PK = <c>email:&lt;hash&gt;</c>, <c>signup:&lt;hash&gt;</c> or <c>ip:&lt;ip&gt;</c>, RK = window (yyyyMMddHH, UTC).</summary>
 public class RateLimitEntity : EntityBase
 {
     public int count { get; set; }

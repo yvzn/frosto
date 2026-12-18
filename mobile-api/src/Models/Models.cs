@@ -17,6 +17,10 @@ public record ForecastResponse(LocationSummary location, List<weather.Forecast> 
 
 public record PendingSignUp(string? city, string? country);
 
+public record SignUpRequest(string? city, string? zipCode, string? country, string? temperatureUnit, string? lang);
+
+public record SignUpResponse(string signupId);
+
 internal static class Lang
 {
 	public static string Normalize(string? lang) => "en".Equals(lang?.Trim(), StringComparison.OrdinalIgnoreCase) ? "en" : "fr";

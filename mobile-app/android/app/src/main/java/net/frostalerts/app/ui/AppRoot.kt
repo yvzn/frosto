@@ -13,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.StateFlow
 import net.frostalerts.app.AppContainer
 import net.frostalerts.app.data.session.SessionState
+import net.frostalerts.app.push.NotificationTarget
 import net.frostalerts.app.push.Notifications
 import net.frostalerts.app.ui.home.HomeNavHost
 import net.frostalerts.app.ui.notifications.NotificationPermissionScreen
@@ -23,14 +24,14 @@ import net.frostalerts.app.ui.onboarding.OnboardingNavHost
  * the user is back on the welcome screen (spec 6.4).
  */
 @Composable
-fun AppRoot(container: AppContainer, locationToOpen: StateFlow<String?>, onLocationOpened: () -> Unit) {
+fun AppRoot(container: AppContainer, notificationToOpen: StateFlow<NotificationTarget?>, onNotificationOpened: () -> Unit) {
     val state by container.session.state.collectAsStateWithLifecycle()
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         when (val s = state) {
             SessionState.Loading -> Box(Modifier.fillMaxSize())
             SessionState.SignedOut -> OnboardingNavHost(container.auth, wakeUpBackend = container.backend::wakeUp)
-            is SessionState.SignedIn -> SignedIn(s.email, container, locationToOpen, onLocationOpened)
+            is SessionState.SignedIn -> SignedIn(s.email, container, notificationToOpen, onNotificationOpened)
         }
     }
 }
@@ -40,15 +41,15 @@ fun AppRoot(container: AppContainer, locationToOpen: StateFlow<String?>, onLocat
 private fun SignedIn(
     email: String,
     container: AppContainer,
-    locationToOpen: StateFlow<String?>,
-    onLocationOpened: () -> Unit,
+    notificationToOpen: StateFlow<NotificationTarget?>,
+    onNotificationOpened: () -> Unit,
 ) {
     LaunchedEffect(email) { container.registerDevice() }
 
     val context = LocalContext.current
     // Null until it is read: no screen must flash
     val asked by container.session.notificationsAsked.collectAsStateWithLifecycle(initialValue = null)
-    val location by locationToOpen.collectAsStateWithLifecycle()
+    val notification by notificationToOpen.collectAsStateWithLifecycle()
 
     when {
         asked == null -> Box(Modifier.fillMaxSize())
@@ -57,8 +58,8 @@ private fun SignedIn(
         else -> HomeNavHost(
             email = email,
             locations = container.locations,
-            locationToOpen = location,
-            onLocationOpened = onLocationOpened,
+            notificationToOpen = notification,
+            onNotificationOpened = onNotificationOpened,
             onLogout = container::logout,
         )
     }

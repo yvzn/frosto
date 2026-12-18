@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -14,25 +15,28 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import java.util.Locale
 import kotlinx.serialization.Serializable
 import net.frostalerts.app.data.LocationsRepository
+import net.frostalerts.app.push.NotificationTarget
 import net.frostalerts.app.ui.settings.SettingsScreen
 
 @Serializable private data object HomeRoute
 @Serializable private data class LocationRoute(val id: String)
+@Serializable private data object SignUpRoute
 @Serializable private data object SettingsRoute
 
 /**
- * Signed-in part of the app: locations (or pending, or no location), then detail or settings (spec 6.2).
+ * Signed-in part of the app: locations (or pending, or no location), then detail, signup or settings (spec 6.2).
  *
- * @param locationToOpen location of the notification the user has just opened
+ * @param notificationToOpen notification the user has just opened
  */
 @Composable
 fun HomeNavHost(
     email: String,
     locations: LocationsRepository,
-    locationToOpen: String?,
-    onLocationOpened: () -> Unit,
+    notificationToOpen: NotificationTarget?,
+    onNotificationOpened: () -> Unit,
     onLogout: () -> Unit,
 ) {
     val navController = rememberNavController()
@@ -47,8 +51,17 @@ fun HomeNavHost(
                 email = email,
                 onRefresh = viewModel::refresh,
                 onOpenLocation = { id -> navController.navigate(LocationRoute(id)) { launchSingleTop = true } },
+                onSignUp = { navController.navigate(SignUpRoute) { launchSingleTop = true } },
                 onOpenSettings = { navController.navigate(SettingsRoute) { launchSingleTop = true } },
             )
+
+            // Signup validated: the new location must show now, not at the next refresh
+            LaunchedEffect(notificationToOpen) {
+                if (notificationToOpen == NotificationTarget.Locations) {
+                    viewModel.refresh()
+                    onNotificationOpened()
+                }
+            }
         }
         composable<LocationRoute> { entry ->
             val home = remember(entry) { navController.getBackStackEntry(HomeRoute) }
@@ -63,16 +76,38 @@ fun HomeNavHost(
 
             LocationScreen(state = state, item = item, onRefresh = viewModel::refresh, onBack = goHome)
         }
+        composable<SignUpRoute> { entry ->
+            val home = remember(entry) { navController.getBackStackEntry(HomeRoute) }
+            val homeViewModel = homeViewModel(home, locations)
+            val viewModel = signUpViewModel(locations)
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            SignUpScreen(
+                state = state,
+                email = email,
+                onCityChange = viewModel::onCityChange,
+                onZipCodeChange = viewModel::onZipCodeChange,
+                onCountryChange = viewModel::onCountryChange,
+                onFahrenheitChange = viewModel::onFahrenheitChange,
+                // The list then shows the request as pending
+                onSubmit = { viewModel.submit { homeViewModel.refresh(); goHome() } },
+                onBack = goHome,
+            )
+        }
         composable<SettingsRoute> {
             SettingsScreen(email = email, onBack = goHome, onLogout = onLogout)
         }
     }
 
     // After NavHost, which sets the graph. A location the user no longer has goes back to the list.
-    LaunchedEffect(locationToOpen) {
-        if (locationToOpen != null) {
-            navController.navigate(LocationRoute(locationToOpen)) { popUpTo(HomeRoute) }
-            onLocationOpened()
+    LaunchedEffect(notificationToOpen) {
+        when (notificationToOpen) {
+            is NotificationTarget.Location -> {
+                navController.navigate(LocationRoute(notificationToOpen.id)) { popUpTo(HomeRoute) }
+                onNotificationOpened()
+            }
+            // Cleared by the list once it has refreshed
+            NotificationTarget.Locations -> goHome()
+            null -> Unit
         }
     }
 }
@@ -93,3 +128,24 @@ private fun homeViewModel(home: NavBackStackEntry, locations: LocationsRepositor
     }
     return viewModel
 }
+
+/** Prefilled with the country of the phone, in the language of the app, and its usual temperature unit. */
+@Composable
+private fun signUpViewModel(locations: LocationsRepository): SignUpViewModel {
+    val appLocale = LocalConfiguration.current.locales[0]
+    return viewModel(
+        factory = viewModelFactory {
+            initializer {
+                val region = appLocale.country.ifEmpty { Locale.getDefault().country }
+                SignUpViewModel(
+                    repository = locations,
+                    defaultCountry = if (region.isEmpty()) "" else Locale("", region).getDisplayCountry(appLocale),
+                    defaultFahrenheit = region in FAHRENHEIT_REGIONS,
+                )
+            }
+        },
+    )
+}
+
+/** Countries that use °F for the weather. */
+private val FAHRENHEIT_REGIONS = setOf("US", "BS", "BZ", "KY", "LR", "PW", "FM", "MH")

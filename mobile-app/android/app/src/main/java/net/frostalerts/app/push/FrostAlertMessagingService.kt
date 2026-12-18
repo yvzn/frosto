@@ -11,7 +11,7 @@ class FrostAlertMessagingService : FirebaseMessagingService() {
         if (container.pushInstallation.isNew(installationId)) container.pushRegistration.enqueue()
     }
 
-    /** Only called when the app is in the foreground: the pushes of batch have a notification part. */
+    /** Only called when the app is in the foreground: the pushes of batch and admin have a notification part. */
     override fun onMessageReceived(message: RemoteMessage) {
         val notification = message.notification ?: return
         Notifications.show(
@@ -20,6 +20,7 @@ class FrostAlertMessagingService : FirebaseMessagingService() {
             title = notification.title,
             body = notification.body,
             locationId = message.data[EXTRA_LOCATION_ID],
+            activated = message.data[EXTRA_ACTIVATED] == "true",
         )
     }
 }

@@ -45,7 +45,7 @@ class AppContainer(app: Application) {
 
     val auth = AuthRepository(api, session, currentLang = { langOf(currentLocale()) })
 
-    val locations = LocationsRepository(api)
+    val locations = LocationsRepository(api, currentLang = { langOf(currentLocale()) })
 
     val backend = BackendWarmUp(
         scope = appScope,

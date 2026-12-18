@@ -10,6 +10,8 @@ import net.frostalerts.app.data.api.ForecastResponse
 import net.frostalerts.app.data.api.LocationsResponse
 import net.frostalerts.app.data.api.MobileApi
 import net.frostalerts.app.data.api.PutDeviceRequest
+import net.frostalerts.app.data.api.SignUpRequest
+import net.frostalerts.app.data.api.SignUpResponse
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -86,5 +88,6 @@ class DeviceRepositoryTest {
         override suspend fun deleteDevice(): Response<Unit> = error("not expected")
         override suspend fun getLocations(): Response<LocationsResponse> = error("not expected")
         override suspend fun getForecast(locationId: String): Response<ForecastResponse> = error("not expected")
+        override suspend fun signUp(body: SignUpRequest): Response<SignUpResponse> = error("not expected")
     }
 }

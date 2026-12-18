@@ -46,6 +46,19 @@ data class LocationSummary(
 @Serializable
 data class PendingSignUp(val city: String? = null, val country: String? = null)
 
+/** @property temperatureUnit `C` or `F`, for display only: the server always sends °C. */
+@Serializable
+data class SignUpRequest(
+    val city: String,
+    val zipCode: String?,
+    val country: String,
+    val temperatureUnit: String,
+    val lang: String,
+)
+
+@Serializable
+data class SignUpResponse(val signupId: String)
+
 @Serializable
 data class ForecastResponse(val location: LocationSummary, val forecasts: List<Forecast> = emptyList())
 
@@ -86,6 +99,10 @@ interface MobileApi {
     @GET("$V1/me/locations/{id}/forecast")
     @Authenticated
     suspend fun getForecast(@Path("id") locationId: String): Response<ForecastResponse>
+
+    @POST("$V1/me/signup")
+    @Authenticated
+    suspend fun signUp(@Body body: SignUpRequest): Response<SignUpResponse>
 }
 
 /** Marks calls that send `Authorization: Bearer <deviceToken>`. */

@@ -22,7 +22,7 @@ public class EditModelTests
             ["SiteFrUrl"] = "https://www.alertegelee.fr",
             ["SiteEnUrl"] = "https://www.frostalert.net/"
         }).Build();
-        var model = new EditModel(null!, null!, configuration, NullLogger<EditModel>.Instance)
+        var model = new EditModel(null!, null!, null!, configuration, NullLogger<EditModel>.Instance)
         {
             ValidLocation = new Location { Id = "France|7c97a2c1-2e2a-41c9-9283-fa64b77c630c", lang = language }
         };

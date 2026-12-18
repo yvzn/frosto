@@ -28,6 +28,7 @@ public class RouteTests
 			"get v1/me/locations/{id}/forecast",
 			"post v1/auth/code",
 			"post v1/auth/verify",
+			"post v1/me/signup",
 			"put v1/me/device",
 		], routes.Order(StringComparer.Ordinal));
 	}

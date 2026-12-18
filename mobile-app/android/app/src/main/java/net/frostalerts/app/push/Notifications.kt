@@ -21,11 +21,31 @@ import net.frostalerts.app.R
  */
 const val EXTRA_LOCATION_ID = "locationId"
 
+/** Set to `"true"` by admin when a signup is validated (`PushData.Activated`): opening it shows the locations list. */
+const val EXTRA_ACTIVATED = "activated"
+
+/** What the user opened from a notification, until it is on screen. */
+sealed interface NotificationTarget {
+    data class Location(val id: String) : NotificationTarget
+
+    data object Locations : NotificationTarget
+
+    companion object {
+        fun of(locationId: String?, activated: String?): NotificationTarget? = when {
+            locationId != null -> Location(locationId)
+            activated == "true" -> Locations
+            else -> null
+        }
+    }
+}
+
 /** Channels and display of the notifications (spec 6.3). */
 object Notifications {
     /** Same id as in batch (`PushChannels`) and in the manifest. Never change the ids: users configure each channel. */
     const val CHANNEL_FROST_ALERTS = "frost_alerts"
-    private const val CHANNEL_ACCOUNT = "account"
+
+    /** Same id as in admin (`PushChannels`): activation of a signup. */
+    const val CHANNEL_ACCOUNT = "account"
 
     /** At each start: also updates the names when the language has changed. */
     fun createChannels(context: Context) {
@@ -53,12 +73,15 @@ object Notifications {
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
     /** For a push received while the app is open: Firebase only shows the others. */
-    fun show(context: Context, channelId: String, title: String?, body: String?, locationId: String?) {
+    fun show(context: Context, channelId: String, title: String?, body: String?, locationId: String?, activated: Boolean = false) {
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
 
         val open = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             .putExtra(EXTRA_LOCATION_ID, locationId)
+        if (activated) open.putExtra(EXTRA_ACTIVATED, "true")
+        // Same tag as the push (batch: the location, admin: "activated"): a notification replaces the previous one
+        val tag = locationId ?: if (activated) EXTRA_ACTIVATED else null
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_snowflake)
             .setColor(ContextCompat.getColor(context, R.color.brand_blue))
@@ -71,7 +94,7 @@ object Notifications {
                 PendingIntent.getActivity(
                     context,
                     // One per location: extras alone do not make pending intents different
-                    locationId.hashCode(),
+                    tag.hashCode(),
                     open,
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 ),
@@ -79,8 +102,8 @@ object Notifications {
             .build()
 
         try {
-            // Same tag and id as Firebase uses: an alert replaces the previous one of the same location
-            NotificationManagerCompat.from(context).notify(locationId, 0, notification)
+            // Same tag and id as Firebase uses
+            NotificationManagerCompat.from(context).notify(tag, 0, notification)
         } catch (_: SecurityException) {
             // Permission removed meanwhile
         }

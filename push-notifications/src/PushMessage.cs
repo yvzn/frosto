@@ -25,6 +25,14 @@ public sealed class PushMessage
 public static class PushChannels
 {
 	public const string FrostAlerts = "frost_alerts";
+	public const string Account = "account";
+}
+
+/// <summary>Keys of <see cref="PushMessage.Data"/>, read by the Android app (<c>Notifications.kt</c>).</summary>
+public static class PushData
+{
+	/// <summary>Signup validated: opening the notification shows the locations list.</summary>
+	public const string Activated = "activated";
 }
 
 public enum PushStatus

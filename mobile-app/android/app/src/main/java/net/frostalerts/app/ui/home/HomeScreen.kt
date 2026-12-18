@@ -25,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -56,6 +55,7 @@ fun HomeScreen(
     email: String,
     onRefresh: () -> Unit,
     onOpenLocation: (id: String) -> Unit,
+    onSignUp: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     Scaffold(
@@ -78,7 +78,7 @@ fun HomeScreen(
                 is HomeContent.Failed -> item { ErrorWithRetry(errorMessage(content.error), onRefresh) }
                 is HomeContent.Locations -> locations(content, onOpenLocation)
                 is HomeContent.Pending -> pending(content)
-                HomeContent.NoLocation -> item { NoLocation(email) }
+                HomeContent.NoLocation -> item { NoLocation(email, onSignUp) }
             }
         }
     }
@@ -183,17 +183,15 @@ private fun PendingCard(signUp: PendingSignUp) {
     }
 }
 
-/** New user. Signup is on the website until it is available in the app (spec 3.3). */
+/** New user: signs up in the app (spec 3.3). */
 @Composable
-private fun NoLocation(email: String) {
-    val uriHandler = LocalUriHandler.current
-    val signUpUrl = stringResource(R.string.sign_up_url)
+private fun NoLocation(email: String, onSignUp: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Message(
             title = stringResource(R.string.no_location_title),
             body = stringResource(R.string.no_location_body, email),
         )
-        Button(onClick = { uriHandler.openUri(signUpUrl) }, modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = onSignUp, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.no_location_sign_up))
         }
     }
@@ -239,6 +237,7 @@ private fun LocationsPreview() {
             email = "user@example.com",
             onRefresh = {},
             onOpenLocation = {},
+            onSignUp = {},
             onOpenSettings = {},
         )
     }
