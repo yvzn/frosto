@@ -295,7 +295,7 @@ Not more than once a minute, and errors are ignored: the next real call reports 
 ### 7.1 Firebase
 
 - The Firebase project is owned by the maintainer's personal Google account.
-- `google-services.json` (project identification, not secret) is committed in `mobile-app/android/app/`. Restrict its API key to the Android app (package name + signing certificate) in the Google Cloud console.
+- `google-services.json` (project identification) is not committed: it is git-ignored in `mobile-app/android/app/` and the release pipeline gets it from an Azure DevOps secure file. Restrict its API key to the Android app (package name + signing certificate) and to the Firebase APIs in the Google Cloud console.
 - The FCM service account key (secret) is stored in the app settings of `batch` and `admin` only, never in the repository. `mobile-api` does not send push and does not need it.
 - Give the service account only the role needed to send messages (Firebase Cloud Messaging API Admin), not project owner.
 

@@ -1,5 +1,5 @@
 # CI: unit tests and lint, on every run.
-# Release: signed Android App Bundle (AAB) for Google Play, on main only. Needs the secure file and the
+# Release: signed Android App Bundle (AAB) for Google Play, on main only. Needs the secure files and the
 # variable group described in README.md (Pipeline).
 
 trigger:
@@ -72,6 +72,14 @@ jobs:
     inputs:
       secureFile: 'frostalert-upload.jks'
     displayName: Download upload keystore
+  # google-services.json is not in the repository: without it the bundle builds but never receives a push.
+  - task: DownloadSecureFile@1
+    name: googleServices
+    inputs:
+      secureFile: 'google-services.json'
+    displayName: Download google-services.json
+  - script: cp "$(googleServices.secureFilePath)" mobile-app/android/app/google-services.json
+    displayName: Copy google-services.json
   # Build.BuildId grows with every run of the organization: each AAB gets a new versionCode.
   # Secret variables reach the script only through env.
   - script: |
