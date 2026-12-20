@@ -31,7 +31,7 @@ class DeviceRepository(
             is ApiResult.Success -> Outcome.Done
             is ApiResult.Failure -> when (result.error) {
                 ApiError.Network, is ApiError.TooManyRequests, is ApiError.Server -> Outcome.Retry
-                ApiError.BadRequest, ApiError.Unauthorized, ApiError.Outdated, ApiError.DeletionPending -> Outcome.Done
+                ApiError.BadRequest, ApiError.Unauthorized, ApiError.Forbidden, ApiError.Outdated, ApiError.DeletionPending -> Outcome.Done
             }
         }
     }

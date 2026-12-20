@@ -81,10 +81,11 @@ jobs:
   - script: cp "$(googleServices.secureFilePath)" mobile-app/android/app/google-services.json
     displayName: Copy google-services.json
   # Build.BuildId grows with every run of the organization: each AAB gets a new versionCode.
+  # cloudProjectNumber (variable group, not secret) is the Google Cloud project of Play Integrity.
   # Secret variables reach the script only through env.
   - script: |
       chmod +x gradlew
-      ./gradlew --no-daemon bundleRelease -Pfrostalert.versionCode=$(Build.BuildId)
+      ./gradlew --no-daemon bundleRelease -Pfrostalert.versionCode=$(Build.BuildId) -Pfrostalert.cloudProjectNumber=$(cloudProjectNumber)
     workingDirectory: mobile-app/android
     displayName: Build signed release bundle
     env:

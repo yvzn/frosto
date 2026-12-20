@@ -24,6 +24,11 @@ public class PlayIntegrityTests
 		Assert.Equal(expected, PlayIntegrity.RequestHash(Route, Encoding.UTF8.GetBytes(Body)));
 	}
 
+	/// <summary>Same value in the Android app tests (IntegrityInterceptorTest): both sides must hash alike.</summary>
+	[Fact]
+	public void RequestHashMatchesTheApp()
+		=> Assert.Equal("a39306e7ec0d04399ca129fc49e7a0662de1868c72ec912a12272d04691f16e0", PlayIntegrity.RequestHash(Route, Encoding.UTF8.GetBytes(Body)));
+
 	[Fact]
 	public void RequestHashDependsOnRouteAndBody()
 	{

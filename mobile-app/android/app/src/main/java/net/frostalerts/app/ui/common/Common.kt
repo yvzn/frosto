@@ -83,5 +83,6 @@ fun errorMessage(error: ApiError): String = when (error) {
         pluralStringResource(R.plurals.error_too_many_requests, minutes, minutes)
     }
     ApiError.Outdated -> stringResource(R.string.error_outdated)
+    ApiError.Forbidden -> stringResource(R.string.error_integrity)
     else -> stringResource(R.string.error_generic)
 }
