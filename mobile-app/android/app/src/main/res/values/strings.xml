@@ -28,6 +28,9 @@
     <string name="code_resend_in">Send a new code (%1$d s)</string>
     <string name="code_resent">A new code has been sent.</string>
     <string name="code_change_email">Change email address</string>
+    <string name="deletion_pending_title">Your account is being deleted</string>
+    <string name="deletion_pending_body">You recently asked to delete your account, and your request is still being processed. You can sign up again with this email address once it has been processed. Thank you for your patience.</string>
+    <string name="deletion_pending_back">Back</string>
 
     <!-- Notifications -->
     <string name="notifications_title">Get frost alerts on your phone</string>

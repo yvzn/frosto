@@ -28,6 +28,9 @@
     <string name="code_resend_in">Envoyer un nouveau code (%1$d s)</string>
     <string name="code_resent">Un nouveau code a été envoyé.</string>
     <string name="code_change_email">Changer d\'adresse e-mail</string>
+    <string name="deletion_pending_title">Votre compte est en cours de suppression</string>
+    <string name="deletion_pending_body">Vous avez récemment demandé la suppression de votre compte, et votre demande est encore en cours de traitement. Vous pourrez vous réinscrire avec cette adresse e-mail une fois qu\'elle aura été traitée. Merci de votre patience.</string>
+    <string name="deletion_pending_back">Retour</string>
 
     <!-- Notifications -->
     <string name="notifications_title">Recevez les alertes de gel sur votre téléphone</string>

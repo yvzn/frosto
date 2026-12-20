@@ -20,6 +20,9 @@ sealed interface ApiError {
     /** `401`: unknown or revoked device token. The session is cleared. */
     data object Unauthorized : ApiError
 
+    /** `409` on `/auth/verify`: the account deletion is waiting for the admin, sign-in is refused (spec 3.6). */
+    data object DeletionPending : ApiError
+
     /** `410`: this version of the API is retired, the app must be updated (spec 4.7). */
     data object Outdated : ApiError
 
@@ -32,6 +35,7 @@ sealed interface ApiError {
 internal fun errorFor(status: Int, retryAfterHeader: String?): ApiError = when (status) {
     400 -> ApiError.BadRequest
     401 -> ApiError.Unauthorized
+    409 -> ApiError.DeletionPending
     410 -> ApiError.Outdated
     429 -> ApiError.TooManyRequests(retryAfterHeader?.trim()?.toLongOrNull()?.takeIf { it >= 0 })
     else -> ApiError.Server(status)

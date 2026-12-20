@@ -100,11 +100,15 @@ class OnboardingViewModel(private val auth: AuthRepository) : ViewModel() {
             _state.update { it.copy(busy = true, error = null, resent = false) }
             when (val result = auth.verify(current.sentTo, current.code)) {
                 is ApiResult.Success -> _state.update { it.copy(busy = false) }
-                is ApiResult.Failure -> _state.update {
-                    if (result.error == ApiError.BadRequest) {
-                        it.copy(busy = false, codeInvalid = true)
-                    } else {
-                        it.copy(busy = false, error = result.error)
+                is ApiResult.Failure -> {
+                    // Deletion pending: the code is used up, the screen only offers to go back to the email
+                    if (result.error == ApiError.DeletionPending) countdown?.cancel()
+                    _state.update {
+                        when (result.error) {
+                            ApiError.BadRequest -> it.copy(busy = false, codeInvalid = true)
+                            ApiError.DeletionPending -> it.copy(busy = false, code = "", error = result.error, resendSeconds = 0)
+                            else -> it.copy(busy = false, error = result.error)
+                        }
                     }
                 }
             }
