@@ -109,6 +109,11 @@ object Notifications {
         }
     }
 
+    /** Removes the notifications already shown: they belong to the user who is signed out. */
+    fun cancelAll(context: Context) {
+        NotificationManagerCompat.from(context).cancelAll()
+    }
+
     /** System settings of the notifications of the app. */
     fun settingsIntent(context: Context): Intent =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

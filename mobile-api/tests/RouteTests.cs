@@ -21,6 +21,7 @@ public class RouteTests
 
 		Assert.Equal(
 		[
+			"delete v1/me",
 			"delete v1/me/device",
 			"get healthz",
 			"get v1/healthz",

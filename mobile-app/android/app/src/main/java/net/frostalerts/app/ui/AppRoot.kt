@@ -20,8 +20,8 @@ import net.frostalerts.app.ui.notifications.NotificationPermissionScreen
 import net.frostalerts.app.ui.onboarding.OnboardingNavHost
 
 /**
- * Picks the part of the app from the session: when it is cleared (logout, `401`),
- * the user is back on the welcome screen (spec 6.4).
+ * Picks the part of the app from the session: when it is cleared (logout, `401`, account deletion),
+ * the user is back on the welcome screen (spec 6.4), which says why when they did not log out themselves.
  */
 @Composable
 fun AppRoot(container: AppContainer, notificationToOpen: StateFlow<NotificationTarget?>, onNotificationOpened: () -> Unit) {
@@ -30,7 +30,15 @@ fun AppRoot(container: AppContainer, notificationToOpen: StateFlow<NotificationT
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         when (val s = state) {
             SessionState.Loading -> Box(Modifier.fillMaxSize())
-            SessionState.SignedOut -> OnboardingNavHost(container.auth, wakeUpBackend = container.backend::wakeUp)
+            SessionState.SignedOut -> {
+                val signOutReason by container.session.signOutReason.collectAsStateWithLifecycle(initialValue = null)
+                OnboardingNavHost(
+                    container.auth,
+                    signOutReason = signOutReason,
+                    onStart = container::clearSignOutReason,
+                    wakeUpBackend = container.backend::wakeUp,
+                )
+            }
             is SessionState.SignedIn -> SignedIn(s.email, container, notificationToOpen, onNotificationOpened)
         }
     }
@@ -61,6 +69,7 @@ private fun SignedIn(
             notificationToOpen = notification,
             onNotificationOpened = onNotificationOpened,
             onLogout = container::logout,
+            onDeleteAccount = container::deleteAccount,
         )
     }
 }

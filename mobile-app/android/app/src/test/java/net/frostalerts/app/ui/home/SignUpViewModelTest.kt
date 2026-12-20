@@ -116,6 +116,7 @@ class SignUpViewModelTest {
         override suspend fun verify(body: AuthVerifyRequest): Response<AuthVerifyResponse> = error("not expected")
         override suspend fun putDevice(body: PutDeviceRequest): Response<Unit> = error("not expected")
         override suspend fun deleteDevice(): Response<Unit> = error("not expected")
+        override suspend fun deleteAccount(): Response<Unit> = error("not expected")
         override suspend fun getLocations(): Response<LocationsResponse> = error("not expected")
         override suspend fun getForecast(locationId: String): Response<ForecastResponse> = error("not expected")
     }

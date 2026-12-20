@@ -9,6 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
 import net.frostalerts.app.data.AuthRepository
+import net.frostalerts.app.data.session.SignOutReason
 
 @Serializable private data object WelcomeRoute
 @Serializable private data object EmailRoute
@@ -16,7 +17,12 @@ import net.frostalerts.app.data.AuthRepository
 
 /** Welcome → Email → Code (spec 6.2, screens 1 to 3). */
 @Composable
-fun OnboardingNavHost(auth: AuthRepository, wakeUpBackend: () -> Unit) {
+fun OnboardingNavHost(
+    auth: AuthRepository,
+    signOutReason: SignOutReason?,
+    onStart: () -> Unit,
+    wakeUpBackend: () -> Unit,
+) {
     val navController = rememberNavController()
     // Shared by the three screens: the code screen needs the email typed on the previous one
     val viewModel: OnboardingViewModel = viewModel(
@@ -26,9 +32,12 @@ fun OnboardingNavHost(auth: AuthRepository, wakeUpBackend: () -> Unit) {
     NavHost(navController = navController, startDestination = WelcomeRoute) {
         composable<WelcomeRoute> {
             WelcomeScreen(
+                signOutReason = signOutReason,
                 onStart = {
                     // Ready by the time the email is typed
                     wakeUpBackend()
+                    // Said once is enough
+                    onStart()
                     navController.navigate(EmailRoute)
                 },
             )
