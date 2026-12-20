@@ -38,7 +38,7 @@ The `users` field of `validlocation` is the only stable link between a person an
 1. The user enters their email and accepts the terms.
 2. The app calls `POST /auth/code`. `mobile-api` sends a 6-digit code by email.
 3. The user enters the code (autofill or App Link from the email, when available).
-4. The app calls `POST /auth/verify` and receives a device token.
+4. The app calls `POST /auth/verify` and receives a device token. If the user deleted their account and the request is not processed yet (3.6), sign-in is refused with `409`: the app says that the deletion is being processed, that they can sign up again once it is done, and offers to go back to the email screen. This is checked only after the code is verified, so `POST /auth/code` still never says anything about the email.
 5. The app asks for the notification permission (Android 13+), explaining why.
 6. The app registers its Firebase installation ID with `PUT /me/device`.
 7. The app calls `GET /me/locations`:
@@ -89,7 +89,9 @@ Until the request is processed, the marked `appuser` row tells `batch` and `admi
 - `channels = both`: email alerts continue, as for a website unsubscribe;
 - no "activated" notification if a pending signup is validated in the meantime.
 
-The admin deletes the `appuser` row when processing the request.
+- no sign-in in the app: `POST /auth/verify` answers `409` after a correct code, without creating a device or changing the `appuser` row (3.1).
+
+The admin deletes the `appuser` row when processing the request. From then on the user can sign in, and sign up, again as a new user.
 6. The existing website unsubscribe page is used as the web link required by Google Play.
 
 ## 4. `mobile-api` (new Function App)
@@ -110,7 +112,7 @@ All routes start with `/api/v1` (4.7), left out of this document.
 |---|---|---|---|---|
 | `GET /healthz` | | | `200` | Wakes up the Function App (6.8). Also at `/api/healthz`, without version, for monitoring. |
 | `POST /auth/code` | Play Integrity | `{email, lang, userConsent}` | `202` always | Creates a code and sends it by email. Never says whether the email is known. |
-| `POST /auth/verify` | Play Integrity | `{email, code, installId}` | `200 {deviceToken}` / `400` | Max 5 tries per code, then the code is invalidated. Creates or replaces the `device` row for `(email, installId)`. Creates the `appuser` row if missing. |
+| `POST /auth/verify` | Play Integrity | `{email, code, installId}` | `200 {deviceToken}` / `400` / `409` | Max 5 tries per code, then the code is invalidated. Creates or replaces the `device` row for `(email, installId)`. Creates the `appuser` row if missing. `409` (title `Account deletion pending`) when the `appuser` row has `deletionRequestedAt` (3.6): the code is used up, nothing else is written. |
 | `PUT /me/device` | Bearer | `{fcmToken, lang, appVersion}` | `204` | Idempotent. `fcmToken` is the Firebase installation ID (FID), which replaces FCM registration tokens. Called after verification, at launch, on `onRegistered`, and by the monthly refresh. Updates `lastSeen`. |
 | `DELETE /me/device` | Bearer | | `204` | Logout on this phone. |
 | `GET /me/locations` | Bearer | | `200 {locations: [...], pending: [...]}` | Active locations (3.1) whose `users` contain the email, and pending signups made with that email. See 4.4. |
@@ -160,6 +162,7 @@ Phones keep old versions of the app for a long time, so `mobile-api` must keep a
 - The version is in the code on both sides (`ApiRoutes.cs`, `MobileApi.kt`), not in the base URL: it changes with the models.
 - **Retiring a version**: check in `device.appVersion` (devices seen in the last 60 days) that it is no longer used, then answer `410 Gone` on its routes. The app shows "update the app" on `410`. This must be in the first public version, since old versions cannot learn it later.
 - A test lists the public routes, so that a change is always deliberate.
+- **Exception**: `409` on `/auth/verify` (3.6) was added to `v1` without a `v2`. Apps 0.3.0 and 0.4.0 show their generic error instead of the dedicated message. This is acceptable: sign-in is refused either way, and nothing is created on the server.
 
 ## 5. Changes to existing components
 

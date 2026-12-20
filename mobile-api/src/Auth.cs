@@ -112,8 +112,12 @@ public class Auth
 			return Problem.BadRequest();
 		}
 
-		var code = body.code!;
-		var installId = installGuid.ToString();
+		return await VerifyCodeAsync(email, body.code!, installGuid.ToString(), cancellationToken);
+	}
+
+	/// <summary><see cref="VerifyAsync"/> once the request is read: email normalized, code well formed, installId a GUID.</summary>
+	internal async Task<IActionResult> VerifyCodeAsync(string email, string code, string installId, CancellationToken cancellationToken)
+	{
 		var partitionKey = AuthCodeEntity.PartitionKeyFor(email);
 		var invalidCode = Problem.BadRequest("Invalid or expired code");
 
@@ -166,6 +170,12 @@ public class Auth
 			return invalidCode;
 		}
 
+		// Checked only once the code is verified: before that, every email gets the same answers
+		if (await IsDeletionPendingAsync(email, cancellationToken))
+		{
+			return Problem.DeletionPending();
+		}
+
 		var deviceToken = Secrets.NewDeviceToken();
 		var now = DateTimeOffset.UtcNow;
 
@@ -179,10 +189,26 @@ public class Auth
 			lastSeen = now,
 		}, TableUpdateMode.Replace, cancellationToken);
 
+		// DELETE /me from another phone may have set the marker since the check: it writes the marker before
+		// deleting the devices, so either it deletes this device, or this second check sees the marker
+		if (await IsDeletionPendingAsync(email, cancellationToken))
+		{
+			await deviceEntities.DeleteEntityAsync(email, installId, ETag.All, cancellationToken);
+			return Problem.DeletionPending();
+		}
+
 		await RemoveInstallFromOtherEmailsAsync(email, installId, cancellationToken);
 		await EnsureAppUserAsync(email, now, cancellationToken);
 
 		return new OkObjectResult(new AuthVerifyResponse(deviceToken));
+	}
+
+	/// <summary>The user deleted their account in the app and the admin has not processed the request yet (spec 3.6).</summary>
+	private async Task<bool> IsDeletionPendingAsync(string email, CancellationToken cancellationToken)
+	{
+		var appUser = await appUserEntities.GetEntityIfExistsAsync<AppUserEntity>(
+			email, AppUserEntity.RowKeyValue, select: [nameof(AppUserEntity.deletionRequestedAt)], cancellationToken: cancellationToken);
+		return appUser.HasValue && appUser.Value!.deletionRequestedAt is not null;
 	}
 
 	/// <summary>The same phone verified with another email before: it must stop receiving that email's push.</summary>
