@@ -142,6 +142,10 @@ A signup is pending as long as its `signup` row exists (`admin` deletes it once 
 ### 4.5 Rate limiting and spam protection
 
 - **Play Integrity API** on `/auth/code`, `/auth/verify` and `/me/signup`: the app sends an integrity token in a header, `mobile-api` checks it with Google and rejects requests that do not come from the genuine app. Allow a configurable bypass for debug builds.
+  - The app uses a *standard* request and sends the token in `X-Play-Integrity-Token`. Its `requestHash` is the lowercase hex SHA-256 of the UTF-8 route (e.g. `v1/auth/code`, without `/api/`), a line feed, then the exact body bytes sent.
+  - `mobile-api` checks the token after the rate limits, so rejected callers do not use up the Play Integrity quota. It requires: the package name, the request hash, a recent timestamp, `PLAY_RECOGNIZED`, and `MEETS_DEVICE_INTEGRITY`. Any failure → `403` (title `Forbidden`, the same whatever failed). Google unreachable or the key missing → `503`.
+  - App settings: `PLAY_INTEGRITY_ENABLED` (on unless `false`; off for local runs and debug builds, and to roll back), `PLAY_INTEGRITY_SERVICE_ACCOUNT_KEY` (base64-encoded JSON key of a service account of the linked Google Cloud project, without IAM roles), optional `PLAY_INTEGRITY_PACKAGE_NAME`.
+  - Not a `v2` (4.7): only test builds of the app, from before this check, are refused.
 - **Counters** in `ratelimit`: by default 3 codes per hour per email, 20 requests per hour per IP on `/auth/*`. Over the limit → `429` with `Retry-After`.
 - Codes: 6 digits, single use, 10 minutes, 5 tries.
 - `/auth/code` always answers `202`, so it cannot be used to check whether an email is subscribed.

@@ -274,6 +274,7 @@ public class AuthVerifyTests
 			tables.Object,
 			new RateLimiter(tables.Object),
 			new CodeMailer(Mock.Of<IHttpClientFactory>(), NullLogger<CodeMailer>.Instance),
+			new PlayIntegrity(Mock.Of<IPlayIntegrityDecoder>(), NullLogger<PlayIntegrity>.Instance),
 			NullLogger<Auth>.Instance);
 	}
 

@@ -12,10 +12,12 @@ namespace mobile_api;
 public class SignUp(
 	IAzureClientFactory<TableClient> azureClientFactory,
 	LocationFinder locationFinder,
-	RateLimiter rateLimiter)
+	RateLimiter rateLimiter,
+	PlayIntegrity playIntegrity)
 {
 	private const int MaxNameLength = 100;
 	private const int MaxZipCodeLength = 20;
+	private const string PostRoute = ApiRoutes.V1 + "me/signup";
 
 	private readonly TableClient locationEntities = azureClientFactory.CreateClient($"{TableNames.Location}TableClient");
 	private readonly TableClient userEntities = azureClientFactory.CreateClient($"{TableNames.User}TableClient");
@@ -25,7 +27,7 @@ public class SignUp(
 	/// <summary>Signup request with the verified email of the caller, validated in admin like a website signup.</summary>
 	[Function("MePostSignUp")]
 	public async Task<IActionResult> PostAsync(
-		[HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = ApiRoutes.V1 + "me/signup")]
+		[HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = PostRoute)]
 		HttpRequest request,
 		FunctionContext context,
 		CancellationToken cancellationToken)
@@ -36,6 +38,11 @@ public class SignUp(
 		if (retryAfter.HasValue)
 		{
 			return Problem.TooManyRequests(request.HttpContext.Response, retryAfter.Value);
+		}
+
+		if (await playIntegrity.CheckAsync(request, PostRoute, cancellationToken) is { } rejected)
+		{
+			return rejected;
 		}
 
 		var body = await Auth.ReadBodyAsync<SignUpRequest>(request, cancellationToken);
