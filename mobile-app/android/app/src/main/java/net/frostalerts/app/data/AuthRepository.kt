@@ -37,7 +37,11 @@ class AuthRepository(
 
     /** `DELETE /me/device` (best effort: offline logout still clears the phone), then clears local data. */
     suspend fun logout() {
+        session.end()
         call({ api.deleteDevice() }) { }
         session.signOut()
     }
+
+    /** `DELETE /me`. The caller clears the phone: on success, and on `401` (already deleted from another phone). */
+    suspend fun deleteAccount(): ApiResult<Unit> = call({ api.deleteAccount() }) { }
 }

@@ -234,7 +234,8 @@ Firebase does not reliably report uninstalls. The app does the following:
 ### 6.4 Session
 
 - After `/auth/verify`, store the device token. Every API call sends it.
-- `401` from `mobile-api` → clear local data and go back to the welcome screen.
+- `401` from `mobile-api` (account deleted from another phone, or unsubscribe processed by the admin) → the same local cleanup as a logout, without the server call: cancel the registration jobs, unregister from Firebase, clear the notifications shown, clear the session. The welcome screen says the user has been signed out.
+- After an account deletion (3.6), the welcome screen says that push has stopped and when email alerts stop.
 - `installId`: random UUID created on first launch, kept until uninstall.
 
 ### 6.5 Localization

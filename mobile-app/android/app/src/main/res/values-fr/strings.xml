@@ -77,6 +77,19 @@
     <string name="settings_title">Paramètres</string>
     <string name="settings_signed_in">Connecté en tant que %1$s.</string>
     <string name="logout">Se déconnecter</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="notifications_section">Notifications</string>
+    <string name="notifications_enabled">Les notifications sont activées : ce téléphone affiche les alertes de gel.</string>
+    <string name="cancel">Annuler</string>
+
+    <!-- Account deletion -->
+    <string name="delete_account">Supprimer mon compte</string>
+    <string name="delete_account_title">Supprimer mon compte</string>
+    <string name="delete_account_push">Votre compte est supprimé et tous vos téléphones sont déconnectés. Les notifications s\'arrêtent immédiatement.</string>
+    <string name="delete_account_email">Si vous recevez aussi les alertes de gel par e-mail, elles s\'arrêtent une fois votre demande traitée. D\'ici là, vous pouvez encore en recevoir.</string>
+    <string name="delete_account_confirm">Supprimer mon compte</string>
+    <string name="signed_out_account_deleted">Votre compte a été supprimé et les notifications sont arrêtées. Les alertes par e-mail, si vous en recevez, s\'arrêtent une fois votre demande traitée.</string>
+    <string name="signed_out_rejected">Votre session dans l\'application a pris fin. Reconnectez-vous pour recevoir les alertes de gel sur ce téléphone.</string>
     <string name="back">Retour</string>
 
     <!-- Language -->

@@ -18,16 +18,20 @@ import androidx.navigation.toRoute
 import java.util.Locale
 import kotlinx.serialization.Serializable
 import net.frostalerts.app.data.LocationsRepository
+import net.frostalerts.app.data.api.ApiResult
 import net.frostalerts.app.push.NotificationTarget
+import net.frostalerts.app.ui.settings.DeleteAccountScreen
 import net.frostalerts.app.ui.settings.SettingsScreen
 
 @Serializable private data object HomeRoute
 @Serializable private data class LocationRoute(val id: String)
 @Serializable private data object SignUpRoute
 @Serializable private data object SettingsRoute
+@Serializable private data object DeleteAccountRoute
 
 /**
- * Signed-in part of the app: locations (or pending, or no location), then detail, signup or settings (spec 6.2).
+ * Signed-in part of the app: locations (or pending, or no location), then detail, signup or settings,
+ * and from settings the account deletion (spec 6.2).
  *
  * @param notificationToOpen notification the user has just opened
  */
@@ -38,6 +42,7 @@ fun HomeNavHost(
     notificationToOpen: NotificationTarget?,
     onNotificationOpened: () -> Unit,
     onLogout: () -> Unit,
+    onDeleteAccount: suspend () -> ApiResult<Unit>,
 ) {
     val navController = rememberNavController()
     val goHome: () -> Unit = { navController.popBackStack(HomeRoute, inclusive = false) }
@@ -94,7 +99,15 @@ fun HomeNavHost(
             )
         }
         composable<SettingsRoute> {
-            SettingsScreen(email = email, onBack = goHome, onLogout = onLogout)
+            SettingsScreen(
+                email = email,
+                onBack = goHome,
+                onLogout = onLogout,
+                onDeleteAccount = { navController.navigate(DeleteAccountRoute) { launchSingleTop = true } },
+            )
+        }
+        composable<DeleteAccountRoute> {
+            DeleteAccountScreen(onBack = { navController.popBackStack() }, onDelete = onDeleteAccount)
         }
     }
 

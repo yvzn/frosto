@@ -86,6 +86,7 @@ class DeviceRepositoryTest {
         override suspend fun requestCode(body: AuthCodeRequest): Response<Unit> = error("not expected")
         override suspend fun verify(body: AuthVerifyRequest): Response<AuthVerifyResponse> = error("not expected")
         override suspend fun deleteDevice(): Response<Unit> = error("not expected")
+        override suspend fun deleteAccount(): Response<Unit> = error("not expected")
         override suspend fun getLocations(): Response<LocationsResponse> = error("not expected")
         override suspend fun getForecast(locationId: String): Response<ForecastResponse> = error("not expected")
         override suspend fun signUp(body: SignUpRequest): Response<SignUpResponse> = error("not expected")

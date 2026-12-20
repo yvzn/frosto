@@ -21,6 +21,8 @@ public record SignUpRequest(string? city, string? zipCode, string? country, stri
 
 public record SignUpResponse(string signupId);
 
+public record DeleteAccountRequest(string? reason);
+
 internal static class Lang
 {
 	public static string Normalize(string? lang) => "en".Equals(lang?.Trim(), StringComparison.OrdinalIgnoreCase) ? "en" : "fr";

@@ -92,6 +92,11 @@ interface MobileApi {
     @Authenticated
     suspend fun deleteDevice(): Response<Unit>
 
+    /** Account deletion (spec 3.6): every phone of the user is signed out. */
+    @DELETE("$V1/me")
+    @Authenticated
+    suspend fun deleteAccount(): Response<Unit>
+
     @GET("$V1/me/locations")
     @Authenticated
     suspend fun getLocations(): Response<LocationsResponse>

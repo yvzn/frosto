@@ -23,6 +23,15 @@ sealed interface SessionState {
     data class SignedIn(val email: String) : SessionState
 }
 
+/** Why the user was signed out without asking for it: the welcome screen tells them. */
+enum class SignOutReason {
+    /** The server rejected the session: account deleted from another phone, or request processed by the admin. */
+    SessionRejected,
+
+    /** The user deleted their account on this phone. */
+    AccountDeleted,
+}
+
 private val Context.sessionDataStore by preferencesDataStore(name = "session")
 
 /**
@@ -64,6 +73,7 @@ class SessionStore internal constructor(
         dataStore.edit { prefs ->
             prefs[EMAIL] = email
             prefs[TOKEN] = Base64.encodeToString(encrypted, Base64.NO_WRAP)
+            prefs.remove(SIGN_OUT_REASON)
         }
         token = deviceToken
         _state.value = SessionState.SignedIn(email)
@@ -86,21 +96,33 @@ class SessionStore internal constructor(
         dataStore.edit { it[DISPLAYED_LANG] = lang }
     }
 
-    /** Clears the email and the token. */
-    suspend fun signOut() {
+    /**
+     * Shows the welcome screen right away, once: false when the session has already ended.
+     * The token is kept until [signOut], for a last call to the server.
+     */
+    fun end(): Boolean {
+        val current = _state.value
+        return current is SessionState.SignedIn && _state.compareAndSet(current, SessionState.SignedOut)
+    }
+
+    /** Clears the email and the token. [reason], if any, is kept until the next sign-in or [clearSignOutReason]. */
+    suspend fun signOut(reason: SignOutReason? = null) {
         token = null
         _state.value = SessionState.SignedOut
         dataStore.edit { prefs ->
             prefs.remove(EMAIL)
             prefs.remove(TOKEN)
+            if (reason != null) prefs[SIGN_OUT_REASON] = reason.name
         }
     }
 
-    /** For callbacks outside coroutines (401 from the HTTP client). */
-    fun signOutAsync() {
-        if (_state.value is SessionState.SignedIn) {
-            scope.launch { signOut() }
-        }
+    /** Kept on disk: the session can be rejected in the background, while the app is closed. */
+    val signOutReason: Flow<SignOutReason?> = dataStore.data.map { prefs ->
+        prefs[SIGN_OUT_REASON]?.let { name -> SignOutReason.entries.find { it.name == name } }
+    }
+
+    suspend fun clearSignOutReason() {
+        dataStore.edit { it.remove(SIGN_OUT_REASON) }
     }
 
     private suspend fun load() {
@@ -133,5 +155,6 @@ class SessionStore internal constructor(
         val TOKEN = stringPreferencesKey("device_token")
         val NOTIFICATIONS_ASKED = booleanPreferencesKey("notifications_asked")
         val DISPLAYED_LANG = stringPreferencesKey("displayed_lang")
+        val SIGN_OUT_REASON = stringPreferencesKey("sign_out_reason")
     }
 }

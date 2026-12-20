@@ -5,6 +5,7 @@ import android.os.SystemClock
 import androidx.appcompat.app.AppCompatDelegate
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -16,7 +17,10 @@ import net.frostalerts.app.data.api.ApiClient
 import net.frostalerts.app.data.api.ApiResult
 import net.frostalerts.app.data.api.call
 import net.frostalerts.app.data.langOf
+import net.frostalerts.app.data.api.ApiError
+import net.frostalerts.app.data.session.SessionState
 import net.frostalerts.app.data.session.SessionStore
+import net.frostalerts.app.data.session.SignOutReason
 import net.frostalerts.app.push.Notifications
 import net.frostalerts.app.push.PushInstallation
 import net.frostalerts.app.push.PushRegistration
@@ -33,14 +37,14 @@ class FrostAlertApplication : Application() {
 }
 
 /** Manual dependency container: the app is small enough not to need a DI framework. */
-class AppContainer(app: Application) {
+class AppContainer(private val app: Application) {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val session = SessionStore(app, appScope)
 
     private val api = ApiClient.create(
         tokenProvider = session::currentToken,
-        onUnauthorized = session::signOutAsync,
+        onUnauthorized = ::onSessionRejected,
     )
 
     val auth = AuthRepository(api, session, currentLang = { langOf(currentLocale()) })
@@ -84,8 +88,65 @@ class AppContainer(app: Application) {
         appScope.launch {
             pushRegistration.cancel()
             auth.logout()
-            pushInstallation.unregister()
+            clearPush()
         }
+    }
+
+    @Volatile
+    private var deletingAccount = false
+
+    /**
+     * `DELETE /me` (spec 3.6), in the app scope. On success, the same cleanup as a logout, without the server call:
+     * the server has already signed out every phone of the user.
+     */
+    suspend fun deleteAccount(): ApiResult<Unit> = appScope.async {
+        deletingAccount = true
+        try {
+            // A refresh running meanwhile would get a 401 once the devices are deleted
+            pushRegistration.cancel()
+            val result = auth.deleteAccount()
+            when {
+                result is ApiResult.Success -> signOutAndClear(SignOutReason.AccountDeleted)
+                // Already deleted from another phone, or processed by the admin
+                result is ApiResult.Failure && result.error == ApiError.Unauthorized -> signOutAndClear(SignOutReason.SessionRejected)
+                else -> {
+                    pushRegistration.enqueue()
+                    pushRegistration.schedulePeriodicRefresh()
+                }
+            }
+            result
+        } finally {
+            deletingAccount = false
+        }
+    }.await()
+
+    fun clearSignOutReason() {
+        appScope.launch { session.clearSignOutReason() }
+    }
+
+    /**
+     * `401` from mobile-api (spec 6.4): account deleted from another phone, or unsubscribe processed by the admin.
+     * Same local cleanup as a logout, without the server call. From any thread: called by the HTTP client.
+     */
+    private fun onSessionRejected() {
+        if (deletingAccount) return
+        if (session.state.value is SessionState.SignedIn) {
+            appScope.launch { signOutAndClear(SignOutReason.SessionRejected) }
+        }
+    }
+
+    private suspend fun signOutAndClear(reason: SignOutReason) {
+        // Once: several calls can be rejected at the same time
+        if (!session.end() && reason == SignOutReason.SessionRejected) return
+        pushRegistration.cancel()
+        session.signOut(reason)
+        clearPush()
+    }
+
+    /** This phone stops receiving pushes, and the notifications of the previous user go away. */
+    private suspend fun clearPush() {
+        Notifications.cancelAll(app)
+        runCatching { pushInstallation.unregister() }
     }
 
     /** The language the app is displayed in: the per-app choice if any, else the system one. */
