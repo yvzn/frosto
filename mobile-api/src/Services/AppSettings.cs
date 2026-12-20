@@ -32,6 +32,10 @@ internal static class AppSettings
 	public static string PlayIntegrityPackageName
 		=> Environment.GetEnvironmentVariable("PLAY_INTEGRITY_PACKAGE_NAME") is { Length: > 0 } packageName ? packageName : "net.frostalerts.app";
 
+	// Below the daily quota of the Play Integrity API (default 10,000 a day): see GooglePlayIntegrityDecoder.
+	// Read on use, like the settings above: a static field would also read the Scaleway settings
+	public static int PlayIntegrityDecodesPerHour => GetInt("PLAY_INTEGRITY_DECODES_PER_HOUR", 400);
+
 	/// <summary>Other host than Google, for local runs. Empty: Google.</summary>
 	public static string? PlayIntegrityApiUrl => Environment.GetEnvironmentVariable("PLAY_INTEGRITY_API_URL");
 

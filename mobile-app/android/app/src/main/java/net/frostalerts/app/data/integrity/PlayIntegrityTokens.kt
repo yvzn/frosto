@@ -9,14 +9,20 @@ import com.google.android.play.core.integrity.StandardIntegrityManager.PrepareIn
 import com.google.android.play.core.integrity.StandardIntegrityManager.StandardIntegrityTokenProvider
 import com.google.android.play.core.integrity.StandardIntegrityManager.StandardIntegrityTokenRequest
 import com.google.android.play.core.integrity.model.StandardIntegrityErrorCode
+import java.io.IOException
+import java.io.InterruptedIOException
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 /** Play Integrity tokens for the calls mobile-api checks (spec 4.5). */
 fun interface IntegrityTokenSource {
     /**
      * Blocks until the token is ready: never call it from the main thread.
-     * Null when no token can be had (old Play Store, no Google Play, no network): the call goes on without it.
+     * Null when no token can be had on this phone (Google Play missing or out of date): the call goes on without it.
+     *
+     * @throws IOException when trying again later may work (no network, Google busy, timeout): the call fails as a
+     * network error, not as a `403` that would tell the user to update Google Play
      */
     fun token(requestHash: String): String?
 }
@@ -39,17 +45,30 @@ class PlayIntegrityTokens(context: Context, private val cloudProjectNumber: Long
     override fun token(requestHash: String): String? =
         try {
             request(providerTask(), requestHash)
-        } catch (e: InterruptedException) {
-            Thread.currentThread().interrupt()
-            null
         } catch (e: Exception) {
             // The provider expires after a while: prepare a new one, once
             if (e.errorCode() == StandardIntegrityErrorCode.INTEGRITY_TOKEN_PROVIDER_INVALID) {
-                runCatching { request(providerTask(renew = true), requestHash) }.getOrNull()
+                try {
+                    request(providerTask(renew = true), requestHash)
+                } catch (retry: Exception) {
+                    failure(retry)
+                }
             } else {
-                null
+                failure(e)
             }
         }
+
+    /** Throws for failures that may go away by trying again later, returns null for the others. */
+    private fun failure(e: Exception): String? {
+        if (e is InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw InterruptedIOException("Play Integrity token request interrupted")
+        }
+        if (e is TimeoutException || e.errorCode() in TRANSIENT_ERRORS) {
+            throw IOException("Play Integrity token not available for now", e)
+        }
+        return null
+    }
 
     /** The provider being prepared or ready. A failed one is prepared again. */
     private fun providerTask(renew: Boolean = false): Task<StandardIntegrityTokenProvider> = synchronized(lock) {
@@ -74,5 +93,14 @@ class PlayIntegrityTokens(context: Context, private val cloudProjectNumber: Long
     private companion object {
         const val PREPARE_TIMEOUT_SECONDS = 15L
         const val REQUEST_TIMEOUT_SECONDS = 10L
+
+        /** Errors Google documents as worth retrying. The others (Play missing or too old...) will not go away. */
+        val TRANSIENT_ERRORS = setOf(
+            StandardIntegrityErrorCode.NETWORK_ERROR,
+            StandardIntegrityErrorCode.TOO_MANY_REQUESTS,
+            StandardIntegrityErrorCode.GOOGLE_SERVER_UNAVAILABLE,
+            StandardIntegrityErrorCode.CLIENT_TRANSIENT_ERROR,
+            StandardIntegrityErrorCode.INTERNAL_ERROR,
+        )
     }
 }

@@ -2,7 +2,10 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using mobile_api.Services;
+using Azure;
+using Azure.Data.Tables;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Azure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -96,6 +99,52 @@ public class PlayIntegrityTests
 		var result = await new PlayIntegrity(decoder.Object, NullLogger<PlayIntegrity>.Instance)
 			.CheckAsync(Request(token: null), Route, CancellationToken.None);
 		AssertStatus(StatusCodes.Status403Forbidden, result);
+	}
+
+	[Theory]
+	[InlineData("not a token")]
+	[InlineData("<script>")]
+	[InlineData("abc\u00e9")]
+	public async Task RejectsMalformedTokenWithoutCallingGoogle(string token)
+	{
+		var decoder = new Mock<IPlayIntegrityDecoder>(MockBehavior.Strict);
+		var result = await new PlayIntegrity(decoder.Object, NullLogger<PlayIntegrity>.Instance)
+			.CheckAsync(Request(token: token), Route, CancellationToken.None);
+		AssertStatus(StatusCodes.Status403Forbidden, result);
+	}
+
+	[Fact]
+	public async Task RejectsOversizedTokenWithoutCallingGoogle()
+	{
+		var decoder = new Mock<IPlayIntegrityDecoder>(MockBehavior.Strict);
+		var result = await new PlayIntegrity(decoder.Object, NullLogger<PlayIntegrity>.Instance)
+			.CheckAsync(Request(token: new string('a', PlayIntegrity.MaxTokenLength + 1)), Route, CancellationToken.None);
+		AssertStatus(StatusCodes.Status403Forbidden, result);
+	}
+
+	[Theory]
+	[InlineData("eyJhbGciOiJBMjU2S1ciLCJlbmMiOiJBMjU2R0NNIn0.abc_DEF-123.xyz")]
+	[InlineData("AbC+/0123==")]
+	public void AcceptsBase64LikeTokens(string token) => Assert.True(PlayIntegrity.IsWellFormed(token));
+
+	[Fact]
+	public async Task DecoderStopsCallingGoogleOnceTheHourlyCapIsReached()
+	{
+		var rateLimitTable = new Mock<TableClient>();
+		var full = new Mock<NullableResponse<Frosto.Entities.RateLimitEntity>>();
+		full.SetupGet(r => r.HasValue).Returns(true);
+		full.SetupGet(r => r.Value).Returns(new Frosto.Entities.RateLimitEntity { count = AppSettings.PlayIntegrityDecodesPerHour });
+		rateLimitTable
+			.Setup(t => t.GetEntityIfExistsAsync<Frosto.Entities.RateLimitEntity>(
+				GooglePlayIntegrityDecoder.DecodeKey, It.IsAny<string>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+			.ReturnsAsync(full.Object);
+		var tables = new Mock<IAzureClientFactory<TableClient>>();
+		tables.Setup(f => f.CreateClient("ratelimitTableClient")).Returns(rateLimitTable.Object);
+		var http = new Mock<IHttpClientFactory>(MockBehavior.Strict);
+
+		var decoder = new GooglePlayIntegrityDecoder(http.Object, new RateLimiter(tables.Object));
+
+		await Assert.ThrowsAsync<InvalidOperationException>(() => decoder.DecodeAsync("token", CancellationToken.None));
 	}
 
 	[Fact]

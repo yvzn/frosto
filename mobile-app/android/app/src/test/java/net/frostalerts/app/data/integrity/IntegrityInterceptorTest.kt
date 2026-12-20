@@ -1,5 +1,6 @@
 package net.frostalerts.app.data.integrity
 
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 import net.frostalerts.app.data.api.IntegrityChecked
 import okhttp3.Call
@@ -48,6 +49,11 @@ class IntegrityInterceptorTest {
         val chain = FakeChain(request(Api::checked.name))
         IntegrityInterceptor({ null }, "/api/").intercept(chain)
         assertNull(chain.sent!!.header(IntegrityInterceptor.HEADER))
+    }
+
+    @Test(expected = IOException::class)
+    fun `call fails as a network error when a token may be had later`() {
+        IntegrityInterceptor({ throw IOException("busy") }, "/api/").intercept(FakeChain(request(Api::checked.name)))
     }
 
     @Test

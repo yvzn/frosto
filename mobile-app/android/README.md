@@ -135,8 +135,9 @@ adds a Play Integrity token in `X-Play-Integrity-Token`, bound to the route and 
   (*Test and release > App integrity*). It is not a secret. Optional for debug builds, required for release builds:
   the build fails without it. The pipeline passes it from the variable group ([Pipeline](#pipeline)).
 - The token provider is prepared at launch (`PlayIntegrityTokens.prepare`), since that takes a few seconds. When no
-  token can be had (Google Play missing or out of date), the call goes on without one; if `mobile-api` checks tokens,
-  it answers `403` and the app asks the user to update the app and Google Play services.
+  token can be had on the phone (Google Play missing or out of date), the call goes on without one; if `mobile-api`
+  checks tokens, it answers `403` and the app asks the user to update the app and Google Play services. When a token
+  may be had later (no network, Google busy, timeout), the call fails as a network error instead.
 - To test it: install a release build from a Play testing track. A release build installed another way (`adb
   install`, an AAB converted locally) is not recognized by Play and gets `403`. Against the local backend, see
   *Play Integrity* in [`../../apphost/README.md`](../../apphost/README.md#play-integrity).

@@ -39,9 +39,14 @@ public class PlayIntegrity(IPlayIntegrityDecoder decoder, ILogger<PlayIntegrity>
 		}
 
 		var token = request.Headers[HeaderName].ToString().Trim();
-		if (token.Length is 0 or > MaxTokenLength)
+		if (token.Length == 0)
 		{
 			return Reject(Verdict.MissingToken);
+		}
+		// Not worth a call to Google, which counts against the daily quota
+		if (!IsWellFormed(token))
+		{
+			return Reject(Verdict.MalformedToken);
 		}
 
 		var body = await ReadBodyAsync(request, cancellationToken);
@@ -57,7 +62,8 @@ public class PlayIntegrity(IPlayIntegrityDecoder decoder, ILogger<PlayIntegrity>
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
 		{
-			// Missing key, Google unreachable or refusing our credentials: fail closed, the app can try again later
+			// Missing key, hourly cap reached, Google unreachable or refusing our credentials: fail closed, the app can
+			// try again later
 			logger.LogError(ex, "Play Integrity token not decoded");
 			return Problem.Result(StatusCodes.Status503ServiceUnavailable, "Service unavailable");
 		}
@@ -86,6 +92,11 @@ public class PlayIntegrity(IPlayIntegrityDecoder decoder, ILogger<PlayIntegrity>
 		sha.AppendData(body);
 		return Convert.ToHexStringLower(sha.GetHashAndReset());
 	}
+
+	/// <summary>Tokens are base64 or base64url text, possibly in dot-separated parts.</summary>
+	internal static bool IsWellFormed(string token)
+		=> token.Length <= MaxTokenLength
+			&& token.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.' or '=' or '+' or '/');
 
 	/// <summary>Checks the decoded verdict (<c>tokenPayloadExternal</c>).</summary>
 	internal static Verdict Evaluate(JsonElement payload, string packageName, string requestHash, DateTimeOffset now)
@@ -169,6 +180,7 @@ public class PlayIntegrity(IPlayIntegrityDecoder decoder, ILogger<PlayIntegrity>
 	{
 		Accepted,
 		MissingToken,
+		MalformedToken,
 		InvalidToken,
 		WrongPackage,
 		WrongRequestHash,
@@ -187,19 +199,28 @@ public interface IPlayIntegrityDecoder
 /// <summary>
 /// Decodes tokens with Google (<c>decodeIntegrityToken</c>), with the service account of <see cref="PlayIntegrityKey"/>.
 /// The key is read on first use: a missing key only breaks the checked endpoints, and only when the check is on.
+/// Calls are capped per hour (<c>PLAY_INTEGRITY_DECODES_PER_HOUR</c>), below the daily quota of the Play Integrity API:
+/// a flood of junk tokens from many IPs then blocks the checked endpoints for an hour, not for the rest of the day.
 /// </summary>
-internal sealed class GooglePlayIntegrityDecoder(IHttpClientFactory httpClientFactory) : IPlayIntegrityDecoder
+internal sealed class GooglePlayIntegrityDecoder(IHttpClientFactory httpClientFactory, RateLimiter rateLimiter) : IPlayIntegrityDecoder
 {
 	public const string DefaultApiUrl = "https://playintegrity.googleapis.com";
 	private const string Scope = "https://www.googleapis.com/auth/playintegrity";
+	internal const string DecodeKey = "playintegrity:decode";
 
+	// PublicationOnly: a failure (key missing, or not resolved yet at cold start) is not cached, the next call tries again
 	private readonly Lazy<ITokenAccess> credential = new(() =>
 		CredentialFactory.FromJson<ServiceAccountCredential>(PlayIntegrityKey.FromEnvironment())
 			.ToGoogleCredential()
-			.CreateScoped(Scope));
+			.CreateScoped(Scope), LazyThreadSafetyMode.PublicationOnly);
 
 	public async Task<JsonElement?> DecodeAsync(string token, CancellationToken cancellationToken)
 	{
+		if (await rateLimiter.HitAsync(DecodeKey, AppSettings.PlayIntegrityDecodesPerHour, cancellationToken) is not null)
+		{
+			throw new InvalidOperationException("Hourly cap of Play Integrity decode calls reached");
+		}
+
 		var baseUrl = string.IsNullOrWhiteSpace(AppSettings.PlayIntegrityApiUrl) ? DefaultApiUrl : AppSettings.PlayIntegrityApiUrl.TrimEnd('/');
 		var packageName = Uri.EscapeDataString(AppSettings.PlayIntegrityPackageName);
 		using var request = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/v1/{packageName}:decodeIntegrityToken")

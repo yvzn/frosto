@@ -9,7 +9,8 @@ import retrofit2.Invocation
 
 /**
  * Adds a Play Integrity token to [IntegrityChecked] calls (spec 4.5), bound to the request by [requestHash]: the route
- * and the exact body bytes sent. Without a token the call goes on: mobile-api decides whether it needs one.
+ * and the exact body bytes sent. Without a token the call goes on: mobile-api decides whether it needs one. When a
+ * token may be had later, the call fails with the [java.io.IOException] of [IntegrityTokenSource.token]: a network error.
  * Never logs the token.
  *
  * @param tokens null in debug builds: no token is sent
