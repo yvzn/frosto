@@ -189,6 +189,14 @@ public class Auth
 			lastSeen = now,
 		}, TableUpdateMode.Replace, cancellationToken);
 
+		// DELETE /me from another phone may have set the marker since the check: it writes the marker before
+		// deleting the devices, so either it deletes this device, or this second check sees the marker
+		if (await IsDeletionPendingAsync(email, cancellationToken))
+		{
+			await deviceEntities.DeleteEntityAsync(email, installId, ETag.All, cancellationToken);
+			return Problem.DeletionPending();
+		}
+
 		await RemoveInstallFromOtherEmailsAsync(email, installId, cancellationToken);
 		await EnsureAppUserAsync(email, now, cancellationToken);
 

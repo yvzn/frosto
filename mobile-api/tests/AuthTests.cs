@@ -186,6 +186,26 @@ public class AuthVerifyTests
 	}
 
 	[Fact]
+	public async Task RemovesTheDeviceWhenTheDeletionIsRequestedDuringSignIn()
+	{
+		var marked = new Frosto.Entities.AppUserEntity
+		{
+			PartitionKey = Email,
+			RowKey = Frosto.Entities.AppUserEntity.RowKeyValue,
+			deletionRequestedAt = DateTimeOffset.UtcNow,
+		};
+		// No marker at the first check, marker at the second one
+		var sut = CreateSut(appUser: null, appUserAfterUpsert: marked);
+
+		var result = await sut.VerifyCodeAsync(Email, Code, InstallId, CancellationToken.None);
+
+		Assert.Equal(409, Assert.IsType<Microsoft.AspNetCore.Mvc.ObjectResult>(result).StatusCode);
+		Assert.Single(upsertedDevices);
+		Assert.Equal([(Email, InstallId)], deletedDevices);
+		Assert.Empty(addedAppUsers);
+	}
+
+	[Fact]
 	public async Task AWrongCodeIsRejectedTheSameWayWhenTheDeletionIsPending()
 	{
 		var sut = CreateSut(appUser: new Frosto.Entities.AppUserEntity
@@ -202,7 +222,7 @@ public class AuthVerifyTests
 		Assert.Empty(upsertedDevices);
 	}
 
-	private Auth CreateSut(Frosto.Entities.AppUserEntity? appUser, string? otherInstallEmail = null)
+	private Auth CreateSut(Frosto.Entities.AppUserEntity? appUser, string? otherInstallEmail = null, Frosto.Entities.AppUserEntity? appUserAfterUpsert = null)
 	{
 		var codes = new[]
 		{
@@ -233,8 +253,10 @@ public class AuthVerifyTests
 
 		var appUserTable = new Mock<TableClient>();
 		var found = new Mock<NullableResponse<Frosto.Entities.AppUserEntity>>();
-		found.SetupGet(r => r.HasValue).Returns(appUser is not null);
-		found.SetupGet(r => r.Value).Returns(appUser!);
+		// The row as it is now: appUserAfterUpsert once the device is written, if given
+		Frosto.Entities.AppUserEntity? Current() => appUserAfterUpsert is not null && upsertedDevices.Count > 0 ? appUserAfterUpsert : appUser;
+		found.SetupGet(r => r.HasValue).Returns(() => Current() is not null);
+		found.SetupGet(r => r.Value).Returns(() => Current()!);
 		appUserTable
 			.Setup(t => t.GetEntityIfExistsAsync<Frosto.Entities.AppUserEntity>(Email, Frosto.Entities.AppUserEntity.RowKeyValue, It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
 			.ReturnsAsync(found.Object);

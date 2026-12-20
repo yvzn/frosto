@@ -1,5 +1,6 @@
 package net.frostalerts.app.ui.onboarding
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -112,6 +113,8 @@ fun CodeScreen(viewModel: OnboardingViewModel, onChangeEmail: () -> Unit) {
 /** Sign-in refused because the account deletion is still being processed (spec 3.6). */
 @Composable
 private fun DeletionPendingContent(onChangeEmail: () -> Unit) {
+    // System back too: otherwise the error would stay and show as a generic one on the email screen
+    BackHandler(onBack = onChangeEmail)
     ScreenColumn {
         Text(
             text = stringResource(R.string.deletion_pending_title),
