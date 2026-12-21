@@ -227,7 +227,7 @@ The release build reads the upload key from environment variables, never from th
 - **versionCode**: Play refuses a `versionCode` it has already received. The pipeline passes `Build.BuildId`
   (`-Pfrostalert.versionCode=...`), which grows with every run. Without the property (local builds) it is `1`.
   Release the newest AAB: an older run has a smaller `versionCode`.
-- **versionName** (`0.4.0`, shown to users): change it by hand in `app/build.gradle.kts`.
+- **versionName** (`0.5.0`, shown to users): change it by hand in `app/build.gradle.kts`.
 - **Backend**: the release build uses `frostalert.apiBaseUrl` from `gradle.properties` (see
   [Backend URL](#backend-url)): it must be the production `mobile-api`.
 - **R8 mapping**: the release build is minified. Upload `mapping.txt` from the `android-release-mapping`
