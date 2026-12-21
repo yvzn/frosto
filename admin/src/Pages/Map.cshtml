@@ -22,7 +22,7 @@
 <div class="row my-4">
 	<div class="col-12">
 		<h2>New locations per month</h2>
-		<p class="text-muted">Last 5 years, based on the last edit date of each location.</p>
+		<p class="text-muted">Last 5 years, based on the creation date of each location's first user.</p>
 		<canvas id="locationsPerMonthChart" height="60"></canvas>
 	</div>
 </div>
@@ -59,10 +59,7 @@
 			map.events.add('ready', () => {
 				map.sources.add(source)
 
-				source.importDataFromUrl('/api/location/valid').then(() => {
-					var points = source.toJson()
-					RenderLocationsPerMonthChart(points.features || [], 60)
-				})
+				source.importDataFromUrl('/api/location/valid')
 
 				map.layers.add(layer)
 			})
@@ -94,22 +91,18 @@
 			})
 		}
 
-		function RenderLocationsPerMonthChart(features, months) {
-			var counts = {}
-			features.forEach(f => {
-				var timestamp = f.properties && f.properties.timestamp
-				if (timestamp) {
-					var month = new Date(timestamp).toISOString().slice(0, 7)
-					counts[month] = (counts[month] || 0) + 1
-				}
-			})
-
-			var labels = []
-			var today = new Date()
-			for (var i = months - 1; i >= 0; i--) {
-				var d = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - i, 1))
-				labels.push(d.toISOString().slice(0, 7))
+		async function LoadLocationsPerMonthChart(months) {
+			var response = await fetch('/api/location/stats?months=' + months)
+			if (!response.ok) {
+				console.error('Could not load location stats', response.status)
+				return
 			}
+			var stats = await response.json()
+			RenderLocationsPerMonthChart(stats.newLocationsPerMonth || [])
+		}
+
+		function RenderLocationsPerMonthChart(newLocationsPerMonth) {
+			var labels = newLocationsPerMonth.map(m => m.month)
 
 			new Chart(document.getElementById('locationsPerMonthChart'), {
 				type: 'bar',
@@ -117,7 +110,7 @@
 					labels: labels,
 					datasets: [{
 						label: 'New locations per month',
-						data: labels.map(l => counts[l] || 0),
+						data: newLocationsPerMonth.map(m => m.count),
 						backgroundColor: 'rgba(33, 158, 188, 0.6)',
 						borderColor: 'rgba(33, 158, 188, 1)',
 						borderWidth: 1
@@ -131,5 +124,6 @@
 		}
 
 		addEventListener('load', InitMap)
+		addEventListener('load', () => LoadLocationsPerMonthChart(60))
 	</script>
 }
