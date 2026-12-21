@@ -70,6 +70,7 @@ aspire secret set Parameters:smtp-password "..."
 | `scaleway-api-url`, `scaleway-project-id` | | batch, mobile-api | `SCALEWAY_API_URL`, `SCALEWAY_PROJECT_ID` |
 | `scaleway-api-key` | yes | batch, mobile-api | `SCALEWAY_API_KEY` |
 | `fcm-service-account-key` | yes | batch, admin | `FCM_SERVICE_ACCOUNT_KEY` (base64-encoded JSON key) |
+| `play-integrity-service-account-key` | yes | mobile-api, only with `PLAY_INTEGRITY_ENABLED=true` | `PLAY_INTEGRITY_SERVICE_ACCOUNT_KEY` (base64-encoded JSON key) |
 | `azure-maps-connection-string` | yes | admin | `ConnectionStrings__AzureMaps` |
 | `admin-smtp-connection-string` | yes | admin | `ConnectionStrings__Smtp` |
 
@@ -126,6 +127,23 @@ by SMTP fails (admin shows "SMTP configuration is missing").
 
   The key is a secret: keep the file outside the repository, and delete it once the parameter is set. The app must be
   built against the local `mobile-api` (see [`mobile-app/android`](../mobile-app/android/README.md#local-backend)).
+
+### Play Integrity
+
+`mobile-api` accepts `/auth/code`, `/auth/verify` and `/me/signup` only from the genuine app, checked with the Play
+Integrity API (spec 4.5). Debug builds of the app cannot pass the check, so the AppHost turns it off by default
+(`PLAY_INTEGRITY_ENABLED=false`). Set the same variable to `true` before `aspire run` to turn it on.
+
+To test it, install a release build from a Play testing track, built against the local `mobile-api`, and set the key of
+the service account that decodes the tokens. Google Cloud console > *IAM & Admin > Service accounts* > the account >
+*Keys > Add key > JSON*, then, with the path of the downloaded file:
+
+```powershell
+aspire secret set Parameters:play-integrity-service-account-key ([Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\keys\play-integrity.json")))
+$env:PLAY_INTEGRITY_ENABLED = 'true'; aspire run
+```
+
+The key is a secret: keep the file outside the repository, and delete it once the parameter is set.
 
 ### SMTP mock: development certificate
 

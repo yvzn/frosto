@@ -73,15 +73,20 @@ data class Forecast(
 /** Version of mobile-api these models match (spec 4.7). In the code, not in the build config: it changes with the models. */
 private const val V1 = "v1"
 
-/** mobile-api endpoints (spec 4.2). Authenticated calls get their bearer token from [AuthInterceptor]. */
+/**
+ * mobile-api endpoints (spec 4.2). Authenticated calls get their bearer token from [AuthInterceptor],
+ * integrity-checked calls their Play Integrity token from `IntegrityInterceptor`.
+ */
 interface MobileApi {
     @GET("$V1/healthz")
     suspend fun health(): Response<Unit>
 
     @POST("$V1/auth/code")
+    @IntegrityChecked
     suspend fun requestCode(@Body body: AuthCodeRequest): Response<Unit>
 
     @POST("$V1/auth/verify")
+    @IntegrityChecked
     suspend fun verify(@Body body: AuthVerifyRequest): Response<AuthVerifyResponse>
 
     @PUT("$V1/me/device")
@@ -107,6 +112,7 @@ interface MobileApi {
 
     @POST("$V1/me/signup")
     @Authenticated
+    @IntegrityChecked
     suspend fun signUp(@Body body: SignUpRequest): Response<SignUpResponse>
 }
 
@@ -114,3 +120,8 @@ interface MobileApi {
 @Target(AnnotationTarget.FUNCTION)
 @Retention(AnnotationRetention.RUNTIME)
 annotation class Authenticated
+
+/** Marks calls that send a Play Integrity token: mobile-api accepts them only from the genuine app (spec 4.5). */
+@Target(AnnotationTarget.FUNCTION)
+@Retention(AnnotationRetention.RUNTIME)
+annotation class IntegrityChecked

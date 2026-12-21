@@ -7,6 +7,11 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Optional for debug builds, required for release builds (checked below)
+val cloudProjectNumber = providers.gradleProperty("frostalert.cloudProjectNumber").orNull?.let {
+    requireNotNull(it.toLongOrNull()?.takeIf { number -> number > 0 }) { "frostalert.cloudProjectNumber must be a positive number" }
+}
+
 android {
     namespace = "net.frostalerts.app"
     compileSdk = 37
@@ -22,6 +27,10 @@ android {
         val apiBaseUrl = providers.gradleProperty("frostalert.apiBaseUrl").get()
         require(apiBaseUrl.endsWith("/")) { "frostalert.apiBaseUrl must end with /" }
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+
+        // Google Cloud project linked to the app in Play Console, for Play Integrity (spec 4.5). Not a secret.
+        // Release builds only: debug builds do not send integrity tokens (README, Play Integrity)
+        buildConfigField("long", "CLOUD_PROJECT_NUMBER", "${cloudProjectNumber ?: 0L}L")
     }
 
     // Upload key for Google Play (Play App Signing re-signs with the app key). Read from environment variables,
@@ -68,6 +77,14 @@ android {
     }
 }
 
+// A release build without the project number would be refused by mobile-api once Play Integrity is on
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    val hasCloudProjectNumber = cloudProjectNumber != null
+    doFirst {
+        require(hasCloudProjectNumber) { "Release builds need -Pfrostalert.cloudProjectNumber (README, Play Integrity)" }
+    }
+}
+
 googleServices {
     // Without google-services.json the app still builds and runs, but without push (README, Push notifications)
     missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN
@@ -92,6 +109,8 @@ dependencies {
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
+
+    implementation(libs.play.integrity)
 
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)

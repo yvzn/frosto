@@ -79,7 +79,8 @@ Run `./gradlew installDebug` without the property again to go back to the defaul
 
 | Path | What |
 |---|---|
-| `app/src/main/java/net/frostalerts/app/data/api/` | Retrofit interface of `mobile-api`, error mapping (`400`, `401`, `410`, `429` + `Retry-After`) |
+| `app/src/main/java/net/frostalerts/app/data/api/` | Retrofit interface of `mobile-api`, error mapping (`400`, `401`, `403`, `409`, `410`, `429` + `Retry-After`) |
+| `app/src/main/java/net/frostalerts/app/data/integrity/` | Play Integrity tokens for the checked calls, release builds only (see [Play Integrity](#play-integrity)) |
 | `app/src/main/java/net/frostalerts/app/data/session/` | device session: email, device token encrypted with an Android Keystore key, `installId` |
 | `app/src/main/java/net/frostalerts/app/data/` | sign-in calls (`AuthRepository`), locations and forecasts (`LocationsRepository`), alert rule and temperature format (`Temperature.kt`), early start of the backend (`BackendWarmUp`), email and code validation, language sent to the backend |
 | `app/src/main/java/net/frostalerts/app/push/` | Firebase registration, refresh (WorkManager), notification channels and display |
@@ -121,6 +122,25 @@ To receive a push on a test phone or an emulator with Google Play, see *Push not
 ```bash
 adb shell am start -n net.frostalerts.app.debug/net.frostalerts.app.MainActivity --es locationId <location RowKey>
 ```
+
+## Play Integrity
+
+`mobile-api` accepts `POST /auth/code`, `POST /auth/verify` and `POST /me/signup` only from the genuine app (spec
+4.5). These calls are marked `@IntegrityChecked` in `data/api/MobileApi.kt`; `data/integrity/IntegrityInterceptor.kt`
+adds a Play Integrity token in `X-Play-Integrity-Token`, bound to the route and the exact body bytes sent.
+
+- **Release builds only.** Play does not know the debug package (`.debug`), so debug builds send no token. They work
+  against a `mobile-api` that does not check tokens: the local one, by default.
+- **`frostalert.cloudProjectNumber`**: number of the Google Cloud project linked to the app in the Play Console
+  (*Test and release > App integrity*). It is not a secret. Optional for debug builds, required for release builds:
+  the build fails without it. The pipeline passes it from the variable group ([Pipeline](#pipeline)).
+- The token provider is prepared at launch (`PlayIntegrityTokens.prepare`), since that takes a few seconds. When no
+  token can be had on the phone (Google Play missing or out of date), the call goes on without one; if `mobile-api`
+  checks tokens, it answers `403` and the app asks the user to update the app and Google Play services. When a token
+  may be had later (no network, Google busy, timeout), the call fails as a network error instead.
+- To test it: install a release build from a Play testing track. A release build installed another way (`adb
+  install`, an AAB converted locally) is not recognized by Play and gets `403`. Against the local backend, see
+  *Play Integrity* in [`../../apphost/README.md`](../../apphost/README.md#play-integrity).
 
 ## Language
 
@@ -192,6 +212,7 @@ The release build reads the upload key from environment variables, never from th
    | `androidKeystorePassword` | yes | keystore password |
    | `androidKeyAlias` | no | `upload` (the `-alias` of step 1) |
    | `androidKeyPassword` | yes | key password (the keystore password, unless another one was given to `keytool`) |
+   | `cloudProjectNumber` | no | Google Cloud project number for Play Integrity (see [Play Integrity](#play-integrity)) |
 
 4. **Create the app in the Play Console** (application id `net.frostalerts.app`) and complete the *App content*
    forms Play asks for before the first release (privacy policy, data safety, target audience, content rating).
@@ -227,5 +248,5 @@ $env:ANDROID_KEYSTORE_PATH = "C:\keys\frostalert-upload.jks"
 $env:ANDROID_KEY_ALIAS = "upload"
 $env:ANDROID_KEYSTORE_PASSWORD = Read-Host "Keystore password"
 $env:ANDROID_KEY_PASSWORD = Read-Host "Key password"
-.\gradlew bundleRelease
+.\gradlew bundleRelease "-Pfrostalert.cloudProjectNumber=<project number>"
 ```

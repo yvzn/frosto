@@ -64,6 +64,8 @@ var host = new HostBuilder()
 		services.AddSingleton<RateLimiter>();
 		services.AddSingleton<CodeMailer>();
 		services.AddSingleton<LocationFinder>();
+		services.AddSingleton<IPlayIntegrityDecoder, GooglePlayIntegrityDecoder>();
+		services.AddSingleton<PlayIntegrity>();
 	})
 	.ConfigureLogging(logging =>
 	{

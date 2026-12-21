@@ -50,6 +50,6 @@ class MainActivity : AppCompatActivity() {
     /** At launch, and when the user comes back (from their emails with the code, for example). */
     override fun onStart() {
         super.onStart()
-        (application as FrostAlertApplication).container.backend.wakeUp()
+        (application as FrostAlertApplication).container.warmUp()
     }
 }

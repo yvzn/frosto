@@ -3,6 +3,9 @@ package net.frostalerts.app.data.api
 import java.util.concurrent.TimeUnit
 import kotlinx.serialization.json.Json
 import net.frostalerts.app.BuildConfig
+import net.frostalerts.app.data.integrity.IntegrityInterceptor
+import net.frostalerts.app.data.integrity.IntegrityTokenSource
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -17,11 +20,13 @@ object ApiClient {
         explicitNulls = false
     }
 
-    fun create(tokenProvider: () -> String?, onUnauthorized: () -> Unit): MobileApi {
+    /** @param integrityTokens null when the build sends no Play Integrity tokens (debug builds) */
+    fun create(tokenProvider: () -> String?, onUnauthorized: () -> Unit, integrityTokens: IntegrityTokenSource?): MobileApi {
         val client = OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .addInterceptor(AuthInterceptor(tokenProvider, onUnauthorized))
+            .addInterceptor(IntegrityInterceptor(integrityTokens, BuildConfig.API_BASE_URL.toHttpUrl().encodedPath))
             .build()
 
         return Retrofit.Builder()

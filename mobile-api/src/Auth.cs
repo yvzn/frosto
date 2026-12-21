@@ -15,18 +15,22 @@ namespace mobile_api;
 public class Auth
 {
 	private const int MaxEmailLength = 254;
+	private const string CodeRoute = ApiRoutes.V1 + "auth/code";
+	private const string VerifyRoute = ApiRoutes.V1 + "auth/verify";
 
 	private readonly TableClient authCodeEntities;
 	private readonly TableClient deviceEntities;
 	private readonly TableClient appUserEntities;
 	private readonly RateLimiter rateLimiter;
 	private readonly CodeMailer codeMailer;
+	private readonly PlayIntegrity playIntegrity;
 	private readonly ILogger<Auth> logger;
 
 	public Auth(
 		IAzureClientFactory<TableClient> azureClientFactory,
 		RateLimiter rateLimiter,
 		CodeMailer codeMailer,
+		PlayIntegrity playIntegrity,
 		ILogger<Auth> logger)
 	{
 		authCodeEntities = azureClientFactory.CreateClient($"{TableNames.AuthCode}TableClient");
@@ -34,19 +38,25 @@ public class Auth
 		appUserEntities = azureClientFactory.CreateClient($"{TableNames.AppUser}TableClient");
 		this.rateLimiter = rateLimiter;
 		this.codeMailer = codeMailer;
+		this.playIntegrity = playIntegrity;
 		this.logger = logger;
 	}
 
 	/// <summary>Sends a 6-digit code by email. Always 202, so it cannot tell whether an email is subscribed.</summary>
 	[Function("AuthCode")]
 	public async Task<IActionResult> CodeAsync(
-		[HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = ApiRoutes.V1 + "auth/code")]
+		[HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = CodeRoute)]
 		HttpRequest request,
 		CancellationToken cancellationToken)
 	{
 		if (await HitIpLimitAsync(request, cancellationToken) is { } ipLimited)
 		{
 			return ipLimited;
+		}
+
+		if (await playIntegrity.CheckAsync(request, CodeRoute, cancellationToken) is { } rejected)
+		{
+			return rejected;
 		}
 
 		var body = await ReadBodyAsync<AuthCodeRequest>(request, cancellationToken);
@@ -94,13 +104,18 @@ public class Auth
 	/// <summary>Checks the code and returns a new device token for (email, installId).</summary>
 	[Function("AuthVerify")]
 	public async Task<IActionResult> VerifyAsync(
-		[HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = ApiRoutes.V1 + "auth/verify")]
+		[HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = VerifyRoute)]
 		HttpRequest request,
 		CancellationToken cancellationToken)
 	{
 		if (await HitIpLimitAsync(request, cancellationToken) is { } ipLimited)
 		{
 			return ipLimited;
+		}
+
+		if (await playIntegrity.CheckAsync(request, VerifyRoute, cancellationToken) is { } rejected)
+		{
+			return rejected;
 		}
 
 		var body = await ReadBodyAsync<AuthVerifyRequest>(request, cancellationToken);

@@ -18,6 +18,7 @@ import net.frostalerts.app.data.api.ApiResult
 import net.frostalerts.app.data.api.call
 import net.frostalerts.app.data.langOf
 import net.frostalerts.app.data.api.ApiError
+import net.frostalerts.app.data.integrity.PlayIntegrityTokens
 import net.frostalerts.app.data.session.SessionState
 import net.frostalerts.app.data.session.SessionStore
 import net.frostalerts.app.data.session.SignOutReason
@@ -42,9 +43,17 @@ class AppContainer(private val app: Application) {
 
     val session = SessionStore(app, appScope)
 
+    /** Release builds only (spec 4.5): Play does not know the debug package. */
+    private val integrity = if (!BuildConfig.DEBUG && BuildConfig.CLOUD_PROJECT_NUMBER > 0) {
+        PlayIntegrityTokens(app, BuildConfig.CLOUD_PROJECT_NUMBER)
+    } else {
+        null
+    }
+
     private val api = ApiClient.create(
         tokenProvider = session::currentToken,
         onUnauthorized = ::onSessionRejected,
+        integrityTokens = integrity,
     )
 
     val auth = AuthRepository(api, session, currentLang = { langOf(currentLocale()) })
@@ -69,6 +78,12 @@ class AppContainer(private val app: Application) {
         pushId = pushInstallation::register,
         lang = { session.displayedLang() ?: langOf(currentLocale()) },
     )
+
+    /** At launch and when the user comes back: starts what the first calls would otherwise wait for. */
+    fun warmUp() {
+        backend.wakeUp()
+        integrity?.prepare()
+    }
 
     /** When the signed-in part of the app is shown: after sign-in, at launch, and when the language changes. */
     fun registerDevice() {
