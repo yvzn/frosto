@@ -19,7 +19,7 @@ Run from `mobile-app/android`:
 
 ```bash
 ./gradlew assembleDebug       # build app/build/outputs/apk/debug/app-debug.apk
-./gradlew installDebug        # build and install on the running emulator or connected phone
+./gradlew installDebug        # build and install on every connected phone and running emulator (see Local backend)
 ./gradlew testDebugUnitTest   # unit tests
 ./gradlew lintDebug           # Android lint, report in app/build/reports/
 ./gradlew bundleRelease       # release AAB in app/build/outputs/bundle/release/ (signed when the upload key is set, see Pipeline)
@@ -59,6 +59,31 @@ The Aspire AppHost ([`../../apphost`](../../apphost/README.md)) runs `mobile-api
 start-on-demand (it would send real code emails), except with `MOCKS=scaleway` (or `MOCKS=all`): it then starts
 automatically and code emails land in the mock inbox (`http://localhost:7090/`).
 
+**Phone or emulator.** Use a physical phone when `adb devices` lists one: it is faster than the emulator and
+needs no change to the app. Keep the emulator for the review screenshots
+([`../ux-review/`](../ux-review/README.md)): they are taken on a 720 × 1280, 320 dpi emulator, and a personal
+phone's status bar can show private notifications.
+
+#### Physical phone (preferred)
+
+`adb reverse` makes the phone's `localhost:7074` reach port 7074 on the host machine, over USB. Repeat it for any
+other host port the app must reach, and again after reconnecting the phone:
+
+```bash
+adb reverse tcp:7074 tcp:7074
+./gradlew installDebug -Pfrostalert.apiBaseUrl=http://localhost:7074/api/
+```
+
+```powershell
+adb reverse tcp:7074 tcp:7074
+.\gradlew installDebug "-Pfrostalert.apiBaseUrl=http://localhost:7074/api/"
+```
+
+`adb reverse --remove-all` undoes it. `adb shell pm clear net.frostalerts.app.debug` resets the app (session,
+"permission already asked" flag) without reinstalling it.
+
+#### Emulator (final screenshots)
+
 The emulator reaches the host machine at `10.0.2.2`:
 
 ```bash
@@ -68,6 +93,23 @@ The emulator reaches the host machine at `10.0.2.2`:
 ```powershell
 .\gradlew installDebug "-Pfrostalert.apiBaseUrl=http://10.0.2.2:7074/api/"
 ```
+
+#### Phone and emulator both connected
+
+`installDebug` installs on **every** connected device. To target one, set `ANDROID_SERIAL` to its serial from
+`adb devices` (for example `emulator-5554`), for Gradle and `adb` alike:
+
+```bash
+ANDROID_SERIAL=emulator-5554 ./gradlew installDebug -Pfrostalert.apiBaseUrl=http://10.0.2.2:7074/api/
+```
+
+```powershell
+$env:ANDROID_SERIAL = "emulator-5554"
+.\gradlew installDebug "-Pfrostalert.apiBaseUrl=http://10.0.2.2:7074/api/"
+```
+
+An app built for `10.0.2.2` cannot reach the backend from a phone, and one built for `localhost` cannot from the
+emulator (unless `adb reverse` is also run on the emulator).
 
 Android blocks plain `http` by default. Debug builds allow it for `10.0.2.2` and `localhost` only
 ([`app/src/debug/res/xml/network_security_config.xml`](app/src/debug/res/xml/network_security_config.xml),
