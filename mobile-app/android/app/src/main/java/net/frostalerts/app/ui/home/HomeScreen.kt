@@ -1,22 +1,18 @@
 package net.frostalerts.app.ui.home
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,9 +36,15 @@ import net.frostalerts.app.data.api.LocationSummary
 import net.frostalerts.app.data.api.PendingSignUp
 import net.frostalerts.app.data.isAlert
 import net.frostalerts.app.push.Notifications
-import net.frostalerts.app.ui.common.BrandEmblem
+import net.frostalerts.app.ui.common.AppCard
+import net.frostalerts.app.ui.common.AppPrimaryButton
+import net.frostalerts.app.ui.common.AppSecondaryButton
+import net.frostalerts.app.ui.common.AppTopBar
+import net.frostalerts.app.ui.common.Illustration
 import net.frostalerts.app.ui.common.errorMessage
 import net.frostalerts.app.ui.theme.FrostAlertTheme
+import net.frostalerts.app.ui.theme.frostColors
+import net.frostalerts.app.ui.theme.lead
 
 /** Days shown for each location of the list; the detail screen shows all of them. */
 private const val NEXT_NIGHTS = 3
@@ -60,8 +62,8 @@ fun HomeScreen(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.home_title), Modifier.semantics { heading() }) },
+            AppTopBar(
+                title = stringResource(R.string.home_title),
                 actions = {
                     IconButton(onClick = onOpenSettings) {
                         Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings_title))
@@ -75,7 +77,7 @@ fun HomeScreen(
             if (!alertsEnabled) item { NotificationsDisabledBanner() }
             when (val content = state.content) {
                 HomeContent.Loading -> item { LoadingIndicator() }
-                is HomeContent.Failed -> item { ErrorWithRetry(errorMessage(content.error), onRefresh) }
+                is HomeContent.Failed -> item { LoadFailed(errorMessage(content.error), onRefresh) }
                 is HomeContent.Locations -> locations(content, onOpenLocation)
                 is HomeContent.Pending -> pending(content)
                 HomeContent.NoLocation -> item { NoLocation(email, onSignUp) }
@@ -99,18 +101,21 @@ private fun frostAlertsEnabled(): Boolean {
 @Composable
 private fun NotificationsDisabledBanner() {
     val context = LocalContext.current
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        ),
+    val colors = MaterialTheme.frostColors
+    // Bootstrap `.alert-warning`: a setting to check, not an error
+    AppCard(
+        containerColor = colors.warningContainer,
+        contentColor = colors.onWarningContainer,
+        borderColor = colors.warningBorder,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.notifications_disabled), style = MaterialTheme.typography.bodyLarge)
-            Button(onClick = { context.startActivity(Notifications.settingsIntent(context)) }) {
-                Text(stringResource(R.string.notifications_open_settings))
-            }
+            AppSecondaryButton(
+                text = stringResource(R.string.notifications_open_settings),
+                onClick = { context.startActivity(Notifications.settingsIntent(context)) },
+                color = colors.onWarningContainer,
+            )
         }
     }
 }
@@ -123,8 +128,10 @@ private fun LazyListScope.locations(content: HomeContent.Locations, onOpenLocati
         item {
             Text(
                 text = stringResource(R.string.pending_section),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.semantics { heading() },
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .semantics { heading() },
             )
         }
         items(content.pending) { PendingCard(it) }
@@ -135,10 +142,14 @@ private fun LazyListScope.locations(content: HomeContent.Locations, onOpenLocati
 @Composable
 private fun LocationCard(item: LocationItem, onClick: () -> Unit) {
     val location = item.location
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    AppCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(placeName(location.city, location.country), style = MaterialTheme.typography.titleLarge)
-            Text(thresholdText(location), style = MaterialTheme.typography.bodyMedium)
+            Text(placeName(location.city, location.country), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = thresholdText(location),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
             when (val forecast = item.forecast) {
                 ForecastState.Loading -> LoadingIndicator()
@@ -152,7 +163,7 @@ private fun LocationCard(item: LocationItem, onClick: () -> Unit) {
                     Text(
                         text = if (firstAlert == null) stringResource(R.string.forecast_no_alert)
                         else stringResource(R.string.forecast_alert_on, dayLabel(firstAlert.date)),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleSmall,
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         forecast.days.take(NEXT_NIGHTS).forEach { ForecastRow(location, it, showMaximum = false) }
@@ -166,6 +177,7 @@ private fun LocationCard(item: LocationItem, onClick: () -> Unit) {
 private fun LazyListScope.pending(content: HomeContent.Pending) {
     item {
         Message(
+            illustration = R.drawable.illustration_season_change,
             title = stringResource(R.string.pending_title),
             body = stringResource(R.string.pending_body),
         )
@@ -175,10 +187,14 @@ private fun LazyListScope.pending(content: HomeContent.Pending) {
 
 @Composable
 private fun PendingCard(signUp: PendingSignUp) {
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    AppCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(placeName(signUp.city, signUp.country), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.pending_status), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                text = stringResource(R.string.pending_status),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -188,17 +204,16 @@ private fun PendingCard(signUp: PendingSignUp) {
 private fun NoLocation(email: String, onSignUp: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Message(
+            illustration = R.drawable.illustration_dashboard,
             title = stringResource(R.string.no_location_title),
             body = stringResource(R.string.no_location_body, email),
         )
-        Button(onClick = onSignUp, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.no_location_sign_up))
-        }
+        AppPrimaryButton(text = stringResource(R.string.no_location_sign_up), onClick = onSignUp)
     }
 }
 
 @Composable
-private fun Message(title: String, body: String) {
+private fun Message(@DrawableRes illustration: Int, title: String, body: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -206,14 +221,19 @@ private fun Message(title: String, body: String) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        BrandEmblem()
+        Illustration(illustration)
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
         )
-        Text(body, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+        Text(
+            text = body,
+            style = MaterialTheme.typography.lead,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -234,7 +254,7 @@ private fun LocationsPreview() {
     FrostAlertTheme {
         HomeScreen(
             state = HomeState(HomeContent.Locations(listOf(paris), listOf(PendingSignUp("Lyon", "France")))),
-            email = "user@example.com",
+            email = "alex@example.com",
             onRefresh = {},
             onOpenLocation = {},
             onSignUp = {},

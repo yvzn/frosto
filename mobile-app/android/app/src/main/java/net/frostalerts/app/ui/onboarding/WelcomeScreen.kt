@@ -4,13 +4,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -22,46 +18,52 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import net.frostalerts.app.R
 import net.frostalerts.app.data.session.SignOutReason
-import net.frostalerts.app.ui.common.BrandEmblem
-import net.frostalerts.app.ui.common.ScreenColumn
+import net.frostalerts.app.ui.common.AppCard
+import net.frostalerts.app.ui.common.AppPrimaryButton
+import net.frostalerts.app.ui.common.FramedScreen
+import net.frostalerts.app.ui.common.Illustration
 import net.frostalerts.app.ui.theme.FrostAlertTheme
+import net.frostalerts.app.ui.theme.frostColors
+import net.frostalerts.app.ui.theme.lead
 
 /** @param signOutReason why the user was signed out, when they did not log out themselves */
 @Composable
 fun WelcomeScreen(signOutReason: SignOutReason? = null, onStart: () -> Unit) {
-    ScreenColumn {
+    FramedScreen(title = stringResource(R.string.app_name)) {
         signOutReason?.let { SignedOutCard(it) }
-        Spacer(Modifier.height(32.dp))
-        BrandEmblem(Modifier.align(Alignment.CenterHorizontally))
+        // Smaller with a message above, so that "Get started" stays in view on a small phone
+        Illustration(
+            id = R.drawable.illustration_hero,
+            maxHeight = if (signOutReason != null) 96.dp else 136.dp,
+            modifier = Modifier.padding(vertical = if (signOutReason != null) 0.dp else 16.dp),
+        )
         Text(
             text = stringResource(R.string.welcome_title),
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.displaySmall,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 16.dp)
                 .semantics { heading() },
         )
         Text(
             text = stringResource(R.string.welcome_body),
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.lead,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(16.dp))
-        Button(onClick = onStart, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.welcome_start))
-        }
+        Spacer(Modifier.height(8.dp))
+        AppPrimaryButton(text = stringResource(R.string.welcome_start), onClick = onStart)
     }
 }
 
+/** Bootstrap `.alert-primary`. */
 @Composable
 private fun SignedOutCard(reason: SignOutReason) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        ),
+    AppCard(
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        borderColor = MaterialTheme.frostColors.infoBorder,
         modifier = Modifier
             .fillMaxWidth()
             .semantics { liveRegion = LiveRegionMode.Polite },

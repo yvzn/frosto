@@ -2,5 +2,6 @@
 <resources>
     <!-- Website primary blue, used for the launcher icon background (spec 6.7) -->
     <color name="brand_blue">#0D6EFD</color>
-    <color name="window_background">#F9F9FF</color>
+    <!-- Bootstrap body background, so there is no other color before Compose draws -->
+    <color name="window_background">#FFFFFF</color>
 </resources>

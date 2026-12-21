@@ -2,6 +2,8 @@
 
 Status: app version 0.4.0, December 2026. Screenshots taken on a small Android 16 phone (720 × 1280, 320 dpi) with **synthetic data** (`alex@example.com`, sample cities).
 
+Screenshots re-taken after the website alignment (dark top bar, Bootstrap colors, type and corners from [`design-tokens.md`](design-tokens.md), unDraw illustrations). The "Things we noticed" below were written before it: those about the illustrations and the red banner are done.
+
 ## What we would like from you
 
 The app works, and every screen and error state below is real. We would like you to look at the screens and tell us how to make them more polished: layout, hierarchy, wording, feedback while something is loading, empty and error states, and consistency between screens. Each section ends with **"Things we noticed"**. These are starting points, not a full list. Questions are welcome too.
@@ -88,7 +90,7 @@ Scenarios:
 Things we noticed:
 
 - With a message on top, the "Get started" button is pushed **below the fold** on a small phone.
-- The illustration is a plain snowflake in a circle. The website uses unDraw illustrations that could be reused.
+- ~~The illustration is a plain snowflake in a circle. The website uses unDraw illustrations that could be reused.~~ Done: the website's hero illustration.
 - The "signed out" messages look like a passive info card. Should they be a dismissible banner, a snackbar, or a dialog?
 
 ## 4. Email
@@ -117,7 +119,7 @@ Scenarios:
 
 Things we noticed:
 
-- While sending, the button just turns grey. There is no spinner or "Sending…" text, and on a slow first call it looks frozen. Only the Delete account screen shows a spinner.
+- While sending, the button just fades. There is no spinner or "Sending…" text, and on a slow first call it looks frozen. Only the Delete account screen shows a spinner.
 - Server errors appear as red text above the button. Field errors use the Material field style. There are two different error styles on one screen.
 - "Read the terms of use" sits apart from the checkbox. A link inside the checkbox label may be clearer.
 - The error text for "Please accept the terms of use" is not aligned with the field error above it.
@@ -162,7 +164,7 @@ Purpose: explain why the app needs notifications before Android shows its own pr
 Scenarios:
 
 - **Allow** → Home.
-- **Not now**, or **Don't allow** in the Android prompt → Home with a red banner (see 7.4). We never ask again from this screen.
+- **Not now**, or **Don't allow** in the Android prompt → Home with a yellow warning banner (see 7.4). We never ask again from this screen.
 - Later, the user can turn notifications on or off in the phone settings. The app checks every time Home or Settings comes back on screen.
 
 Things we noticed:
@@ -236,7 +238,7 @@ Things we noticed:
 
 - The Pending screen does not say how long approval usually takes.
 - The pending card has no date ("sent 2 days ago") and no way to cancel or edit.
-- No location and Pending reuse the same snowflake illustration as Welcome.
+- ~~No location and Pending reuse the same snowflake illustration as Welcome.~~ Done: each has its own unDraw illustration.
 
 ### 7.4 Notifications turned off
 
@@ -374,7 +376,7 @@ The small icon is the snowflake in white. The app icon is the white snowflake on
 | App version too old | "This version of the app no longer works. Update it from Google Play." |
 | Signed out from elsewhere | Welcome + "Your session in the app has ended…" |
 | Account deleted, signing in again too soon | Deletion pending screen |
-| Notifications refused, or frost channel turned off | Red banner on Home, state in Settings |
+| Notifications refused, or frost channel turned off | Yellow warning banner on Home, state in Settings |
 | Location removed while open | Back to the list, no message |
 | Request never approved | Pending forever |
 | Same email on two phones | Both get alerts, each is signed in separately |

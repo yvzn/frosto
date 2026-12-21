@@ -20,9 +20,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -45,6 +43,9 @@ import net.frostalerts.app.data.api.LocationSummary
 import net.frostalerts.app.data.formatTemperature
 import net.frostalerts.app.data.isAlert
 import net.frostalerts.app.data.usesFahrenheit
+import net.frostalerts.app.ui.common.AppLinkButton
+import net.frostalerts.app.ui.common.AppSecondaryButton
+import net.frostalerts.app.ui.common.Illustration
 import net.frostalerts.app.ui.common.errorMessage
 
 /** List with pull to refresh, centered on large screens. */
@@ -115,7 +116,19 @@ internal fun LoadingIndicator() {
 internal fun ErrorWithRetry(message: String, onRetry: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(message, color = MaterialTheme.colorScheme.error)
-        OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+        AppSecondaryButton(text = stringResource(R.string.retry), onClick = onRetry)
+    }
+}
+
+/** Nothing to show at all: the screen has the illustration with the error. */
+@Composable
+internal fun LoadFailed(message: String, onRetry: () -> Unit) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.padding(vertical = 16.dp),
+    ) {
+        Illustration(R.drawable.illustration_help)
+        ErrorWithRetry(message, onRetry)
     }
 }
 
@@ -179,7 +192,7 @@ internal fun ForecastRow(location: LocationSummary, forecast: Forecast, showMaxi
                     R.string.forecast_minimum,
                     formatTemperature(forecast.minimum, location.usesFahrenheit, locale),
                 ),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 color = contentColor,
             )
             if (showMaximum) {
@@ -201,9 +214,11 @@ internal fun ForecastRow(location: LocationSummary, forecast: Forecast, showMaxi
 internal fun WeatherCredit() {
     val uriHandler = LocalUriHandler.current
     val url = stringResource(R.string.weather_credit_url)
-    TextButton(onClick = { uriHandler.openUri(url) }) {
-        Text(stringResource(R.string.weather_credit), style = MaterialTheme.typography.bodySmall)
-    }
+    AppLinkButton(
+        text = stringResource(R.string.weather_credit),
+        onClick = { uriHandler.openUri(url) },
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 /** `Thursday, Dec 17` or `jeudi 17 déc.`, in the language of the app, with the case used inside a sentence. */

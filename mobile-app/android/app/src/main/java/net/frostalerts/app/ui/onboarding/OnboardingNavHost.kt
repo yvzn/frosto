@@ -48,6 +48,7 @@ fun OnboardingNavHost(
                 onCodeSent = {
                     navController.navigate(CodeRoute) { launchSingleTop = true }
                 },
+                onBack = { navController.popBackStack() },
             )
         }
         composable<CodeRoute> {
@@ -57,6 +58,8 @@ fun OnboardingNavHost(
                     viewModel.changeEmail()
                     navController.popBackStack(EmailRoute, inclusive = false)
                 },
+                // Same as the system back: back to the email, as typed
+                onBack = { navController.popBackStack() },
             )
         }
     }

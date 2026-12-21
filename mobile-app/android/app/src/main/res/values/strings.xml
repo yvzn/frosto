@@ -54,6 +54,8 @@
     <string name="forecast_unavailable">The forecast is not available right now. Please try again later.</string>
     <string name="weather_credit" translatable="false">Weather data by Open-Meteo.com</string>
     <string name="weather_credit_url" translatable="false">https://open-meteo.com/</string>
+    <string name="illustrations_credit" translatable="false">Illustrations by unDraw</string>
+    <string name="illustrations_credit_url" translatable="false">https://undraw.co/</string>
 
     <!-- Pending -->
     <string name="pending_title">Request received</string>
