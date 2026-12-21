@@ -4,6 +4,9 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -57,7 +60,6 @@ import net.frostalerts.app.ui.common.AppLinkButton
 import net.frostalerts.app.ui.common.AppPrimaryButton
 import net.frostalerts.app.ui.common.Illustration
 import net.frostalerts.app.ui.common.Placeholder
-import net.frostalerts.app.ui.common.StatusChip
 import net.frostalerts.app.ui.theme.frostColors
 
 /** List with pull to refresh, centered on large screens. Messages go to the snackbar: the list never moves. */
@@ -148,24 +150,28 @@ internal fun placeName(city: String?, country: String?): String =
 internal fun temperature(location: LocationSummary, celsius: Double): String =
     formatTemperature(celsius, location.usesFahrenheit, currentLocale())
 
-/** "Frost Tue & Wed" on ice blue with the snowflake, or "No frost expected" on green with a check. */
+/**
+ * "Frost Tue & Wed" with the snowflake, or "No frost expected" with a check: a plain line, not a pill,
+ * since only the card around it can be tapped. The icon says the same as the color.
+ */
 @Composable
 internal fun FrostStatus(location: LocationSummary, days: List<Forecast>, modifier: Modifier = Modifier) {
-    when (val summary = location.frostSummary(days)) {
-        FrostSummary.None -> StatusChip(
-            text = stringResource(R.string.no_frost),
-            icon = R.drawable.ic_check,
-            containerColor = MaterialTheme.frostColors.successContainer,
-            contentColor = MaterialTheme.frostColors.onSuccessContainer,
-            modifier = modifier,
+    val summary = location.frostSummary(days)
+    val none = summary == FrostSummary.None
+    // On the plain card, in both themes: the brand blue for frost, the success green otherwise
+    val color = if (none) MaterialTheme.frostColors.onSuccessContainer else MaterialTheme.colorScheme.primary
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = modifier.semantics(mergeDescendants = true) { },
+    ) {
+        Icon(
+            painter = painterResource(if (none) R.drawable.ic_check else R.drawable.ic_snowflake),
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(20.dp),
         )
-        else -> StatusChip(
-            text = frostText(summary),
-            icon = R.drawable.ic_snowflake,
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-            modifier = modifier,
-        )
+        Text(frostText(summary), style = MaterialTheme.typography.titleSmall, color = color)
     }
 }
 
@@ -185,13 +191,20 @@ private fun frostText(summary: FrostSummary): String = when (summary) {
 }
 
 /**
- * The next days side by side: day, snowflake on frost days, minimum. Frost days keep the ice blue,
- * never the color alone (spec 6.7).
+ * The next days side by side, as plain columns between thin lines: information, not buttons.
+ * Only frost days get a fill: ice blue with the snowflake, never the color alone (spec 6.7).
  */
 @Composable
 internal fun DayColumns(location: LocationSummary, days: List<Forecast>) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        days.forEach { DayColumn(location, it, Modifier.weight(1f)) }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min),
+    ) {
+        days.forEachIndexed { index, day ->
+            if (index > 0) VerticalDivider(Modifier.padding(vertical = 4.dp))
+            DayColumn(location, day, Modifier.weight(1f))
+        }
     }
 }
 
@@ -199,7 +212,6 @@ internal fun DayColumns(location: LocationSummary, days: List<Forecast>) {
 private fun DayColumn(location: LocationSummary, forecast: Forecast, modifier: Modifier) {
     val alert = location.isAlert(forecast)
     val color = if (alert) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface
-    val background = if (alert) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
     val day = columnDayLabel(forecast.date)
     val minimum = temperature(location, forecast.minimum)
     val frost = stringResource(R.string.frost_day)
@@ -208,8 +220,9 @@ private fun DayColumn(location: LocationSummary, forecast: Forecast, modifier: M
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
-            .background(background, MaterialTheme.shapes.small)
-            .padding(horizontal = 4.dp, vertical = 8.dp)
+            .padding(horizontal = 4.dp)
+            .then(if (alert) Modifier.background(MaterialTheme.colorScheme.tertiaryContainer, FROST_SHAPE) else Modifier)
+            .padding(horizontal = 4.dp, vertical = 6.dp)
             .clearAndSetSemantics {
                 contentDescription = listOfNotNull(day, "$minLabel $minimum", frost.takeIf { alert }).joinToString(", ")
             },
@@ -241,6 +254,9 @@ private fun DayColumn(location: LocationSummary, forecast: Forecast, modifier: M
     }
 }
 
+/** Smaller corners than buttons and cards, so that a frost day does not look like something to tap. */
+internal val FROST_SHAPE = RoundedCornerShape(3.dp)
+
 /** Card being loaded: the same shape as the real one, so nothing jumps when it arrives. */
 @Composable
 internal fun DayColumnsPlaceholder() {
@@ -267,7 +283,7 @@ internal fun ForecastRow(location: LocationSummary, forecast: Forecast) {
         modifier = Modifier
             .fillMaxWidth()
             .then(
-                if (alert) Modifier.background(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.shapes.small)
+                if (alert) Modifier.background(MaterialTheme.colorScheme.tertiaryContainer, FROST_SHAPE)
                 else Modifier
             )
             .padding(horizontal = 12.dp, vertical = 8.dp)

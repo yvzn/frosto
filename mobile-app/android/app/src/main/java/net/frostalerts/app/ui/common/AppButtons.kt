@@ -72,7 +72,8 @@ fun AppPrimaryButton(
 }
 
 /**
- * Bootstrap `.btn-outline-secondary`.
+ * Bootstrap `.btn-outline-primary`: blue, since a grey outline reads as disabled on Android.
+ * Disabled fades to 65 %.
  *
  * @param color `error` for the `.btn-outline-danger` of a destructive action
  */
@@ -82,7 +83,7 @@ fun AppSecondaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    color: Color = MaterialTheme.colorScheme.secondary,
+    color: Color = MaterialTheme.colorScheme.primary,
 ) {
     OutlinedButton(
         onClick = onClick,

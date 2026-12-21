@@ -68,8 +68,8 @@ fun SettingsScreen(email: String, onBack: () -> Unit, onLogout: () -> Unit, onDe
                 overlineContent = { Text(stringResource(R.string.settings_signed_in)) },
                 headlineContent = { Text(email) },
             )
-            // A pair: the same outlined button, grey for log out and red for the destructive one
-            // (Bootstrap `.btn-outline-secondary` and `.btn-outline-danger`)
+            // A pair: the same outlined button, blue for log out and red for the destructive one
+            // (Bootstrap `.btn-outline-primary` and `.btn-outline-danger`)
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),

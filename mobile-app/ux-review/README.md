@@ -184,9 +184,10 @@ Title "My locations", with a gear icon for Settings. Pull down to refresh. The c
 |---|---|
 | ![](screenshots/05-home-locations.png) | ![](screenshots/05b-home-scrolled.png) |
 
-- One card per location, answer first: name with a chevron, then a status chip, then the next 3 days side by side (Today / Tue / Wed) with the minimum temperature, then the threshold in small grey text.
-- The chip lists **every** frost day of the 7-day forecast, not only the ones on the card: "❄ Frost Tue & Wed", "❄ Frost today, Tue & Wed", "❄ Frost Tue and 3 more days", "❄ Frost every day". Otherwise a green "✓ No frost expected".
-- Days at or below the threshold: ice-blue background + snowflake, in the chip and in the day columns.
+- One card per location, answer first: name with a chevron, then the frost status as a plain line with an icon, then the next 3 days side by side (Today / Tue / Wed) as plain columns between thin lines, with the minimum temperature, then the threshold in small grey text. The whole card is the touch target (ripple on tap); nothing inside it looks like a button.
+- The status lists **every** frost day of the 7-day forecast, not only the ones on the card: "❄ Frost Tue & Wed", "❄ Frost today, Tue & Wed", "❄ Frost Tue and 3 more days", "❄ Frost every day". Otherwise a green "✓ No frost expected".
+- Days at or below the threshold: snowflake in the status, and ice-blue fill (small corners) + snowflake in the day columns. Other days have no fill.
+- ~~The filled day boxes and the status pill looked like buttons, though only the card can be tapped.~~ Done: borders and fills now mean "tappable"; information uses typography and color only.
 - Each location has its own unit (°C or °F), chosen at signup. It does not depend on the phone language.
 - Tapping a card opens the detail screen.
 
@@ -241,6 +242,7 @@ Scenarios:
 Things we noticed:
 
 - The Pending screen does not say how long approval usually takes. It now says that each new location is checked before its alerts are turned on, without a delay: the app has no figure to give.
+- Pending requests are plain rows on light grey, without the border and chevron of a location card: they cannot be tapped.
 - The pending card has no date ("sent 2 days ago"): the server does not send the request date. No way to cancel or edit.
 - ~~No location and Pending reuse the same snowflake illustration as Welcome.~~ Done: each has its own unDraw illustration.
 
@@ -250,7 +252,7 @@ Things we noticed:
 |---|---|
 | ![](screenshots/05j-home-notifications-denied.png) | ![](screenshots/10b-dark-home.png) |
 
-Shown when notifications are not allowed, or when only the "Frost alerts" channel is turned off in the phone settings. Compact yellow banner: "Frost alerts are off on this phone.", an "Open settings" link and a close button. "Open settings" opens the phone's notification settings for the app:
+Shown when notifications are not allowed, or when only the "Frost alerts" channel is turned off in the phone settings. Compact yellow banner: "Frost alerts are off on this phone.", an "Open settings" outlined button in the warning colors (48 dp touch target, away from the close button) and a close button. "Open settings" opens the phone's notification settings for the app:
 
 ![](screenshots/08c-system-notification-settings.png)
 
@@ -271,7 +273,7 @@ Purpose: the 7-day forecast for one location: minimum and maximum per day, frost
 |---|
 | ![](screenshots/06c-location-gone.png) |
 
-- At the top, the same frost chip as on the card, and the threshold as a small grey chip.
+- At the top, the same frost status line as on the card, and the threshold in small grey text.
 - One row per day: "Today", then the date. The minimum comes first and stands out; the maximum is smaller and grey.
 
 Scenarios:
@@ -331,7 +333,7 @@ Scenarios:
 Things we noticed:
 
 - ~~A flat list of sections separated by lines.~~ Done: grouped rows with section headers.
-- ~~Log out and Delete my account look very different although both are account actions.~~ Done: a pair of outlined buttons of the same size, grey for Log out and red for the destructive one.
+- ~~Log out and Delete my account look very different although both are account actions.~~ Done: a pair of outlined buttons of the same size, blue for Log out and red for the destructive one. Secondary buttons are now blue outlines everywhere (Log out, Cancel): a grey outline read as disabled.
 - ~~No link to help, the website, the privacy policy or the terms.~~ Done: Help and Terms of use. The privacy policy is part of the terms of use on the website.
 
 ## 11. Delete account
