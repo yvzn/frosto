@@ -45,7 +45,7 @@ fun NotificationPermissionScreen(onDone: () -> Unit) {
 
 @Composable
 private fun NotificationPermissionContent(onAllow: () -> Unit, onSkip: () -> Unit) {
-    FramedScreen(title = stringResource(R.string.app_name)) {
+    FramedScreen(title = stringResource(R.string.top_bar_brand)) {
         // Smaller than elsewhere: "Not now" must stay in view, in French too, on a small phone
         Illustration(R.drawable.illustration_preferences, maxHeight = 104.dp)
         Text(

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AlerteGelee</string>
+    <string name="top_bar_brand">Alerte gelées</string>
 
     <!-- Welcome -->
     <string name="welcome_title">Anticipez les gelées</string>

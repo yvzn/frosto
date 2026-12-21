@@ -38,7 +38,7 @@ fun EmailScreen(viewModel: OnboardingViewModel, onCodeSent: () -> Unit, onBack: 
     val uriHandler = LocalUriHandler.current
     val legalUrl = stringResource(R.string.legal_url)
 
-    FramedScreen(title = stringResource(R.string.app_name), onBack = onBack) {
+    FramedScreen(title = stringResource(R.string.top_bar_brand), onBack = onBack) {
         Text(
             text = stringResource(R.string.email_title),
             style = MaterialTheme.typography.headlineMedium,

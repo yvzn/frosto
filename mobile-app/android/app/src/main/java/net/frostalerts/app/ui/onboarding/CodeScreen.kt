@@ -52,7 +52,7 @@ fun CodeScreen(viewModel: OnboardingViewModel, onChangeEmail: () -> Unit, onBack
         return
     }
 
-    FramedScreen(title = stringResource(R.string.app_name), onBack = onBack) {
+    FramedScreen(title = stringResource(R.string.top_bar_brand), onBack = onBack) {
         Text(
             text = stringResource(R.string.code_title),
             style = MaterialTheme.typography.headlineMedium,
@@ -121,7 +121,7 @@ fun CodeScreen(viewModel: OnboardingViewModel, onChangeEmail: () -> Unit, onBack
 private fun DeletionPendingContent(onChangeEmail: () -> Unit) {
     // System back too: otherwise the error would stay and show as a generic one on the email screen
     BackHandler(onBack = onChangeEmail)
-    FramedScreen(title = stringResource(R.string.app_name), onBack = onChangeEmail) {
+    FramedScreen(title = stringResource(R.string.top_bar_brand), onBack = onChangeEmail) {
         Illustration(R.drawable.illustration_help)
         Text(
             text = stringResource(R.string.deletion_pending_title),

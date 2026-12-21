@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">FrostAlert</string>
+    <!-- Website name, in the top bar of the screens without a title of their own. The app itself is still app_name. -->
+    <string name="top_bar_brand">Frost Alerts</string>
 
     <!-- Welcome -->
     <string name="welcome_title">Anticipate frost</string>

@@ -29,7 +29,7 @@ import net.frostalerts.app.ui.theme.lead
 /** @param signOutReason why the user was signed out, when they did not log out themselves */
 @Composable
 fun WelcomeScreen(signOutReason: SignOutReason? = null, onStart: () -> Unit) {
-    FramedScreen(title = stringResource(R.string.app_name)) {
+    FramedScreen(title = stringResource(R.string.top_bar_brand)) {
         signOutReason?.let { SignedOutCard(it) }
         // Smaller with a message above, so that "Get started" stays in view on a small phone
         Illustration(
