@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Words used the same way everywhere:
+    - "frost alert": what the service sends. "Notifications": how the phone shows them.
+    - "location": a place the user gets alerts for. "City" is only the name of a form field.
+-->
 <resources>
     <string name="app_name">FrostAlert</string>
     <!-- Website name, in the top bar of the screens without a title of their own. The app itself is still app_name. -->
@@ -6,7 +11,7 @@
 
     <!-- Welcome -->
     <string name="welcome_title">Anticipate frost</string>
-    <string name="welcome_body">Receive a free alert when the weather forecast predicts negative temperatures in your area.</string>
+    <string name="welcome_body">Get a free alert when frost is forecast in your area.</string>
     <string name="welcome_start">Get started</string>
 
     <!-- Email -->
@@ -14,32 +19,35 @@
     <string name="email_body">We will send you a 6-digit code to confirm it.</string>
     <string name="email_label">Email</string>
     <string name="email_invalid">Enter a valid email address.</string>
-    <string name="email_consent">I accept the terms of use of the service.</string>
-    <string name="email_consent_required">Please accept the terms of use.</string>
-    <string name="email_legal_link">Read the terms of use</string>
+    <!-- %1$s is email_consent_link, shown as a link to the terms -->
+    <string name="email_consent">I accept the %1$s.</string>
+    <string name="email_consent_link">terms of use</string>
+    <string name="email_consent_required">Accept the terms of use to continue.</string>
     <string name="legal_url">https://www.frostalert.net/legal.html</string>
+    <string name="help_url">https://www.frostalert.net/help.html</string>
     <string name="email_send_code">Send the code</string>
 
     <!-- Code -->
     <string name="code_title">Enter the code</string>
     <string name="code_body">We sent a 6-digit code to %1$s. It is valid for 10 minutes.</string>
+    <string name="code_help">No email? Check your spam folder, or change the address if it has a typo.</string>
     <string name="code_label">6-digit code</string>
     <string name="code_verify">Confirm</string>
-    <string name="code_invalid">This code is invalid or expired. Check it, or ask for a new one.</string>
+    <string name="code_invalid">Wrong or expired code. Check it, or ask for a new one.</string>
     <string name="code_resend">Send a new code</string>
-    <string name="code_resend_in">Send a new code (%1$d s)</string>
-    <string name="code_resent">A new code has been sent.</string>
+    <string name="code_resend_in">You can ask for a new code in %1$d s</string>
+    <string name="code_resent">New code sent.</string>
     <string name="code_change_email">Change email address</string>
     <string name="deletion_pending_title">Your account is being deleted</string>
-    <string name="deletion_pending_body">You recently asked to delete your account, and your request is still being processed. You can sign up again with this email address once it has been processed. Thank you for your patience.</string>
+    <string name="deletion_pending_body">Your request to delete your account is still being processed. Once it is done, you can sign up again with this address.</string>
     <string name="deletion_pending_back">Back</string>
 
     <!-- Notifications -->
     <string name="notifications_title">Get frost alerts on your phone</string>
-    <string name="notifications_body">We notify you when frost is forecast for one of your locations, so you have time to act. You still receive your alerts by email.</string>
+    <string name="notifications_body">We notify you when frost is forecast for one of your locations, so you have time to act.</string>
     <string name="notifications_allow">Allow notifications</string>
-    <string name="notifications_skip">Not now</string>
-    <string name="notifications_disabled">Notifications are disabled: this phone does not show frost alerts.</string>
+    <!-- The app never asks again: not "Not now" -->
+    <string name="notifications_skip">Skip</string>
     <string name="notifications_open_settings">Open settings</string>
     <string name="channel_frost_alerts">Frost alerts</string>
     <string name="channel_account">Account</string>
@@ -48,30 +56,25 @@
     <string name="home_title">My locations</string>
     <string name="location_unnamed">Location</string>
     <string name="location_threshold">Alert threshold: %1$s</string>
-    <string name="forecast_alert">Alert expected</string>
-    <string name="forecast_alert_on">Alert expected: %1$s</string>
-    <string name="forecast_no_alert">No alert expected in the coming days</string>
-    <string name="forecast_minimum">Min %1$s</string>
-    <string name="forecast_maximum">Max %1$s</string>
-    <string name="forecast_unavailable">The forecast is not available right now. Please try again later.</string>
     <string name="weather_credit" translatable="false">Weather data by Open-Meteo.com</string>
     <string name="weather_credit_url" translatable="false">https://open-meteo.com/</string>
-    <string name="illustrations_credit" translatable="false">Illustrations by unDraw</string>
+    <string name="illustrations_credit">Illustrations by unDraw</string>
     <string name="illustrations_credit_url" translatable="false">https://undraw.co/</string>
 
     <!-- Pending -->
     <string name="pending_title">Request received</string>
-    <string name="pending_body">Your request is waiting for validation. You will get a notification once it is active, and your forecast will appear here.</string>
+    <string name="pending_body">We check each new location before turning on its alerts. You will get a notification when they are on, and the forecast will show here.</string>
     <string name="pending_section">Pending requests</string>
     <string name="pending_status">Waiting for validation</string>
 
-    <!-- No location (until signup is available in the app) -->
+    <!-- No location -->
     <string name="no_location_title">No location yet</string>
-    <string name="no_location_body">No location is linked to %1$s yet. Choose the place where you want to receive frost alerts.</string>
+    <string name="no_location_body">Choose where you want frost alerts for %1$s.</string>
     <string name="no_location_sign_up">Choose a location</string>
 
-    <string name="sign_up_title">Frost alerts</string>
-    <string name="sign_up_body">Where do you want to receive frost alerts? Alerts will be sent to the app for %1$s.</string>
+    <!-- Signup -->
+    <string name="sign_up_title">Choose a location</string>
+    <string name="sign_up_body">Where do you want frost alerts? They will come to this app, for %1$s.</string>
     <string name="sign_up_city">City</string>
     <string name="sign_up_zip_code">Postal code (optional)</string>
     <string name="sign_up_country">Country</string>
@@ -80,25 +83,32 @@
     <string name="sign_up_celsius">Celsius (°C)</string>
     <string name="sign_up_fahrenheit">Fahrenheit (°F)</string>
     <string name="sign_up_submit">Send my request</string>
-    <string name="sign_up_validation_note">We will set up your alerts soon. You will get a notification once they are active.</string>
+    <string name="sign_up_validation_note">We check each new location before turning on its alerts. You will get a notification when they are on.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
-    <string name="settings_signed_in">Signed in as %1$s.</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_signed_in">Signed in as</string>
     <string name="logout">Log out</string>
     <string name="settings_version">Version %1$s</string>
-    <string name="notifications_section">Notifications</string>
-    <string name="notifications_enabled">Notifications are enabled: this phone shows frost alerts.</string>
+    <string name="notifications_section_title">Notifications</string>
+    <string name="settings_notifications">Frost alerts on this phone</string>
+    <string name="settings_notifications_on">On</string>
+    <string name="settings_notifications_off">Off. Open the phone settings to turn them on.</string>
+    <string name="settings_about">About</string>
+    <string name="settings_help">Help</string>
+    <string name="settings_terms">Terms of use</string>
     <string name="cancel">Cancel</string>
 
     <!-- Account deletion -->
     <string name="delete_account">Delete my account</string>
     <string name="delete_account_title">Delete my account</string>
-    <string name="delete_account_push">Your account is deleted and all your phones are signed out. Push notifications stop right away.</string>
-    <string name="delete_account_email">If you also receive frost alerts by email, they stop once your request has been processed. Until then, you may still receive them.</string>
+    <string name="delete_account_intro">Your account will be deleted and all your phones signed out.</string>
+    <string name="delete_account_push">Notifications stop right away, on all your phones.</string>
+    <string name="delete_account_email">Email alerts, if you get them, stop once your request is processed.</string>
     <string name="delete_account_confirm">Delete my account</string>
-    <string name="signed_out_account_deleted">Your account has been deleted and push notifications have stopped. Email alerts, if you receive them, stop once your request has been processed.</string>
-    <string name="signed_out_rejected">Your session in the app has ended. Sign in again to get frost alerts on this phone.</string>
+    <string name="signed_out_account_deleted">Account deleted. Notifications have stopped. Email alerts, if you got them, stop once your request is processed.</string>
+    <string name="signed_out_rejected">Sign in again to get frost alerts on this phone. Your session has ended.</string>
     <string name="back">Back</string>
 
     <!-- Language -->
@@ -109,8 +119,8 @@
 
     <!-- Errors -->
     <string name="retry">Try again</string>
-    <string name="error_network">No connection to the server. Check your internet connection and try again.</string>
-    <string name="error_generic">Something went wrong. Please try again later.</string>
+    <string name="error_network">No connection. Check your internet connection and try again.</string>
+    <string name="error_generic">Something went wrong. Try again later.</string>
     <string name="error_outdated">This version of the app no longer works. Update it from Google Play.</string>
     <string name="error_integrity">Could not confirm that this app comes from Google Play. Update the app and Google Play services, then try again.</string>
     <plurals name="error_too_many_requests">
@@ -128,6 +138,8 @@
         <item quantity="other">Frost %2$s and %1$d more days</item>
     </plurals>
     <string name="frost_every_day">Frost every day</string>
+    <!-- Read out for a day at or below the threshold -->
+    <string name="frost_day">Frost</string>
     <string name="no_frost">No frost expected</string>
     <string name="card_caption">Min. temperatures · threshold %1$s</string>
     <string name="forecast_min_label">Min</string>

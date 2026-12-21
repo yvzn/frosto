@@ -89,9 +89,10 @@ Scenarios:
 
 Things we noticed:
 
-- With a message on top, the "Get started" button is pushed **below the fold** on a small phone.
+- ~~With a message on top, the "Get started" button is pushed **below the fold** on a small phone.~~ Done: the main button of every single-action screen (Welcome, Email, Code, Notification permission, Signup, Delete account, Deletion pending, Update) is pinned at the bottom, clear of the navigation bar and above the keyboard. The content scrolls above it, with a thin line while some of it is hidden.
 - ~~The illustration is a plain snowflake in a circle. The website uses unDraw illustrations that could be reused.~~ Done: the website's hero illustration.
 - The "signed out" messages look like a passive info card. Should they be a dismissible banner, a snackbar, or a dialog?
+- ~~The "signed out" messages are long.~~ Done: shorter, in the blue info alert. "Sign in again to get frost alerts on this phone. Your session has ended." and "Account deleted. Notifications have stopped. Email alerts, if you got them, stop once your request is processed."
 
 ## 4. Email
 
@@ -121,7 +122,7 @@ Things we noticed:
 
 - ~~While sending, the button just fades. There is no spinner or "Sending…" text, and on a slow first call it looks frozen. Only the Delete account screen shows a spinner.~~ Done: every submit button shows a spinner and "Sending…" (Email, Signup), "Checking…" (Code) or "Deleting…" (Delete account).
 - ~~Server errors appear as red text above the button. Field errors use the Material field style. There are two different error styles on one screen.~~ Done: server errors use one alert (icon, red background and border) above the button, on every screen. Field errors stay under their field.
-- "Read the terms of use" sits apart from the checkbox. A link inside the checkbox label may be clearer.
+- ~~"Read the terms of use" sits apart from the checkbox. A link inside the checkbox label may be clearer.~~ Done: "I accept the [terms of use]." The link opens the website; tapping the rest of the row ticks the box.
 - ~~The error text for "Please accept the terms of use" is not aligned with the field error above it.~~ Done: it sits right under the checkbox label, like the field error under its field.
 
 ## 5. Code
@@ -139,17 +140,17 @@ Purpose: enter the 6-digit code from the email. The code is valid for 10 minutes
 Scenarios:
 
 - **Wrong or expired code**: error under the field. After 5 wrong tries the code stops working and the user has to ask for a new one. The message is the same, so the user can't tell why.
-- **Resend**: available after a countdown ("Send a new code (54 s)"), then "A new code has been sent."
+- **Resend**: after a countdown ("You can ask for a new code in 54 s", grey text), the "Send a new code" link, then "New code sent."
 - **Change email address**: back to the Email screen.
 - **No connection / too many attempts / server error**: same messages as on the Email screen.
 - **Deletion pending**: the user deleted their account and is signing in again before the deletion is finished. A dedicated screen with only "Back".
-- The email never arrives (spam folder, typo). Today the only way out is resend or change email. There is no help text.
+- The email never arrives (spam folder, typo): a help line under the field says to check the spam folder, or to change the address if it has a typo.
 
 Things we noticed:
 
 - ~~The old "invalid code" message **stays** when a new error appears (see "Too many attempts": two red messages stacked).~~ Done: each attempt clears the previous messages, so only one shows at a time. The "Too many attempts" screenshot was taken right after an invalid code. "A new code has been sent" uses the blue info alert.
-- The disabled "Send a new code (54 s)" is easy to miss. The countdown could be clearer.
-- No hint about checking the spam folder.
+- ~~The disabled "Send a new code (54 s)" is easy to miss. The countdown could be clearer.~~ Done: plain grey text, "You can ask for a new code in 54 s", replaced by the link when the time is up.
+- ~~No hint about checking the spam folder.~~ Done: help line under the field.
 - A code field with six separate boxes (common pattern) could be considered.
 - Deletion pending is a dead end with a single "Back" button and no illustration, unlike the other full-screen states.
 
@@ -164,13 +165,14 @@ Purpose: explain why the app needs notifications before Android shows its own pr
 Scenarios:
 
 - **Allow** → Home.
-- **Not now**, or **Don't allow** in the Android prompt → Home with a yellow warning banner (see 7.4). We never ask again from this screen.
+- **Skip**, or **Don't allow** in the Android prompt → Home with a yellow warning banner (see 7.4). We never ask again from this screen.
 - Later, the user can turn notifications on or off in the phone settings. The app checks every time Home or Settings comes back on screen.
 
 Things we noticed:
 
-- The text says "You still receive your alerts by email." That is true for existing subscribers but **wrong for new users**, who get push only. Wording needs to depend on the user, or be neutral.
-- "Not now" suggests we will ask again later, but we don't.
+- ~~The text says "You still receive your alerts by email." That is true for existing subscribers but **wrong for new users**, who get push only.~~ Done: the sentence is gone. The app does not know whether the user has email alerts, so the text is the same for everyone.
+- ~~"Not now" suggests we will ask again later, but we don't.~~ Done: "Skip".
+- ~~In French, the buttons were close to the gesture bar.~~ Done: pinned at the bottom, clear of it.
 
 ## 7. Home
 
@@ -194,7 +196,8 @@ Things we noticed:
 - ~~Today's date is shown as a weekday. "Tonight" or "Today" may read better.~~ Done: "Today", here and on the detail screen.
 - ~~"Alert expected: Tuesday, Dec 22" lists only the first frost day, even when there are several.~~ Done: the chip names all frost days (see above).
 - ~~Cards are large: on a small phone fewer than two fit on screen.~~ Done: two and a half cards fit on a 720×1280 phone.
-- The weather credit (required by the data provider) sits loose at the bottom.
+- ~~The weather credit (required by the data provider) sits loose at the bottom.~~ Done: a small grey footer under a thin line, the same on Home and on the detail screen.
+- With large fonts, "Today" in the day columns shrinks to fit instead of being cut.
 
 ### 7.2 Loading and errors
 
@@ -237,8 +240,8 @@ Scenarios:
 
 Things we noticed:
 
-- The Pending screen does not say how long approval usually takes.
-- The pending card has no date ("sent 2 days ago") and no way to cancel or edit.
+- The Pending screen does not say how long approval usually takes. It now says that each new location is checked before its alerts are turned on, without a delay: the app has no figure to give.
+- The pending card has no date ("sent 2 days ago"): the server does not send the request date. No way to cancel or edit.
 - ~~No location and Pending reuse the same snowflake illustration as Welcome.~~ Done: each has its own unDraw illustration.
 
 ### 7.4 Notifications turned off
@@ -300,10 +303,11 @@ Scenarios:
 
 Things we noticed:
 
-- The screen title is "Frost alerts", which does not say what the screen is for ("Choose a location"?).
+- ~~The screen title is "Frost alerts", which does not say what the screen is for.~~ Done: "Choose a location".
 - City and country are free text, with no suggestions, so typos or ambiguous towns are only caught by the person approving.
-- The note "We will set up your alerts soon…" sits under the button, small and easy to miss.
-- No spinner while sending (same as Email).
+- ~~The note "We will set up your alerts soon…" sits under the button, small and easy to miss.~~ Done: above the button, in normal size: "We check each new location before turning on its alerts. You will get a notification when they are on."
+- ~~No spinner while sending (same as Email).~~ Done.
+- ~~"Send my request" needs a scroll.~~ Done: pinned at the bottom.
 
 ## 10. Settings
 
@@ -311,7 +315,12 @@ Things we noticed:
 |---|---|---|
 | ![](screenshots/08-settings-notifications-off.png) | ![](screenshots/08b-settings-scrolled.png) | ![](screenshots/08d-settings-notifications-on.png) |
 
-Contents: signed-in email, language (same as the phone / English / Français), notification state with a link to the phone settings, Log out, Delete my account, app version.
+The usual Android settings layout: rows grouped under section headers.
+
+- **Account**: signed-in email, Log out, Delete my account. First, so both are in view without a scroll.
+- **Notifications**: "Frost alerts on this phone", On or Off with an icon. Tapping the row opens the phone settings.
+- **Language**: same as the phone / English / Français.
+- **About**: Help and Terms of use (website, in the browser), weather and illustration credits, app version.
 
 Scenarios:
 
@@ -321,9 +330,9 @@ Scenarios:
 
 Things we noticed:
 
-- A flat list of sections separated by lines. Could follow the usual Android settings layout.
-- Log out (outlined button) and Delete my account (red text) look very different although both are account actions.
-- No link to help, the website, the privacy policy or the terms.
+- ~~A flat list of sections separated by lines.~~ Done: grouped rows with section headers.
+- ~~Log out and Delete my account look very different although both are account actions.~~ Done: a pair of outlined buttons of the same size, grey for Log out and red for the destructive one.
+- ~~No link to help, the website, the privacy policy or the terms.~~ Done: Help and Terms of use. The privacy policy is part of the terms of use on the website.
 
 ## 11. Delete account
 
@@ -340,7 +349,7 @@ Scenarios:
 
 Things we noticed:
 
-- The text says "Your account **is** deleted…" before the user confirms. It should read as a consequence ("will be").
+- ~~The text says "Your account **is** deleted…" before the user confirms.~~ Done: "Your account will be deleted and all your phones signed out.", then the consequences as a short list: notifications stop right away on all phones; email alerts, if any, stop once the request is processed. The buttons are pinned at the bottom.
 - No typed confirmation or second step for a destructive action. Is a single red button enough?
 
 ## 12. French
@@ -349,7 +358,7 @@ Things we noticed:
 |---|---|---|---|
 | ![](screenshots/11-fr-welcome.png) | ![](screenshots/11b-fr-home.png) | ![](screenshots/11d-fr-detail.png) | ![](screenshots/11c-fr-settings.png) |
 
-All screens exist in French. Dates use the French format ("Mardi 22 déc.", "Gel mar. et mer."). Please check that layouts hold with the longer French text.
+All screens exist in French. Dates use the French format ("Mardi 22 déc.", "Gel mar. et mer."). Every screen was checked in French on a small phone (720×1280), and at 130 % font size: nothing is cut, overlapping or pushed off-screen. The French texts say "alertes gel", like the website.
 
 ## 13. Dark theme
 
@@ -382,7 +391,7 @@ The small icon is the snowflake in white. The app icon is the white snowflake on
 | Too many attempts | "Too many attempts. Try again in N minutes." |
 | App not from Google Play, or Google Play out of date | "Could not confirm that this app comes from Google Play…" |
 | App version too old | Its own screen, with "Update on Google Play" |
-| Signed out from elsewhere | Welcome + "Your session in the app has ended…" |
+| Signed out from elsewhere | Welcome + "Sign in again to get frost alerts on this phone…" |
 | Account deleted, signing in again too soon | Deletion pending screen |
 | Notifications refused, or frost channel turned off | Compact yellow banner on Home, dismissible until the state changes; state in Settings |
 | Location removed while open | Back to the list, snackbar "This location is no longer available." |

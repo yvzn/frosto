@@ -4,6 +4,7 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,8 +38,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -200,7 +202,7 @@ private fun DayColumn(location: LocationSummary, forecast: Forecast, modifier: M
     val background = if (alert) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
     val day = columnDayLabel(forecast.date)
     val minimum = temperature(location, forecast.minimum)
-    val frost = stringResource(R.string.forecast_alert)
+    val frost = stringResource(R.string.frost_day)
     val minLabel = stringResource(R.string.forecast_min_label)
 
     Column(
@@ -212,14 +214,29 @@ private fun DayColumn(location: LocationSummary, forecast: Forecast, modifier: M
                 contentDescription = listOfNotNull(day, "$minLabel $minimum", frost.takeIf { alert }).joinToString(", ")
             },
     ) {
-        Text(day, style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Shrinks rather than cut "Aujourd'hui" with large fonts: the column is a third of a small phone
+        val dayStyle = MaterialTheme.typography.labelMedium
+        Text(
+            text = day,
+            style = dayStyle,
+            color = color,
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = dayStyle.fontSize),
+        )
         Spacer(Modifier.height(4.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (alert) {
                 Icon(painterResource(R.drawable.ic_snowflake), null, tint = color, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.size(4.dp))
             }
-            Text(minimum, style = MaterialTheme.typography.titleSmall, color = color, maxLines = 1)
+            val minimumStyle = MaterialTheme.typography.titleSmall
+            Text(
+                text = minimum,
+                style = minimumStyle,
+                color = color,
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = minimumStyle.fontSize),
+            )
         }
     }
 }
@@ -265,7 +282,7 @@ internal fun ForecastRow(location: LocationSummary, forecast: Forecast) {
         if (alert) {
             Icon(
                 painter = painterResource(R.drawable.ic_snowflake),
-                contentDescription = stringResource(R.string.forecast_alert),
+                contentDescription = stringResource(R.string.frost_day),
                 tint = contentColor,
                 modifier = Modifier.size(20.dp),
             )
@@ -294,11 +311,15 @@ internal fun ForecastRow(location: LocationSummary, forecast: Forecast) {
 internal fun WeatherCredit() {
     val uriHandler = LocalUriHandler.current
     val url = stringResource(R.string.weather_credit_url)
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    // Small grey footer under a thin line, the same on Home and on the detail: a credit, not an action
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        HorizontalDivider()
         AppLinkButton(
             text = stringResource(R.string.weather_credit),
             onClick = { uriHandler.openUri(url) },
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp),
         )
     }
 }

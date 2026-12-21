@@ -30,7 +30,11 @@ import net.frostalerts.app.ui.theme.lead
 @Composable
 fun UpdateRequiredScreen() {
     val context = LocalContext.current
-    FramedScreen(title = stringResource(R.string.top_bar_brand)) {
+    FramedScreen(
+        title = stringResource(R.string.top_bar_brand),
+        centered = true,
+        actions = { AppPrimaryButton(text = stringResource(R.string.update_button), onClick = { openStoreListing(context) }) },
+    ) {
         Illustration(R.drawable.illustration_preferences)
         Text(
             text = stringResource(R.string.update_title),
@@ -47,7 +51,6 @@ fun UpdateRequiredScreen() {
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        AppPrimaryButton(text = stringResource(R.string.update_button), onClick = { openStoreListing(context) })
     }
 }
 

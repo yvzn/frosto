@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -84,16 +86,25 @@ fun AppTopBar(
     )
 }
 
-/** Screen with the dark top bar and a scrollable, centered column (the onboarding screens). */
+/**
+ * Screen with the dark top bar and a scrollable, centered column (the onboarding screens).
+ *
+ * @param actions the screen's main action, pinned at the bottom so it never needs a scroll, with the
+ *   message about it (an error alert) right above it; the content scrolls on its own above
+ * @param centered content in the middle of the space above [actions] when it is short (Welcome)
+ */
 @Composable
 fun FramedScreen(
     title: String,
     onBack: (() -> Unit)? = null,
     titleIsHeading: Boolean = false,
+    actions: (@Composable ColumnScope.() -> Unit)? = null,
+    centered: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(topBar = { AppTopBar(title, onBack, titleIsHeading) }) { padding ->
-        ScreenColumn(padding, content)
+        if (actions == null) ScreenColumn(padding, content)
+        else PinnedActionsColumn(padding, actions, centered, content)
     }
 }
 
@@ -111,12 +122,71 @@ fun ScreenColumn(padding: PaddingValues, content: @Composable ColumnScope.() -> 
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
-            modifier = Modifier.widthIn(max = 480.dp),
+            modifier = Modifier.widthIn(max = MAX_CONTENT_WIDTH),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             content = content,
         )
     }
 }
+
+/**
+ * Content that scrolls, above actions that stay at the bottom, clear of the navigation bar and
+ * above the keyboard. A line separates them while some content is hidden under the actions.
+ */
+@Composable
+private fun PinnedActionsColumn(
+    padding: PaddingValues,
+    actions: @Composable ColumnScope.() -> Unit,
+    centered: Boolean,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val scroll = rememberScrollState()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .consumeWindowInsets(padding)
+            .imePadding(),
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+        ) {
+            val minHeight = maxHeight
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(scroll)
+                    .heightIn(min = minHeight)
+                    .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = if (centered) Arrangement.Center else Arrangement.Top,
+            ) {
+                Column(
+                    modifier = Modifier.widthIn(max = MAX_CONTENT_WIDTH),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    content = content,
+                )
+            }
+        }
+        if (scroll.canScrollForward) HorizontalDivider()
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Column(
+                modifier = Modifier.widthIn(max = MAX_CONTENT_WIDTH),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                content = actions,
+            )
+        }
+    }
+}
+
+private val MAX_CONTENT_WIDTH = 480.dp
 
 /**
  * Website illustration (unDraw), centered, at most 60 % of the screen width like `.hero-img-compact`,

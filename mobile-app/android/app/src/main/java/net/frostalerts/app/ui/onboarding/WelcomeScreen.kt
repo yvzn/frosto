@@ -1,8 +1,6 @@
 package net.frostalerts.app.ui.onboarding
 
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,9 +25,13 @@ import net.frostalerts.app.ui.theme.lead
 /** @param signOutReason why the user was signed out, when they did not log out themselves */
 @Composable
 fun WelcomeScreen(signOutReason: SignOutReason? = null, onStart: () -> Unit) {
-    FramedScreen(title = stringResource(R.string.top_bar_brand)) {
+    FramedScreen(
+        title = stringResource(R.string.top_bar_brand),
+        centered = true,
+        actions = { AppPrimaryButton(text = stringResource(R.string.welcome_start), onClick = onStart) },
+    ) {
         signOutReason?.let { SignedOutCard(it) }
-        // Smaller with a message above, so that "Get started" stays in view on a small phone
+        // Smaller with a message above, so that the text stays in view on a small phone
         Illustration(
             id = R.drawable.illustration_hero,
             maxHeight = if (signOutReason != null) 96.dp else 136.dp,
@@ -50,8 +52,6 @@ fun WelcomeScreen(signOutReason: SignOutReason? = null, onStart: () -> Unit) {
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(8.dp))
-        AppPrimaryButton(text = stringResource(R.string.welcome_start), onClick = onStart)
     }
 }
 

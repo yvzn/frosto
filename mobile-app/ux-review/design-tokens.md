@@ -131,7 +131,7 @@ Bootstrap spacers (`$spacer` = 1rem):
 | Top bar | White, black title | Dark band with the brand name, like the website header | `TopAppBar` with `topAppBarColors(containerColor = topBar, titleContentColor = onTopBar, navigationIconContentColor = onTopBar, actionIconContentColor = onTopBar)`. Status bar draws the same color: `enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(TRANSPARENT))` so the status icons are white in both themes |
 | Main action ("Get started", "Send the code", "Confirm") | Pill, `#0B5ED7` | `.btn-primary .btn-lg` | `AppPrimaryButton` (section 6) |
 | Secondary action ("Open settings", "Log out") | Pill outline | `.btn-outline-secondary` | `AppSecondaryButton` (section 6) |
-| Link action ("Read the terms of use", "Change email address") | `TextButton`, bold | Plain link, `primary`, underlined | `TextButton` with `shapes.small` and `TextDecoration.Underline`, or a `LinkAnnotation` inside the text |
+| Link action ("Change email address", "terms of use" inside the consent label) | `TextButton`, bold | Plain link, `primary`, underlined | `TextButton` with `shapes.small` and `TextDecoration.Underline`, or a `LinkAnnotation` inside the text |
 | Destructive ("Delete my account") | Red text | `.btn-outline-danger` in Settings, `.btn-danger` on the confirmation screen | `OutlinedButton` with `error` color / `Button` with `containerColor = error` |
 | Location card | Filled grey (`surfaceContainerHighest`) | White, thin border | `OutlinedCard(border = BorderStroke(1.dp, outlineVariant), colors = cardColors(containerColor = surface))` |
 | Frost day | `#8BB7F9` + snowflake | Unchanged (it already matches the illustrations). Radius 6 dp | `tertiaryContainer` / `onTertiaryContainer`, `shapes.small` |
@@ -139,7 +139,9 @@ Bootstrap spacers (`$spacer` = 1rem):
 | Signed-out message | Lavender block | `.alert-primary` | Same alert, `primaryContainer` + `infoBorder` + info icon |
 | Notifications off | `errorContainer` (very loud in dark) | `.alert-warning` | Same alert, `warningContainer` + `warningBorder` + warning icon, secondary button inside |
 | Pending request | Outlined card | `.card` + grey badge "Waiting for validation" | `OutlinedCard` + chip in `secondaryContainer` |
-| Screen sections (Welcome, Settings) | Flat white | Alternate white / `.bg-light` bands like the website | `Box(Modifier.background(surfaceContainerLow))` with 48 dp vertical padding |
+| Screen sections (Welcome) | Flat white | Alternate white / `.bg-light` bands like the website | `Box(Modifier.background(surfaceContainerLow))` with 48 dp vertical padding |
+| Main action of a single-action screen | Inside the scrolling column | Pinned at the bottom, with its error alert right above it | `FramedScreen(actions = { … })`: the content scrolls above, a `HorizontalDivider` shows while some of it is hidden |
+| Settings | Flat sections and lines | Usual Android settings | `ListItem` rows under small `primary` section headers; Log out / Delete my account as a pair of outlined buttons (secondary / danger) |
 | Loading on submit | Button turns grey | Spinner inside the button + "Sending…" | `CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = onPrimary)` inside `AppPrimaryButton` |
 
 ## 6. Code sketch
