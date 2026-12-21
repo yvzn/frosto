@@ -112,11 +112,50 @@ class HomeViewModelTest {
         api.locations = { throw IOException() }
         viewModel.refresh()
         assertEquals(before, content)
-        assertEquals(ApiError.Network, viewModel.state.value.refreshError)
+        assertEquals(HomeMessage.RefreshFailed(ApiError.Network), viewModel.state.value.message)
 
         api.locations = { Response.success(LocationsResponse(listOf(paris))) }
         viewModel.refresh()
-        assertNull(viewModel.state.value.refreshError)
+        assertNull(viewModel.state.value.message)
+    }
+
+    @Test
+    fun `a new attempt clears the previous failure, which is shown again if it fails again`() {
+        api.locations = { Response.success(LocationsResponse(listOf(paris))) }
+        viewModel.refresh()
+        api.locations = { throw IOException() }
+        viewModel.refresh()
+
+        val blocked = CompletableDeferred<Response<LocationsResponse>>()
+        api.locations = { blocked.await() }
+        viewModel.refresh()
+        assertNull(viewModel.state.value.message)
+
+        blocked.completeExceptionally(IOException())
+        assertEquals(HomeMessage.RefreshFailed(ApiError.Network), viewModel.state.value.message)
+    }
+
+    @Test
+    fun `a message is cleared once shown, not when another one replaced it`() {
+        api.locations = { Response.success(LocationsResponse(listOf(paris))) }
+        viewModel.refresh()
+        api.locations = { throw IOException() }
+        viewModel.refresh()
+
+        viewModel.onLocationGone()
+        viewModel.onMessageShown(HomeMessage.RefreshFailed(ApiError.Network))
+        assertEquals(HomeMessage.LocationGone, viewModel.state.value.message)
+
+        viewModel.onMessageShown(HomeMessage.LocationGone)
+        assertNull(viewModel.state.value.message)
+    }
+
+    @Test
+    fun `a failed first load is not a message, as nothing is on screen to keep`() {
+        api.locations = { throw IOException() }
+        viewModel.refresh()
+        assertEquals(HomeContent.Failed(ApiError.Network), content)
+        assertNull(viewModel.state.value.message)
     }
 
     @Test

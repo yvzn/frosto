@@ -17,10 +17,11 @@ object ApiClient {
         explicitNulls = false
     }
 
-    fun create(tokenProvider: () -> String?, onUnauthorized: () -> Unit): MobileApi {
+    fun create(tokenProvider: () -> String?, onUnauthorized: () -> Unit, onOutdated: () -> Unit): MobileApi {
         val client = OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
+            .addInterceptor(OutdatedInterceptor(onOutdated))
             .addInterceptor(AuthInterceptor(tokenProvider, onUnauthorized))
             .build()
 
@@ -63,6 +64,18 @@ internal class AuthInterceptor(
         if (response.code == 401) {
             onUnauthorized()
         }
+        return response
+    }
+}
+
+/**
+ * Reports a `410` on any call: this version of the API is retired (spec 4.7), so nothing works until
+ * the app is updated. The app then shows its update screen, whatever screen the call came from.
+ */
+internal class OutdatedInterceptor(private val onOutdated: () -> Unit) : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val response = chain.proceed(chain.request())
+        if (response.code == 410) onOutdated()
         return response
     }
 }

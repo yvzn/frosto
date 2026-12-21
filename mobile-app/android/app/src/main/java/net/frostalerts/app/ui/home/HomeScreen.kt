@@ -3,6 +3,21 @@ package net.frostalerts.app.ui.home
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import net.frostalerts.app.push.FrostAlertsState
+import net.frostalerts.app.push.showNotificationsBanner
+import net.frostalerts.app.ui.common.AppLinkButton
+import net.frostalerts.app.ui.common.Placeholder
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
@@ -15,9 +30,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -34,11 +49,9 @@ import net.frostalerts.app.R
 import net.frostalerts.app.data.api.Forecast
 import net.frostalerts.app.data.api.LocationSummary
 import net.frostalerts.app.data.api.PendingSignUp
-import net.frostalerts.app.data.isAlert
 import net.frostalerts.app.push.Notifications
 import net.frostalerts.app.ui.common.AppCard
 import net.frostalerts.app.ui.common.AppPrimaryButton
-import net.frostalerts.app.ui.common.AppSecondaryButton
 import net.frostalerts.app.ui.common.AppTopBar
 import net.frostalerts.app.ui.common.Illustration
 import net.frostalerts.app.ui.common.errorMessage
@@ -47,9 +60,13 @@ import net.frostalerts.app.ui.theme.frostColors
 import net.frostalerts.app.ui.theme.lead
 
 /** Days shown for each location of the list; the detail screen shows all of them. */
-private const val NEXT_NIGHTS = 3
+internal const val NEXT_NIGHTS = 3
 
-/** Locations, pending or no location screen (spec 6.2, screens 5 and 8). */
+/**
+ * Locations, pending or no location screen (spec 6.2, screens 5 and 8).
+ *
+ * @param showNotificationsBanner the frost alerts are off and the user has not dismissed the banner for that
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
@@ -59,7 +76,13 @@ fun HomeScreen(
     onOpenLocation: (id: String) -> Unit,
     onSignUp: () -> Unit,
     onOpenSettings: () -> Unit,
+    showNotificationsBanner: Boolean = false,
+    onDismissNotificationsBanner: () -> Unit = {},
+    onMessageShown: (HomeMessage) -> Unit = {},
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    MessageSnackbar(state.message, snackbarHostState, onRetry = onRefresh, onShown = onMessageShown)
+
     Scaffold(
         topBar = {
             AppTopBar(
@@ -71,14 +94,16 @@ fun HomeScreen(
                 },
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
-        val alertsEnabled = frostAlertsEnabled()
         RefreshableList(state, onRefresh, padding) {
-            if (!alertsEnabled) item { NotificationsDisabledBanner() }
+            if (showNotificationsBanner) {
+                item(key = "notifications") { NotificationsDisabledBanner(onDismissNotificationsBanner) }
+            }
             when (val content = state.content) {
-                HomeContent.Loading -> item { LoadingIndicator() }
+                HomeContent.Loading -> loadingCards()
                 is HomeContent.Failed -> item { LoadFailed(errorMessage(content.error), onRefresh) }
-                is HomeContent.Locations -> locations(content, onOpenLocation)
+                is HomeContent.Locations -> locations(content, onOpenLocation, onRefresh)
                 is HomeContent.Pending -> pending(content)
                 HomeContent.NoLocation -> item { NoLocation(email, onSignUp) }
             }
@@ -86,43 +111,120 @@ fun HomeScreen(
     }
 }
 
-/** Read again when the user comes back from the system settings. */
+/**
+ * Shows [message] once, in the same snackbar on Home and on the detail screen. A failed refresh
+ * offers "Try again"; the list stays where it is.
+ */
 @Composable
-private fun frostAlertsEnabled(): Boolean {
-    val context = LocalContext.current
-    var enabled by remember { mutableStateOf(Notifications.areFrostAlertsEnabled(context)) }
-    LifecycleResumeEffect(Unit) {
-        enabled = Notifications.areFrostAlertsEnabled(context)
-        onPauseOrDispose { }
+internal fun MessageSnackbar(
+    message: HomeMessage?,
+    hostState: SnackbarHostState,
+    onRetry: () -> Unit,
+    onShown: (HomeMessage) -> Unit,
+) {
+    val text = when (message) {
+        is HomeMessage.RefreshFailed -> stringResource(R.string.refresh_failed)
+        HomeMessage.LocationGone -> stringResource(R.string.location_gone)
+        null -> null
     }
-    return enabled
+    val retry = stringResource(R.string.retry)
+    LaunchedEffect(message) {
+        if (message == null || text == null) return@LaunchedEffect
+        val failed = message is HomeMessage.RefreshFailed
+        val result = hostState.showSnackbar(
+            message = text,
+            actionLabel = if (failed) retry else null,
+            withDismissAction = !failed,
+            duration = if (failed) SnackbarDuration.Long else SnackbarDuration.Short,
+        )
+        onShown(message)
+        if (result == SnackbarResult.ActionPerformed) onRetry()
+    }
 }
 
+/**
+ * Whether to show the banner about notifications on Home, and how to dismiss it. Read again when the user
+ * comes back from the system settings. Once they turn the alerts back on, a dismissal is forgotten.
+ */
 @Composable
-private fun NotificationsDisabledBanner() {
+internal fun notificationsBanner(
+    dismissedFor: FrostAlertsState?,
+    onDismissedForChange: (FrostAlertsState?) -> Unit,
+): Pair<Boolean, () -> Unit> {
+    val context = LocalContext.current
+    var current by remember { mutableStateOf(Notifications.frostAlertsState(context)) }
+    LifecycleResumeEffect(Unit) {
+        current = Notifications.frostAlertsState(context)
+        onPauseOrDispose { }
+    }
+    LaunchedEffect(current, dismissedFor) {
+        if (current == FrostAlertsState.Enabled && dismissedFor != null) onDismissedForChange(null)
+    }
+    return showNotificationsBanner(current, dismissedFor) to { onDismissedForChange(current) }
+}
+
+/** Bootstrap `.alert-warning`, compact: a setting to check, not an error, and the user may have chosen it. */
+@Composable
+private fun NotificationsDisabledBanner(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val colors = MaterialTheme.frostColors
-    // Bootstrap `.alert-warning`: a setting to check, not an error
     AppCard(
         containerColor = colors.warningContainer,
         contentColor = colors.onWarningContainer,
         borderColor = colors.warningBorder,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.notifications_disabled), style = MaterialTheme.typography.bodyLarge)
-            AppSecondaryButton(
-                text = stringResource(R.string.notifications_open_settings),
-                onClick = { context.startActivity(Notifications.settingsIntent(context)) },
-                color = colors.onWarningContainer,
-            )
+        Row(Modifier.padding(start = 16.dp, top = 12.dp)) {
+            Icon(painterResource(R.drawable.ic_warning), contentDescription = null, modifier = Modifier.size(24.dp))
+            Column(
+                Modifier
+                    .padding(start = 12.dp)
+                    .weight(1f)
+            ) {
+                Text(stringResource(R.string.notifications_off_banner), style = MaterialTheme.typography.bodyLarge)
+                AppLinkButton(
+                    text = stringResource(R.string.notifications_open_settings),
+                    onClick = { context.startActivity(Notifications.settingsIntent(context)) },
+                    color = colors.onWarningContainer,
+                    modifier = Modifier.offset(x = (-8).dp),
+                )
+            }
+            IconButton(onClick = onDismiss, modifier = Modifier.offset(y = (-8).dp)) {
+                Icon(painterResource(R.drawable.ic_close), stringResource(R.string.dismiss))
+            }
         }
     }
 }
 
-private fun LazyListScope.locations(content: HomeContent.Locations, onOpenLocation: (id: String) -> Unit) {
+/** Cards of the same shape as the real ones while the list loads: it feels faster than a lone spinner. */
+private fun LazyListScope.loadingCards() {
+    item(key = "loading") {
+        val loading = stringResource(R.string.loading)
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.clearAndSetSemantics { contentDescription = loading },
+        ) {
+            repeat(2) {
+                AppCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Placeholder(width = 160.dp, height = 24.dp)
+                        Placeholder(width = 128.dp, height = 22.dp)
+                        DayColumnsPlaceholder()
+                        Placeholder(width = 200.dp, height = 14.dp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun LazyListScope.locations(
+    content: HomeContent.Locations,
+    onOpenLocation: (id: String) -> Unit,
+    onRetry: () -> Unit,
+) {
     items(content.items, key = { it.location.id }) { item ->
-        LocationCard(item, onClick = { onOpenLocation(item.location.id) })
+        LocationCard(item, onClick = { onOpenLocation(item.location.id) }, onRetry = onRetry)
     }
     if (content.pending.isNotEmpty()) {
         item {
@@ -139,36 +241,51 @@ private fun LazyListScope.locations(content: HomeContent.Locations, onOpenLocati
     item { WeatherCredit() }
 }
 
+/** Answer first: the frost status, then the next days, then the details in small grey text. */
 @Composable
-private fun LocationCard(item: LocationItem, onClick: () -> Unit) {
+private fun LocationCard(item: LocationItem, onClick: () -> Unit, onRetry: () -> Unit) {
     val location = item.location
-    AppCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(placeName(location.city, location.country), style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = thresholdText(location),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            when (val forecast = item.forecast) {
-                ForecastState.Loading -> LoadingIndicator()
-                is ForecastState.Failed -> Text(
-                    text = forecastErrorMessage(forecast.error),
-                    color = MaterialTheme.colorScheme.error,
+    val openLabel = stringResource(R.string.open_forecast)
+    AppCard(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { onClick(label = openLabel) { onClick(); true } },
+    ) {
+        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = placeName(location.city, location.country),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
                 )
-                is ForecastState.Loaded -> {
-                    // From all the days: frost after the nights listed below must not be missed
-                    val firstAlert = forecast.days.firstOrNull { location.isAlert(it) }
-                    Text(
-                        text = if (firstAlert == null) stringResource(R.string.forecast_no_alert)
-                        else stringResource(R.string.forecast_alert_on, dayLabel(firstAlert.date)),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        forecast.days.take(NEXT_NIGHTS).forEach { ForecastRow(location, it, showMaximum = false) }
+                // Says the card opens more, like a list row
+                Icon(
+                    painter = painterResource(R.drawable.ic_chevron_right),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(top = 8.dp, end = 8.dp),
+            ) {
+                when (val forecast = item.forecast) {
+                    ForecastState.Loading -> {
+                        Placeholder(width = 128.dp, height = 22.dp)
+                        DayColumnsPlaceholder()
+                    }
+                    is ForecastState.Failed -> ForecastFailed(forecast.error, onRetry)
+                    is ForecastState.Loaded -> {
+                        FrostStatus(location, forecast.days)
+                        DayColumns(location, forecast.days.take(NEXT_NIGHTS))
                     }
                 }
+                Text(
+                    text = stringResource(R.string.card_caption, temperature(location, location.temperatureThreshold)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

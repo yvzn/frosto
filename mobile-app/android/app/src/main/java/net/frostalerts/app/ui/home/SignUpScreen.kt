@@ -32,6 +32,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import net.frostalerts.app.R
+import net.frostalerts.app.ui.common.AppAlert
 import net.frostalerts.app.ui.common.AppPrimaryButton
 import net.frostalerts.app.ui.common.AppTopBar
 import net.frostalerts.app.ui.common.errorMessage
@@ -117,9 +118,14 @@ fun SignUpScreen(
                 UnitOption(stringResource(R.string.sign_up_fahrenheit), selected = state.fahrenheit) { onFahrenheitChange(true) }
             }
 
-            state.error?.let { Text(errorMessage(it), color = MaterialTheme.colorScheme.error) }
+            state.error?.let { AppAlert(errorMessage(it)) }
 
-            AppPrimaryButton(text = stringResource(R.string.sign_up_submit), onClick = onSubmit, enabled = !state.busy)
+            AppPrimaryButton(
+                text = stringResource(R.string.sign_up_submit),
+                onClick = onSubmit,
+                busy = state.busy,
+                busyText = stringResource(R.string.sending),
+            )
             Text(
                 text = stringResource(R.string.sign_up_validation_note),
                 style = MaterialTheme.typography.bodyMedium,

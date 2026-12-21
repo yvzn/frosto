@@ -22,6 +22,8 @@ android {
         val apiBaseUrl = providers.gradleProperty("frostalert.apiBaseUrl").get()
         require(apiBaseUrl.endsWith("/")) { "frostalert.apiBaseUrl must end with /" }
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+        // Listing opened by the update screen: the Play Store package, without the suffix of the debug build
+        buildConfigField("String", "STORE_PACKAGE", "\"$applicationId\"")
     }
 
     // Upload key for Google Play (Play App Signing re-signs with the app key). Read from environment variables,

@@ -1,8 +1,8 @@
 package net.frostalerts.app.ui.home
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -16,9 +16,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import java.util.Locale
+import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.Serializable
 import net.frostalerts.app.data.LocationsRepository
 import net.frostalerts.app.data.api.ApiResult
+import net.frostalerts.app.push.FrostAlertsState
 import net.frostalerts.app.push.NotificationTarget
 import net.frostalerts.app.ui.settings.DeleteAccountScreen
 import net.frostalerts.app.ui.settings.SettingsScreen
@@ -41,6 +43,8 @@ fun HomeNavHost(
     locations: LocationsRepository,
     notificationToOpen: NotificationTarget?,
     onNotificationOpened: () -> Unit,
+    notificationsBannerDismissedFor: Flow<FrostAlertsState?>,
+    onNotificationsBannerDismissed: (FrostAlertsState?) -> Unit,
     onLogout: () -> Unit,
     onDeleteAccount: suspend () -> ApiResult<Unit>,
 ) {
@@ -51,6 +55,8 @@ fun HomeNavHost(
         composable<HomeRoute> { entry ->
             val viewModel = homeViewModel(entry, locations)
             val state by viewModel.state.collectAsStateWithLifecycle()
+            val dismissedFor by notificationsBannerDismissedFor.collectAsStateWithLifecycle(initialValue = null)
+            val (showBanner, dismissBanner) = notificationsBanner(dismissedFor, onNotificationsBannerDismissed)
             HomeScreen(
                 state = state,
                 email = email,
@@ -58,6 +64,9 @@ fun HomeNavHost(
                 onOpenLocation = { id -> navController.navigate(LocationRoute(id)) { launchSingleTop = true } },
                 onSignUp = { navController.navigate(SignUpRoute) { launchSingleTop = true } },
                 onOpenSettings = { navController.navigate(SettingsRoute) { launchSingleTop = true } },
+                showNotificationsBanner = showBanner,
+                onDismissNotificationsBanner = dismissBanner,
+                onMessageShown = viewModel::onMessageShown,
             )
 
             // Signup validated: the new location must show now, not at the next refresh
@@ -75,11 +84,22 @@ fun HomeNavHost(
             val id = entry.toRoute<LocationRoute>().id
             val item = (state.content as? HomeContent.Locations)?.items?.find { it.location.id == id }
 
-            // Removed or disabled since the list was loaded
+            // Removed or disabled since the list was loaded: the list says why the user is back there
             val gone = item == null && state.content != HomeContent.Loading && state.content !is HomeContent.Failed
-            LaunchedEffect(gone) { if (gone) goHome() }
+            LaunchedEffect(gone) {
+                if (gone) {
+                    viewModel.onLocationGone()
+                    goHome()
+                }
+            }
 
-            LocationScreen(state = state, item = item, onRefresh = viewModel::refresh, onBack = goHome)
+            LocationScreen(
+                state = state,
+                item = item,
+                onRefresh = viewModel::refresh,
+                onBack = goHome,
+                onMessageShown = viewModel::onMessageShown,
+            )
         }
         composable<SignUpRoute> { entry ->
             val home = remember(entry) { navController.getBackStackEntry(HomeRoute) }

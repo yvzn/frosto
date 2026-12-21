@@ -8,6 +8,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import net.frostalerts.app.data.AuthRepository
 import net.frostalerts.app.data.BackendWarmUp
@@ -21,6 +24,7 @@ import net.frostalerts.app.data.api.ApiError
 import net.frostalerts.app.data.session.SessionState
 import net.frostalerts.app.data.session.SessionStore
 import net.frostalerts.app.data.session.SignOutReason
+import net.frostalerts.app.push.FrostAlertsState
 import net.frostalerts.app.push.Notifications
 import net.frostalerts.app.push.PushInstallation
 import net.frostalerts.app.push.PushRegistration
@@ -45,7 +49,18 @@ class AppContainer(private val app: Application) {
     private val api = ApiClient.create(
         tokenProvider = session::currentToken,
         onUnauthorized = ::onSessionRejected,
+        onOutdated = { _updateRequired.value = true },
     )
+
+    private val _updateRequired = MutableStateFlow(false)
+
+    /** True once the server has refused this version of the app (`410`): only the update screen is shown. */
+    val updateRequired: StateFlow<Boolean> = _updateRequired.asStateFlow()
+
+    /** Dismissal of the Home banner about notifications, until the state of the alerts changes. */
+    fun setNotificationsBannerDismissedFor(state: FrostAlertsState?) {
+        appScope.launch { session.setNotificationsBannerDismissedFor(state) }
+    }
 
     val auth = AuthRepository(api, session, currentLang = { langOf(currentLocale()) })
 

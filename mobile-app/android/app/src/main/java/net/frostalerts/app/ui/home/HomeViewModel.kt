@@ -25,9 +25,18 @@ import net.frostalerts.app.data.api.PendingSignUp
 data class HomeState(
     val content: HomeContent = HomeContent.Loading,
     val refreshing: Boolean = false,
-    /** The last refresh failed: [content] is the previous one. */
-    val refreshError: ApiError? = null,
+    /** Shown once in a snackbar, then cleared by [HomeViewModel.onMessageShown]. */
+    val message: HomeMessage? = null,
 )
+
+/** Something to tell the user without moving what is on screen. */
+sealed interface HomeMessage {
+    /** The last refresh failed: [HomeState.content] is the previous one. */
+    data class RefreshFailed(val error: ApiError) : HomeMessage
+
+    /** The location on screen was removed or disabled: the user is back on the list. */
+    data object LocationGone : HomeMessage
+}
 
 /** What the user sees once signed in (spec 3.1, step 7). */
 sealed interface HomeContent {
@@ -85,24 +94,34 @@ class HomeViewModel(
     fun refresh() {
         if (refreshJob?.isActive == true) return
         refreshJob = scope.launch {
-            _state.update { it.copy(refreshing = it.content != HomeContent.Loading) }
+            // An old failure must not be shown again for this attempt
+            _state.update {
+                it.copy(
+                    refreshing = it.content != HomeContent.Loading,
+                    message = it.message.takeUnless { m -> m is HomeMessage.RefreshFailed },
+                )
+            }
             when (val result = repository.locations()) {
                 is ApiResult.Success -> {
                     _state.update {
-                        it.copy(content = contentOf(result.value).withForecastsOf(it.content), refreshError = null)
+                        it.copy(content = contentOf(result.value).withForecastsOf(it.content))
                     }
                     lastLoaded = if (loadForecasts(result.value.locations)) now() else null
                 }
                 is ApiResult.Failure -> _state.update {
                     when (it.content) {
                         HomeContent.Loading, is HomeContent.Failed -> it.copy(content = HomeContent.Failed(result.error))
-                        else -> it.copy(refreshError = result.error)
+                        else -> it.copy(message = HomeMessage.RefreshFailed(result.error))
                     }
                 }
             }
             _state.update { it.copy(refreshing = false) }
         }
     }
+
+    fun onLocationGone() = _state.update { it.copy(message = HomeMessage.LocationGone) }
+
+    fun onMessageShown(message: HomeMessage) = _state.update { if (it.message == message) it.copy(message = null) else it }
 
     /** Each forecast is shown as soon as it is received. Returns false when at least one failed. */
     private suspend fun loadForecasts(locations: List<LocationSummary>): Boolean = coroutineScope {

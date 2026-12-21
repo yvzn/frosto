@@ -9,21 +9,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import net.frostalerts.app.R
 import net.frostalerts.app.data.session.SignOutReason
-import net.frostalerts.app.ui.common.AppCard
+import net.frostalerts.app.ui.common.AlertKind
+import net.frostalerts.app.ui.common.AppAlert
 import net.frostalerts.app.ui.common.AppPrimaryButton
 import net.frostalerts.app.ui.common.FramedScreen
 import net.frostalerts.app.ui.common.Illustration
 import net.frostalerts.app.ui.theme.FrostAlertTheme
-import net.frostalerts.app.ui.theme.frostColors
 import net.frostalerts.app.ui.theme.lead
 
 /** @param signOutReason why the user was signed out, when they did not log out themselves */
@@ -57,28 +55,18 @@ fun WelcomeScreen(signOutReason: SignOutReason? = null, onStart: () -> Unit) {
     }
 }
 
-/** Bootstrap `.alert-primary`. */
+/** Bootstrap `.alert-primary`: why the user is signed out. */
 @Composable
 private fun SignedOutCard(reason: SignOutReason) {
-    AppCard(
-        containerColor = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        borderColor = MaterialTheme.frostColors.infoBorder,
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics { liveRegion = LiveRegionMode.Polite },
-    ) {
-        Text(
-            text = stringResource(
-                when (reason) {
-                    SignOutReason.SessionRejected -> R.string.signed_out_rejected
-                    SignOutReason.AccountDeleted -> R.string.signed_out_account_deleted
-                },
-            ),
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(16.dp),
-        )
-    }
+    AppAlert(
+        message = stringResource(
+            when (reason) {
+                SignOutReason.SessionRejected -> R.string.signed_out_rejected
+                SignOutReason.AccountDeleted -> R.string.signed_out_account_deleted
+            },
+        ),
+        kind = AlertKind.Info,
+    )
 }
 
 @Preview(showBackground = true)

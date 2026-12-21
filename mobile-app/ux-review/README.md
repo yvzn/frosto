@@ -119,10 +119,10 @@ Scenarios:
 
 Things we noticed:
 
-- While sending, the button just fades. There is no spinner or "Sending…" text, and on a slow first call it looks frozen. Only the Delete account screen shows a spinner.
-- Server errors appear as red text above the button. Field errors use the Material field style. There are two different error styles on one screen.
+- ~~While sending, the button just fades. There is no spinner or "Sending…" text, and on a slow first call it looks frozen. Only the Delete account screen shows a spinner.~~ Done: every submit button shows a spinner and "Sending…" (Email, Signup), "Checking…" (Code) or "Deleting…" (Delete account).
+- ~~Server errors appear as red text above the button. Field errors use the Material field style. There are two different error styles on one screen.~~ Done: server errors use one alert (icon, red background and border) above the button, on every screen. Field errors stay under their field.
 - "Read the terms of use" sits apart from the checkbox. A link inside the checkbox label may be clearer.
-- The error text for "Please accept the terms of use" is not aligned with the field error above it.
+- ~~The error text for "Please accept the terms of use" is not aligned with the field error above it.~~ Done: it sits right under the checkbox label, like the field error under its field.
 
 ## 5. Code
 
@@ -147,7 +147,7 @@ Scenarios:
 
 Things we noticed:
 
-- The old "invalid code" message **stays** when a new error appears (see "Too many attempts": two red messages stacked).
+- ~~The old "invalid code" message **stays** when a new error appears (see "Too many attempts": two red messages stacked).~~ Done: each attempt clears the previous messages, so only one shows at a time. The "Too many attempts" screenshot was taken right after an invalid code. "A new code has been sent" uses the blue info alert.
 - The disabled "Send a new code (54 s)" is easy to miss. The countdown could be clearer.
 - No hint about checking the spam folder.
 - A code field with six separate boxes (common pattern) could be considered.
@@ -182,17 +182,18 @@ Title "My locations", with a gear icon for Settings. Pull down to refresh. The c
 |---|---|
 | ![](screenshots/05-home-locations.png) | ![](screenshots/05b-home-scrolled.png) |
 
-- One card per location: name, alert threshold, a summary line ("Alert expected: Tuesday, Dec 22" or "No alert expected in the coming days"), then the minimum temperature for the next 3 days.
-- Days at or below the threshold: ice-blue background + snowflake.
+- One card per location, answer first: name with a chevron, then a status chip, then the next 3 days side by side (Today / Tue / Wed) with the minimum temperature, then the threshold in small grey text.
+- The chip lists **every** frost day of the 7-day forecast, not only the ones on the card: "❄ Frost Tue & Wed", "❄ Frost today, Tue & Wed", "❄ Frost Tue and 3 more days", "❄ Frost every day". Otherwise a green "✓ No frost expected".
+- Days at or below the threshold: ice-blue background + snowflake, in the chip and in the day columns.
 - Each location has its own unit (°C or °F), chosen at signup. It does not depend on the phone language.
 - Tapping a card opens the detail screen.
 
 Things we noticed:
 
-- Nothing shows that a card can be tapped (no chevron, no "See 7 days").
-- Today's date is shown as a weekday. "Tonight" or "Today" may read better.
-- "Alert expected: Tuesday, Dec 22" lists only the first frost day, even when there are several.
-- Cards are large: on a small phone fewer than two fit on screen.
+- ~~Nothing shows that a card can be tapped (no chevron, no "See 7 days").~~ Done: chevron on each card. Screen readers announce "See the forecast".
+- ~~Today's date is shown as a weekday. "Tonight" or "Today" may read better.~~ Done: "Today", here and on the detail screen.
+- ~~"Alert expected: Tuesday, Dec 22" lists only the first frost day, even when there are several.~~ Done: the chip names all frost days (see above).
+- ~~Cards are large: on a small phone fewer than two fit on screen.~~ Done: two and a half cards fit on a 720×1280 phone.
 - The weather credit (required by the data provider) sits loose at the bottom.
 
 ### 7.2 Loading and errors
@@ -207,18 +208,18 @@ Things we noticed:
 
 Scenarios:
 
-- **First load**: a spinner, then the list.
-- **Load failed** (no connection or server error): message + "Try again", nothing else.
-- **Refresh failed**: the error and "Try again" appear **above** the list that was already loaded.
-- **One forecast failed**: each location loads its forecast separately. One card can show "The forecast is not available right now" (weather service down) or the no-connection message, while the others are fine.
-- **App version too old**: the server no longer accepts this version. The message asks to update from Google Play.
+- **First load**: grey placeholder cards of the same shape as the real ones, then the list. A card whose forecast is still loading shows placeholder day columns.
+- **Load failed** (no connection or server error): illustration, the error alert and "Try again".
+- **Refresh failed**: a snackbar "Could not refresh the forecast." with "Try again". The list stays where it is. Retrying clears the old message.
+- **One forecast failed**: each location loads its forecast separately. One card can show one line, "Forecast unavailable." (weather service down) or "No connection.", with "Try again", while the others are fine.
+- **App version too old**: the server no longer accepts this version (`410` on any call, from any screen). The app shows its own screen with an illustration and "Update on Google Play", which opens the app's Play Store listing. No "Try again": it can never work.
 
 Things we noticed:
 
-- "App version too old" uses the same layout as a network error, with a "Try again" button that can never work. It probably deserves its own screen with a button to Google Play.
-- Refresh errors push the list down. A snackbar or a small banner may be lighter.
-- The loading state is a lone spinner. A skeleton of the cards could feel faster.
-- Card errors are long red text inside the card.
+- ~~"App version too old" uses the same layout as a network error, with a "Try again" button that can never work.~~ Done: its own screen.
+- ~~Refresh errors push the list down.~~ Done: snackbar.
+- ~~The loading state is a lone spinner.~~ Done: placeholder cards.
+- ~~Card errors are long red text inside the card.~~ Done: one short line with "Try again".
 
 ### 7.3 Pending and no location
 
@@ -246,14 +247,14 @@ Things we noticed:
 |---|---|
 | ![](screenshots/05j-home-notifications-denied.png) | ![](screenshots/10b-dark-home.png) |
 
-Shown when notifications are not allowed, or when only the "Frost alerts" channel is turned off in the phone settings. "Open settings" opens the phone's notification settings for the app:
+Shown when notifications are not allowed, or when only the "Frost alerts" channel is turned off in the phone settings. Compact yellow banner: "Frost alerts are off on this phone.", an "Open settings" link and a close button. "Open settings" opens the phone's notification settings for the app:
 
 ![](screenshots/08c-system-notification-settings.png)
 
 Things we noticed:
 
-- The banner uses the error color and is very loud, especially in dark mode. It is a warning, and the user may have chosen this on purpose.
-- It cannot be dismissed, and it stays on top of the list.
+- ~~The banner uses the error color and is very loud, especially in dark mode.~~ Done: Bootstrap warning colors, compact.
+- ~~It cannot be dismissed, and it stays on top of the list.~~ Done: the close button hides it until what is turned off changes (all notifications vs. only the "Frost alerts" channel). Once the user turns the alerts back on, the dismissal is forgotten, so the banner comes back if they go off again. Settings always shows the state.
 
 ## 8. Location detail
 
@@ -263,18 +264,25 @@ Purpose: the 7-day forecast for one location: minimum and maximum per day, frost
 |---|---|---|
 | ![](screenshots/06-location-detail.png) | ![](screenshots/06b-location-detail-scrolled.png) | ![](screenshots/10c-dark-detail.png) |
 
+| Location removed while open |
+|---|
+| ![](screenshots/06c-location-gone.png) |
+
+- At the top, the same frost chip as on the card, and the threshold as a small grey chip.
+- One row per day: "Today", then the date. The minimum comes first and stands out; the maximum is smaller and grey.
+
 Scenarios:
 
 - Opened from a card, or from a **frost alert push**.
-- Pull to refresh. Forecast errors show as on Home.
-- The location was removed or disabled meanwhile, or the push is for a location the user no longer has → back to the list without a message.
+- Pull to refresh. A failed refresh shows the same snackbar as Home; a failed forecast shows the same one-line message.
+- The location was removed or disabled meanwhile, or the push is for a location the user no longer has → back to the list, with the snackbar "This location is no longer available."
 
 Things we noticed:
 
-- No summary at the top ("Frost expected Tuesday and Wednesday").
-- The threshold line looks like a section title.
-- The maximum temperature is shown but plays little part in frost decisions. Is it useful?
-- Nothing tells the user why they were sent back to the list when the location disappeared.
+- ~~No summary at the top ("Frost expected Tuesday and Wednesday").~~ Done.
+- ~~The threshold line looks like a section title.~~ Done: small chip.
+- The maximum temperature is shown but plays little part in frost decisions. Is it useful? It is now smaller and grey.
+- ~~Nothing tells the user why they were sent back to the list when the location disappeared.~~ Done: snackbar.
 
 ## 9. Signup form
 
@@ -337,11 +345,11 @@ Things we noticed:
 
 ## 12. French
 
-| Welcome | Home | Settings |
-|---|---|---|
-| ![](screenshots/11-fr-welcome.png) | ![](screenshots/11b-fr-home.png) | ![](screenshots/11c-fr-settings.png) |
+| Welcome | Home | Detail | Settings |
+|---|---|---|---|
+| ![](screenshots/11-fr-welcome.png) | ![](screenshots/11b-fr-home.png) | ![](screenshots/11d-fr-detail.png) | ![](screenshots/11c-fr-settings.png) |
 
-All screens exist in French. Dates use the French format ("mardi 22 déc."). Please check that layouts hold with the longer French text.
+All screens exist in French. Dates use the French format ("Mardi 22 déc.", "Gel mar. et mer."). Please check that layouts hold with the longer French text.
 
 ## 13. Dark theme
 
@@ -369,15 +377,15 @@ The small icon is the snowflake in white. The app icon is the white snowflake on
 
 | Situation | What the user sees |
 |---|---|
-| No connection anywhere | "No connection to the server…" inline, with retry where it makes sense |
-| Server slow after a quiet period | Several seconds of waiting. Only some screens show progress. |
+| No connection anywhere | Error alert above the button, a snackbar with "Try again" on a refresh, or "No connection." with "Try again" in a card |
+| Server slow after a quiet period | Several seconds of waiting: spinner and "Sending…" in the button, placeholder cards on Home |
 | Too many attempts | "Too many attempts. Try again in N minutes." |
 | App not from Google Play, or Google Play out of date | "Could not confirm that this app comes from Google Play…" |
-| App version too old | "This version of the app no longer works. Update it from Google Play." |
+| App version too old | Its own screen, with "Update on Google Play" |
 | Signed out from elsewhere | Welcome + "Your session in the app has ended…" |
 | Account deleted, signing in again too soon | Deletion pending screen |
-| Notifications refused, or frost channel turned off | Yellow warning banner on Home, state in Settings |
-| Location removed while open | Back to the list, no message |
+| Notifications refused, or frost channel turned off | Compact yellow banner on Home, dismissible until the state changes; state in Settings |
+| Location removed while open | Back to the list, snackbar "This location is no longer available." |
 | Request never approved | Pending forever |
 | Same email on two phones | Both get alerts, each is signed in separately |
 | New phone or reinstall | Sign in again with email and code |

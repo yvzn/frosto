@@ -27,6 +27,8 @@ data class OnboardingState(
     val code: String = "",
     val codeInvalid: Boolean = false,
     val busy: Boolean = false,
+    /** [busy] because of "Send a new code", not "Confirm": the confirm button shows no spinner. */
+    val resending: Boolean = false,
     val error: ApiError? = null,
     val resendSeconds: Int = 0,
     val resent: Boolean = false,
@@ -77,13 +79,13 @@ class OnboardingViewModel(private val auth: AuthRepository) : ViewModel() {
         val current = _state.value
         if (current.busy || current.resendSeconds > 0 || current.sentTo.isEmpty()) return
         viewModelScope.launch {
-            _state.update { it.copy(busy = true, error = null, resent = false) }
+            _state.update { it.copy(busy = true, resending = true, error = null, codeInvalid = false, resent = false) }
             when (val result = auth.requestCode(current.sentTo)) {
                 is ApiResult.Success -> {
-                    _state.update { it.copy(busy = false, code = "", codeInvalid = false, resent = true) }
+                    _state.update { it.copy(busy = false, resending = false, code = "", codeInvalid = false, resent = true) }
                     startCountdown()
                 }
-                is ApiResult.Failure -> _state.update { it.copy(busy = false, error = result.error) }
+                is ApiResult.Failure -> _state.update { it.copy(busy = false, resending = false, error = result.error) }
             }
         }
     }
@@ -97,7 +99,8 @@ class OnboardingViewModel(private val auth: AuthRepository) : ViewModel() {
             return
         }
         viewModelScope.launch {
-            _state.update { it.copy(busy = true, error = null, resent = false) }
+            // A new attempt clears every message of the previous one: never two errors at once
+            _state.update { it.copy(busy = true, error = null, codeInvalid = false, resent = false) }
             when (val result = auth.verify(current.sentTo, current.code)) {
                 is ApiResult.Success -> _state.update { it.copy(busy = false) }
                 is ApiResult.Failure -> {
