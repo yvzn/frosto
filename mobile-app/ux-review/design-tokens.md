@@ -72,7 +72,7 @@ System font (Roboto), as today. The website's look comes from **light (300) larg
 | `displaySmall` | 32 / 38 sp | Light 300 | `h1.fw-light` (2em, set in `main.css`) | Welcome title "Anticipate frost" |
 | `headlineMedium` | 28 / 34 sp | Light 300 | `h1.fw-light` on inner pages | Screen titles: "Your email address", "Enter the code", "Request received" |
 | `headlineSmall` | 24 / 29 sp | Medium 500 | `h2` | Section titles (pending requests, settings groups) |
-| `titleLarge` | 20 / 24 sp | Regular 400 | `.navbar-brand` (1.25rem) | Top bar title ("Frost Alerts", "Lyon, France") |
+| `titleLarge` | 20 / 24 sp | Regular 400 | `.navbar-brand` (1.25rem) | Top bar title ("FrostAlert", "Lyon, France") |
 | `titleMedium` | 20 / 24 sp | Medium 500 | `h5` (FAQ questions) | Card title (city) |
 | `titleSmall` | 16 / 24 sp | Medium 500 | `<strong>` body | Card status line ("Frost Tue & Wed") |
 | `bodyLarge` | 16 / 24 sp | Regular 400 | body text | Paragraphs, list rows, field input |
