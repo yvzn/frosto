@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Website primary blue, used for the launcher icon background (spec 6.7) -->
+    <!-- Website primary blue, used for notifications -->
     <color name="brand_blue">#0D6EFD</color>
+    <!-- Ice blue of the website illustrations, used for the launcher icon background (spec 6.7) -->
+    <color name="launcher_background">#8BB7F9</color>
     <!-- Bootstrap body background, so there is no other color before Compose draws -->
     <color name="window_background">#FFFFFF</color>
 </resources>

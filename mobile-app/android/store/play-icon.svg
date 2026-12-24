@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="18 18 72 72">
+	<!-- Play Store icon: same artwork as ic_launcher_foreground.xml. Full square: Play rounds the corners -->
+	<path d="M0 0h108v108H0Z" fill="#8bb7f9"/>
+	<path d="M38,60V35a7,7 0,0 1,14 0V60a12,12 0,1 1,-14 0Z" fill="#fff" stroke="#212529" stroke-width="3.5" stroke-linejoin="round"/>
+	<path d="M38,70a7,7 0,1 1,14 0a7,7 0,1 1,-14 0Z" fill="#0d6efd"/>
+	<path d="M45 70V54" stroke="#0d6efd" stroke-width="5" stroke-linecap="round"/>
+	<path d="M71,44L71,32M67.5,33.75L71,37L74.5,33.75M71,44L81.39,38M78.13,35.84L77.06,40.5L81.63,41.91M71,44L81.39,50M81.63,46.09L77.06,47.5L78.13,52.16M71,44L71,56M74.5,54.25L71,51L67.5,54.25M71,44L60.61,50M63.87,52.16L64.94,47.5L60.37,46.09M71,44L60.61,38M60.37,41.91L64.94,40.5L63.87,35.84" fill="none" stroke="#212529" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

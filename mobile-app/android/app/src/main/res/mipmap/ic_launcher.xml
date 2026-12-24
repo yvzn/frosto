@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 7.0 and 7.1 (no adaptive icons): blue disc with the snowflake -->
+<!-- Android 7.0 and 7.1 (no adaptive icons): ice blue disc with the same artwork -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="oval">
-            <solid android:color="@color/brand_blue" />
+            <solid android:color="@color/launcher_background" />
         </shape>
     </item>
     <item android:drawable="@drawable/ic_launcher_foreground" />

@@ -377,7 +377,7 @@ All screens exist in French. Dates use the French format ("Mardi 22 déc.", "Gel
 | Frost alert. Title: the city ("Lyon"). Text: the same line as the alert email subject. One notification per location, replaced by the next one. | "Frost alerts" (high) | Location detail |
 | Request approved. Title: "Frost alerts activated". Text: "You will be notified before frost in Grenoble." | "Account" (default) | Locations list |
 
-The small icon is the snowflake in white. The app icon is the white snowflake on the brand blue (visible in the system settings screenshot above).
+The small icon is the snowflake in white. The app icon is a thermometer below zero and a snowflake on the ice blue. The system settings screenshot above still shows the former icon (white snowflake on the brand blue).
 
 **Emails.**
 
