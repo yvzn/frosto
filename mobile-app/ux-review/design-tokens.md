@@ -318,4 +318,5 @@ Found by a quick search of `ui/`. They hard-code roles that change meaning:
 
 - Ice blue `#8BB7F9` for frost days, with the snowflake icon (never color alone).
 - System font, Material components, light and dark following the phone, dynamic color off.
-- Launcher icon (white snowflake on `#0D6EFD`).
+
+The launcher icon did change, in 0.6.0: thermometer and snowflake in `#212529` on the ice blue `#8BB7F9`, instead of a white snowflake on `#0D6EFD`.

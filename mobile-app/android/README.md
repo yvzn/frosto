@@ -132,7 +132,8 @@ Run `./gradlew installDebug` without the property again to go back to the defaul
 | `app/src/main/java/net/frostalerts/app/ui/settings/` | Settings screen: language, logout |
 | `app/src/main/java/net/frostalerts/app/ui/theme/` | all colors and type (spec 6.7): screens use no hard-coded colors |
 | `app/src/main/res/values/`, `values-fr/` | English (default) and French texts (spec 6.5) |
-| `app/src/main/res/drawable/`, `mipmap*/` | snowflake app icon and notification icon, from the website favicon |
+| `app/src/main/res/drawable/`, `mipmap*/` | app icon (thermometer and snowflake, from the website hero illustration) and notification icon (snowflake, from the website favicon) |
+| `store/` | Play Store icon: `play-icon.png` (512 × 512, uploaded by hand in the Play Console), exported from `play-icon.svg`. Keep it in sync with `ic_launcher_foreground.xml` |
 
 ## Session
 

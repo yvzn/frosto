@@ -278,8 +278,8 @@ The app follows the look of the website (Bootstrap 5.3 defaults, snowflake favic
 - **Dynamic color** (Material You, wallpaper-based): off. The app always shows its brand colors.
 - **Dark theme**: light and dark schemes from the same seed. The app follows the system setting.
 - **Typography**: Material 3 default type scale with the system font (Roboto), like the website's system font stack. No bundled font.
-- **App icon**: the website snowflake (`site-11ty/src/assets/asset/favicon.svg`) in white on the primary blue. Adaptive icon (foreground + background layers) and a monochrome layer for Android 13+ themed icons. It must be clearly different from the existing "Frost Alert" app icon (6.6).
-- **Notification small icon**: the same snowflake, white on transparent.
+- **App icon**: a thermometer below zero and a snowflake, from the website hero illustration (`site-11ty/src/assets/asset/frost-alert-hero.svg`), in dark ink on the ice blue `#8bb7f9`. Adaptive icon (foreground + background layers) and a monochrome layer for Android 13+ themed icons. It must be clearly different from the existing "Frost Alert" app icon (6.6).
+- **Notification small icon**: the website snowflake (`site-11ty/src/assets/asset/favicon.svg`), white on transparent.
 - **Illustrations**: the unDraw illustrations already used on the website (same license), on the Welcome, Pending and empty screens, with the ice blue accent.
 - **Frost nights**: on the locations and detail screens, nights at or below the threshold are highlighted with the tertiary color **and** a snowflake icon, never by color alone (accessibility).
 - All colors, type and shapes live in `ui/theme/` (`Color.kt`, `Type.kt`, `Theme.kt`). Screens never use hard-coded colors.
