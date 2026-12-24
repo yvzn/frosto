@@ -20,7 +20,7 @@ Light values are Bootstrap's `:root` values. Dark values are Bootstrap's own `[d
 | `onPrimaryContainer` | `#052C65` | `#6EA8FE` | `--bs-primary-text-emphasis` | Text on the above |
 | `secondary` | `#6C757D` | `#ADB5BD` | `--bs-secondary` | Outlined (secondary) button text and border |
 | `onSecondary` | `#FFFFFF` | `#212529` | | |
-| `secondaryContainer` | `#E2E3E5` | `#161719` | `--bs-secondary-bg-subtle` | Pending card, neutral chip |
+| `secondaryContainer` | `#E2E3E5` | `#161719` | `--bs-secondary-bg-subtle` | (unused for now) |
 | `onSecondaryContainer` | `#2B2F32` | `#A7ACB1` | `--bs-secondary-text-emphasis` | |
 | `tertiary` | `#0A58CA` | `#8BB7F9` | Website illustrations (ice blue) | Snowflake icon outside frost rows |
 | `onTertiary` | `#FFFFFF` | `#212529` | | |
@@ -94,7 +94,7 @@ Bootstrap radii: `0.25rem` (sm), `0.375rem` (default), `0.5rem` (lg). Material's
 | M3 shape | Value | Bootstrap | Components that read it |
 |---|---|---|---|
 | `extraSmall` | 6 dp | `--bs-border-radius` | `OutlinedTextField`, `Snackbar` |
-| `small` | 6 dp | `--bs-border-radius` | Frost day rows, chips, **buttons (see note)** |
+| `small` | 6 dp | `--bs-border-radius` | **Buttons (see note)**. Frost days use a smaller 3 dp, so they do not look like buttons |
 | `medium` | 8 dp | `--bs-border-radius-lg` | `Card`, `OutlinedCard`, alerts |
 | `large` | 8 dp | `--bs-border-radius-lg` | Bottom sheets, navigation drawer |
 | `extraLarge` | 8 dp | `.modal` (`--bs-border-radius-lg`) | `AlertDialog` |
@@ -130,17 +130,22 @@ Bootstrap spacers (`$spacer` = 1rem):
 |---|---|---|---|
 | Top bar | White, black title | Dark band with the brand name, like the website header | `TopAppBar` with `topAppBarColors(containerColor = topBar, titleContentColor = onTopBar, navigationIconContentColor = onTopBar, actionIconContentColor = onTopBar)`. Status bar draws the same color: `enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(TRANSPARENT))` so the status icons are white in both themes |
 | Main action ("Get started", "Send the code", "Confirm") | Pill, `#0B5ED7` | `.btn-primary .btn-lg` | `AppPrimaryButton` (section 6) |
-| Secondary action ("Open settings", "Log out") | Pill outline | `.btn-outline-secondary` | `AppSecondaryButton` (section 6) |
-| Link action ("Read the terms of use", "Change email address") | `TextButton`, bold | Plain link, `primary`, underlined | `TextButton` with `shapes.small` and `TextDecoration.Underline`, or a `LinkAnnotation` inside the text |
+| Secondary action ("Log out", "Cancel", "Open settings" in the warning banner) | Pill outline | `.btn-outline-primary`: blue text and border, since a grey outline reads as disabled on Android. Disabled at 65 % | `AppSecondaryButton` (section 6), `color = primary` by default |
+| Link action ("Change email address", "terms of use" inside the consent label) | `TextButton`, bold | Plain link, `primary`, underlined | `TextButton` with `shapes.small` and `TextDecoration.Underline`, or a `LinkAnnotation` inside the text |
 | Destructive ("Delete my account") | Red text | `.btn-outline-danger` in Settings, `.btn-danger` on the confirmation screen | `OutlinedButton` with `error` color / `Button` with `containerColor = error` |
-| Location card | Filled grey (`surfaceContainerHighest`) | White, thin border | `OutlinedCard(border = BorderStroke(1.dp, outlineVariant), colors = cardColors(containerColor = surface))` |
-| Frost day | `#8BB7F9` + snowflake | Unchanged (it already matches the illustrations). Radius 6 dp | `tertiaryContainer` / `onTertiaryContainer`, `shapes.small` |
+| Location card | Filled grey (`surfaceContainerHighest`) | White, thin border, chevron, ripple on tap | `OutlinedCard(onClick, border = BorderStroke(1.dp, outlineVariant), colors = cardColors(containerColor = surface))` |
+| Frost day | `#8BB7F9` + snowflake | Unchanged color (it already matches the illustrations), radius 3 dp. Other days have no fill: plain columns between thin lines | `tertiaryContainer` / `onTertiaryContainer`, `RoundedCornerShape(3.dp)`; `VerticalDivider` between the day columns |
 | Server error | Red text above the button | `.alert-danger` | Row with icon, `errorContainer` background, `dangerBorder` 1 dp, `shapes.medium`, padding 16 dp |
 | Signed-out message | Lavender block | `.alert-primary` | Same alert, `primaryContainer` + `infoBorder` + info icon |
-| Notifications off | `errorContainer` (very loud in dark) | `.alert-warning` | Same alert, `warningContainer` + `warningBorder` + warning icon, secondary button inside |
-| Pending request | Outlined card | `.card` + grey badge "Waiting for validation" | `OutlinedCard` + chip in `secondaryContainer` |
-| Screen sections (Welcome, Settings) | Flat white | Alternate white / `.bg-light` bands like the website | `Box(Modifier.background(surfaceContainerLow))` with 48 dp vertical padding |
+| Notifications off | `errorContainer` (very loud in dark) | `.alert-warning` | Same alert, `warningContainer` + `warningBorder` + warning icon, outlined button inside in `onWarningContainer`, 48 dp touch target |
+| Pending request | Outlined card | Plain row on `.bg-light`, no border: it cannot be tapped | `Column` on `surfaceContainerLow`, `shapes.medium`, grey "Waiting for validation" text |
+| Frost status ("Frost Tue & Wed") | Pill | Plain line with an icon, no pill: it cannot be tapped | `Row(Icon, Text(titleSmall))` in `primary` (frost) or `onSuccessContainer` (none), readable on the card in both themes. The threshold on the detail is grey `bodyMedium` text |
+| Screen sections (Welcome) | Flat white | Alternate white / `.bg-light` bands like the website | `Box(Modifier.background(surfaceContainerLow))` with 48 dp vertical padding |
+| Main action of a single-action screen | Inside the scrolling column | Pinned at the bottom, with its error alert right above it | `FramedScreen(actions = { … })`: the content scrolls above, a `HorizontalDivider` shows while some of it is hidden |
+| Settings | Flat sections and lines | Usual Android settings | `ListItem` rows under small `primary` section headers; Log out / Delete my account as a pair of outlined buttons (primary / danger) |
 | Loading on submit | Button turns grey | Spinner inside the button + "Sending…" | `CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = onPrimary)` inside `AppPrimaryButton` |
+
+**Rule:** borders and fills mean "tappable". Information gets typography and color only.
 
 ## 6. Code sketch
 
@@ -284,14 +289,14 @@ fun AppPrimaryButton(text: String, busyText: String, busy: Boolean, onClick: () 
     }
 }
 
-/** Bootstrap .btn-outline-secondary. */
+/** Bootstrap .btn-outline-primary: a grey outline reads as disabled on Android. */
 @Composable
 fun AppSecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     OutlinedButton(
         onClick = onClick,
         shape = MaterialTheme.shapes.small,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.secondary),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
         contentPadding = PaddingValues(horizontal = 12.dp),
         modifier = modifier.heightIn(min = 48.dp),
     ) { Text(text) }

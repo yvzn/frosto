@@ -67,32 +67,6 @@ fun AppAlert(message: String, modifier: Modifier = Modifier, kind: AlertKind = A
 
 private data class AlertColors(val container: Color, val content: Color, val border: Color, @DrawableRes val icon: Int)
 
-/**
- * Bootstrap `.badge`: a short status, not clickable. The icon says the same as the color,
- * so the status never depends on the color alone.
- */
-@Composable
-fun StatusChip(
-    text: String,
-    @DrawableRes icon: Int?,
-    containerColor: Color,
-    contentColor: Color,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = modifier
-            .background(containerColor, MaterialTheme.shapes.small)
-            .padding(start = if (icon != null) 6.dp else 8.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
-    ) {
-        if (icon != null) {
-            Icon(painterResource(icon), contentDescription = null, tint = contentColor, modifier = Modifier.size(18.dp))
-        }
-        Text(text, style = MaterialTheme.typography.labelMedium, color = contentColor)
-    }
-}
-
 /** Grey block standing for content being loaded, pulsing gently. Hidden from screen readers: the caller says "Loading". */
 @Composable
 fun Placeholder(

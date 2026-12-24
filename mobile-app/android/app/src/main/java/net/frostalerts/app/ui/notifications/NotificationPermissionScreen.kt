@@ -45,8 +45,14 @@ fun NotificationPermissionScreen(onDone: () -> Unit) {
 
 @Composable
 private fun NotificationPermissionContent(onAllow: () -> Unit, onSkip: () -> Unit) {
-    FramedScreen(title = stringResource(R.string.top_bar_brand)) {
-        // Smaller than elsewhere: "Not now" must stay in view, in French too, on a small phone
+    FramedScreen(
+        title = stringResource(R.string.top_bar_brand),
+        centered = true,
+        actions = {
+            AppPrimaryButton(text = stringResource(R.string.notifications_allow), onClick = onAllow)
+            AppLinkButton(text = stringResource(R.string.notifications_skip), onClick = onSkip, modifier = Modifier.fillMaxWidth())
+        },
+    ) {
         Illustration(R.drawable.illustration_preferences, maxHeight = 104.dp)
         Text(
             text = stringResource(R.string.notifications_title),
@@ -63,8 +69,6 @@ private fun NotificationPermissionContent(onAllow: () -> Unit, onSkip: () -> Uni
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        AppPrimaryButton(text = stringResource(R.string.notifications_allow), onClick = onAllow)
-        AppLinkButton(text = stringResource(R.string.notifications_skip), onClick = onSkip, modifier = Modifier.fillMaxWidth())
     }
 }
 

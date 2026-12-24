@@ -16,7 +16,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import net.frostalerts.app.push.FrostAlertsState
 import net.frostalerts.app.push.showNotificationsBanner
-import net.frostalerts.app.ui.common.AppLinkButton
+import net.frostalerts.app.ui.common.AppSecondaryButton
+import androidx.compose.foundation.background
 import net.frostalerts.app.ui.common.Placeholder
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -182,11 +183,12 @@ private fun NotificationsDisabledBanner(onDismiss: () -> Unit) {
                     .weight(1f)
             ) {
                 Text(stringResource(R.string.notifications_off_banner), style = MaterialTheme.typography.bodyLarge)
-                AppLinkButton(
+                // A real button in the warning colors, away from the close button: easy to see and to hit
+                AppSecondaryButton(
                     text = stringResource(R.string.notifications_open_settings),
                     onClick = { context.startActivity(Notifications.settingsIntent(context)) },
                     color = colors.onWarningContainer,
-                    modifier = Modifier.offset(x = (-8).dp),
+                    modifier = Modifier.padding(top = 8.dp, bottom = 12.dp),
                 )
             }
             IconButton(onClick = onDismiss, modifier = Modifier.offset(y = (-8).dp)) {
@@ -302,17 +304,23 @@ private fun LazyListScope.pending(content: HomeContent.Pending) {
     items(content.signUps) { PendingCard(it) }
 }
 
+/** Not tappable, so not a card: a plain row on light grey, without the border and chevron of a location. */
 @Composable
 private fun PendingCard(signUp: PendingSignUp) {
-    AppCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(placeName(signUp.city, signUp.country), style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = stringResource(R.string.pending_status),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    Column(
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.medium)
+            .padding(16.dp)
+            .semantics(mergeDescendants = true) { },
+    ) {
+        Text(placeName(signUp.city, signUp.country), style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = stringResource(R.string.pending_status),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

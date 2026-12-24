@@ -1,19 +1,21 @@
 package net.frostalerts.app.ui.settings
 
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -23,26 +25,28 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import net.frostalerts.app.BuildConfig
 import net.frostalerts.app.R
 import net.frostalerts.app.push.Notifications
-import net.frostalerts.app.ui.common.AppLinkButton
 import net.frostalerts.app.ui.common.AppSecondaryButton
 import net.frostalerts.app.ui.common.AppTopBar
+import net.frostalerts.app.ui.theme.frostColors
 
-/** Who is signed in, language, notifications, logout, account deletion, version (spec 6.2, screen 9). */
+/**
+ * The usual Android settings layout (spec 6.2, screen 9): rows grouped under section headers.
+ * The account comes first, so that its two actions are in view without a scroll.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(email: String, onBack: () -> Unit, onLogout: () -> Unit, onDeleteAccount: () -> Unit) {
@@ -55,20 +59,21 @@ fun SettingsScreen(email: String, onBack: () -> Unit, onLogout: () -> Unit, onDe
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = padding.calculateTopPadding())
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                // The list scrolls behind the navigation bar, but its end stays clear of it
+                .padding(bottom = 16.dp + padding.calculateBottomPadding()),
         ) {
+            SectionHeader(stringResource(R.string.settings_account), first = true)
+            ListItem(
+                overlineContent = { Text(stringResource(R.string.settings_signed_in)) },
+                headlineContent = { Text(email) },
+            )
+            // A pair: the same outlined button, blue for log out and red for the destructive one
+            // (Bootstrap `.btn-outline-primary` and `.btn-outline-danger`)
             Column(
-                modifier = Modifier.padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
-                Text(stringResource(R.string.settings_signed_in, email), style = MaterialTheme.typography.bodyLarge)
-
-                HorizontalDivider()
-                LanguagePicker()
-                HorizontalDivider()
-                NotificationState()
-                HorizontalDivider()
-
                 AppSecondaryButton(
                     text = stringResource(R.string.logout),
                     onClick = {
@@ -78,7 +83,6 @@ fun SettingsScreen(email: String, onBack: () -> Unit, onLogout: () -> Unit, onDe
                     enabled = !loggingOut,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                // Bootstrap `.btn-outline-danger`: the red, solid button is on the confirmation screen
                 AppSecondaryButton(
                     text = stringResource(R.string.delete_account),
                     onClick = onDeleteAccount,
@@ -87,48 +91,71 @@ fun SettingsScreen(email: String, onBack: () -> Unit, onLogout: () -> Unit, onDe
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            // Grey band at the bottom, like the website footer, clear of the navigation bar
-            Footer(Modifier.padding(bottom = padding.calculateBottomPadding()))
+
+            SectionHeader(stringResource(R.string.notifications_section_title))
+            NotificationState()
+
+            SectionHeader(stringResource(R.string.language_title))
+            LanguagePicker()
+
+            SectionHeader(stringResource(R.string.settings_about))
+            About()
         }
     }
 }
 
+/** Section header of an Android settings screen: small, in the brand color. */
 @Composable
-private fun Footer(modifier: Modifier = Modifier) {
-    val uriHandler = LocalUriHandler.current
-    val weatherUrl = stringResource(R.string.weather_credit_url)
-    val illustrationsUrl = stringResource(R.string.illustrations_credit_url)
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+private fun SectionHeader(text: String, first: Boolean = false) {
+    if (!first) HorizontalDivider(Modifier.padding(top = 8.dp))
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .then(modifier)
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-    ) {
-        AppLinkButton(
-            text = stringResource(R.string.weather_credit),
-            onClick = { uriHandler.openUri(weatherUrl) },
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        AppLinkButton(
-            text = stringResource(R.string.illustrations_credit),
-            onClick = { uriHandler.openUri(illustrationsUrl) },
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        Text(
-            text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp),
-        )
-    }
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)
+            .semantics { heading() },
+    )
 }
 
-/** Whether this phone shows the frost alerts, read again when the user comes back from the system settings. */
+/** Help and terms of use open in the browser, like the website footer; then the credits and the version. */
+@Composable
+private fun About() {
+    val uriHandler = LocalUriHandler.current
+    val links = listOf(
+        stringResource(R.string.settings_help) to stringResource(R.string.help_url),
+        stringResource(R.string.settings_terms) to stringResource(R.string.legal_url),
+        stringResource(R.string.weather_credit) to stringResource(R.string.weather_credit_url),
+        stringResource(R.string.illustrations_credit) to stringResource(R.string.illustrations_credit_url),
+    )
+    links.forEach { (label, url) ->
+        ListItem(
+            headlineContent = { Text(label) },
+            trailingContent = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_open_in_new),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            },
+            modifier = Modifier.clickable(role = Role.Button) { uriHandler.openUri(url) },
+        )
+    }
+    ListItem(
+        headlineContent = {
+            Text(
+                text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+    )
+}
+
+/**
+ * Whether this phone shows the frost alerts, read again when the user comes back from the system settings.
+ * The icon says the same as the text: the state never depends on the color alone.
+ */
 @Composable
 private fun NotificationState() {
     val context = LocalContext.current
@@ -138,18 +165,25 @@ private fun NotificationState() {
         onPauseOrDispose { }
     }
 
-    Text(
-        text = stringResource(R.string.notifications_section),
-        style = MaterialTheme.typography.headlineSmall,
-        modifier = Modifier.semantics { heading() },
-    )
-    Text(
-        text = stringResource(if (enabled) R.string.notifications_enabled else R.string.notifications_disabled),
-        style = MaterialTheme.typography.bodyLarge,
-    )
-    AppSecondaryButton(
-        text = stringResource(R.string.notifications_open_settings),
-        onClick = { context.startActivity(Notifications.settingsIntent(context)) },
+    val openLabel = stringResource(R.string.notifications_open_settings)
+    ListItem(
+        leadingContent = {
+            Icon(
+                painter = painterResource(if (enabled) R.drawable.ic_check else R.drawable.ic_warning),
+                contentDescription = null,
+                tint = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.frostColors.onWarningContainer,
+            )
+        },
+        headlineContent = { Text(stringResource(R.string.settings_notifications)) },
+        supportingContent = {
+            Text(stringResource(if (enabled) R.string.settings_notifications_on else R.string.settings_notifications_off))
+        },
+        trailingContent = {
+            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
+        },
+        modifier = Modifier.clickable(onClickLabel = openLabel) {
+            context.startActivity(Notifications.settingsIntent(context))
+        },
     )
 }
 
@@ -166,32 +200,22 @@ private fun LanguagePicker() {
         "fr" to stringResource(R.string.language_fr),
     )
 
-    Text(
-        text = stringResource(R.string.language_title),
-        style = MaterialTheme.typography.headlineSmall,
-        modifier = Modifier.semantics { heading() },
-    )
     Column(Modifier.selectableGroup()) {
         options.forEach { (tag, label) ->
             val selected = current.substringBefore('-').substringBefore(',') == tag
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .selectable(
-                        selected = selected,
-                        role = Role.RadioButton,
-                        onClick = {
-                            if (!selected) {
-                                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
-                            }
-                        },
-                    )
-                    .padding(vertical = 8.dp),
-            ) {
-                RadioButton(selected = selected, onClick = null)
-                Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
-            }
+            ListItem(
+                leadingContent = { RadioButton(selected = selected, onClick = null) },
+                headlineContent = { Text(label) },
+                modifier = Modifier.selectable(
+                    selected = selected,
+                    role = Role.RadioButton,
+                    onClick = {
+                        if (!selected) {
+                            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+                        }
+                    },
+                ),
+            )
         }
     }
 }

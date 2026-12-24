@@ -22,7 +22,7 @@ import net.frostalerts.app.R
 import net.frostalerts.app.data.api.LocationSummary
 import net.frostalerts.app.ui.common.AppTopBar
 import net.frostalerts.app.ui.common.Placeholder
-import net.frostalerts.app.ui.common.StatusChip
+import androidx.compose.material3.Text
 import net.frostalerts.app.ui.common.errorMessage
 
 /**
@@ -63,8 +63,8 @@ fun LocationScreen(
 
             item {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     (item.forecast as? ForecastState.Loaded)?.let { FrostStatus(item.location, it.days) }
@@ -83,14 +83,13 @@ fun LocationScreen(
     }
 }
 
-/** A detail, not a heading: small and neutral. */
+/** A detail, not a heading and not a button: small grey text. */
 @Composable
 private fun ThresholdChip(location: LocationSummary) {
-    StatusChip(
+    Text(
         text = stringResource(R.string.location_threshold, temperature(location, location.temperatureThreshold)),
-        icon = null,
-        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 

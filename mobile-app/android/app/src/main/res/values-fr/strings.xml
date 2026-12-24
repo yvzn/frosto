@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Mêmes mots partout :
+    - « alerte gel » : ce que le service envoie (comme sur le site). « Notifications » : comment le téléphone les affiche.
+    - « lieu » : un endroit suivi. « Ville » n'est que le nom d'un champ du formulaire.
+-->
 <resources>
     <string name="app_name">AlerteGelee</string>
     <string name="top_bar_brand">Alerte gelées</string>
 
     <!-- Welcome -->
     <string name="welcome_title">Anticipez les gelées</string>
-    <string name="welcome_body">Recevez gratuitement une alerte lorsque la météo prévoit des températures négatives dans votre ville.</string>
+    <string name="welcome_body">Recevez gratuitement une alerte quand du gel est prévu près de chez vous.</string>
     <string name="welcome_start">Commencer</string>
 
     <!-- Email -->
@@ -13,60 +18,57 @@
     <string name="email_body">Nous allons vous envoyer un code à 6 chiffres pour la confirmer.</string>
     <string name="email_label">E-mail</string>
     <string name="email_invalid">Saisissez une adresse e-mail valide.</string>
-    <string name="email_consent">J\'accepte la charte d\'utilisation du service.</string>
-    <string name="email_consent_required">Veuillez accepter la charte d\'utilisation.</string>
-    <string name="email_legal_link">Lire la charte d\'utilisation</string>
+    <string name="email_consent">J\'accepte la %1$s.</string>
+    <string name="email_consent_link">charte d\'utilisation</string>
+    <string name="email_consent_required">Acceptez la charte d\'utilisation pour continuer.</string>
     <string name="legal_url">https://www.alertegelee.fr/legal.html</string>
+    <string name="help_url">https://www.alertegelee.fr/help.html</string>
     <string name="email_send_code">Envoyer le code</string>
 
     <!-- Code -->
     <string name="code_title">Saisissez le code</string>
     <string name="code_body">Nous avons envoyé un code à 6 chiffres à %1$s. Il est valable 10 minutes.</string>
+    <string name="code_help">Pas d\'e-mail ? Regardez dans vos indésirables, ou changez d\'adresse en cas de faute de frappe.</string>
     <string name="code_label">Code à 6 chiffres</string>
     <string name="code_verify">Valider</string>
-    <string name="code_invalid">Ce code est invalide ou expiré. Vérifiez-le, ou demandez-en un nouveau.</string>
+    <string name="code_invalid">Code erroné ou expiré. Vérifiez-le, ou demandez-en un nouveau.</string>
     <string name="code_resend">Envoyer un nouveau code</string>
-    <string name="code_resend_in">Envoyer un nouveau code (%1$d s)</string>
-    <string name="code_resent">Un nouveau code a été envoyé.</string>
+    <string name="code_resend_in">Nouveau code possible dans %1$d s</string>
+    <string name="code_resent">Nouveau code envoyé.</string>
     <string name="code_change_email">Changer d\'adresse e-mail</string>
     <string name="deletion_pending_title">Votre compte est en cours de suppression</string>
-    <string name="deletion_pending_body">Vous avez récemment demandé la suppression de votre compte, et votre demande est encore en cours de traitement. Vous pourrez vous réinscrire avec cette adresse e-mail une fois qu\'elle aura été traitée. Merci de votre patience.</string>
+    <string name="deletion_pending_body">Votre demande de suppression de compte est encore en cours de traitement. Ensuite, vous pourrez vous réinscrire avec cette adresse.</string>
     <string name="deletion_pending_back">Retour</string>
 
     <!-- Notifications -->
-    <string name="notifications_title">Recevez les alertes de gel sur votre téléphone</string>
-    <string name="notifications_body">Nous vous prévenons quand du gel est prévu dans l\'un de vos lieux, pour vous laisser le temps d\'agir. Vous recevez toujours vos alertes par e-mail.</string>
+    <string name="notifications_title">Recevez les alertes gel sur votre téléphone</string>
+    <string name="notifications_body">Nous vous prévenons quand du gel est prévu dans l\'un de vos lieux, pour vous laisser le temps d\'agir.</string>
     <string name="notifications_allow">Autoriser les notifications</string>
-    <string name="notifications_skip">Pas maintenant</string>
-    <string name="notifications_disabled">Les notifications sont désactivées : ce téléphone n\'affiche pas les alertes de gel.</string>
+    <string name="notifications_skip">Passer</string>
     <string name="notifications_open_settings">Ouvrir les paramètres</string>
-    <string name="channel_frost_alerts">Alertes de gel</string>
+    <string name="channel_frost_alerts">Alertes gel</string>
     <string name="channel_account">Compte</string>
 
     <!-- Locations and forecast -->
     <string name="home_title">Mes lieux</string>
     <string name="location_unnamed">Lieu</string>
     <string name="location_threshold">Seuil d\'alerte : %1$s</string>
-    <string name="forecast_alert">Alerte prévue</string>
-    <string name="forecast_alert_on">Alerte prévue : %1$s</string>
-    <string name="forecast_no_alert">Aucune alerte prévue dans les prochains jours</string>
-    <string name="forecast_minimum">Min %1$s</string>
-    <string name="forecast_maximum">Max %1$s</string>
-    <string name="forecast_unavailable">Les prévisions ne sont pas disponibles pour le moment. Veuillez réessayer plus tard.</string>
+    <string name="illustrations_credit">Illustrations par unDraw</string>
 
     <!-- Pending -->
     <string name="pending_title">Demande reçue</string>
-    <string name="pending_body">Votre demande est en attente de validation. Vous recevrez une notification dès qu\'elle sera active, et vos prévisions apparaîtront ici.</string>
+    <string name="pending_body">Nous vérifions chaque nouveau lieu avant d\'activer ses alertes. Vous recevrez une notification dès qu\'elles seront actives, et les prévisions s\'afficheront ici.</string>
     <string name="pending_section">Demandes en attente</string>
     <string name="pending_status">En attente de validation</string>
 
-    <!-- No location (until signup is available in the app) -->
+    <!-- No location -->
     <string name="no_location_title">Aucun lieu pour le moment</string>
-    <string name="no_location_body">Aucun lieu n\'est encore associé à %1$s. Choisissez le lieu pour lequel vous souhaitez recevoir les alertes gel.</string>
+    <string name="no_location_body">Choisissez où recevoir les alertes gel pour %1$s.</string>
     <string name="no_location_sign_up">Choisir un lieu</string>
 
-    <string name="sign_up_title">Alertes gel</string>
-    <string name="sign_up_body">Où souhaitez-vous recevoir les alertes gel ? Les alertes seront envoyées dans l\'application pour %1$s.</string>
+    <!-- Signup -->
+    <string name="sign_up_title">Choisir un lieu</string>
+    <string name="sign_up_body">Où souhaitez-vous recevoir les alertes gel ? Elles arriveront dans cette application, pour %1$s.</string>
     <string name="sign_up_city">Ville</string>
     <string name="sign_up_zip_code">Code postal (facultatif)</string>
     <string name="sign_up_country">Pays</string>
@@ -75,25 +77,32 @@
     <string name="sign_up_celsius">Celsius (°C)</string>
     <string name="sign_up_fahrenheit">Fahrenheit (°F)</string>
     <string name="sign_up_submit">Envoyer ma demande</string>
-    <string name="sign_up_validation_note">Nous allons configurer vos alertes rapidement. Vous recevrez une notification dès qu\'elles seront actives.</string>
+    <string name="sign_up_validation_note">Nous vérifions chaque nouveau lieu avant d\'activer ses alertes. Vous recevrez une notification dès qu\'elles seront actives.</string>
 
     <!-- Settings -->
     <string name="settings_title">Paramètres</string>
-    <string name="settings_signed_in">Connecté en tant que %1$s.</string>
+    <string name="settings_account">Compte</string>
+    <string name="settings_signed_in">Connecté en tant que</string>
     <string name="logout">Se déconnecter</string>
     <string name="settings_version">Version %1$s</string>
-    <string name="notifications_section">Notifications</string>
-    <string name="notifications_enabled">Les notifications sont activées : ce téléphone affiche les alertes de gel.</string>
+    <string name="notifications_section_title">Notifications</string>
+    <string name="settings_notifications">Alertes gel sur ce téléphone</string>
+    <string name="settings_notifications_on">Activées</string>
+    <string name="settings_notifications_off">Désactivées. Ouvrez les paramètres du téléphone pour les activer.</string>
+    <string name="settings_about">À propos</string>
+    <string name="settings_help">Aide</string>
+    <string name="settings_terms">Charte d\'utilisation</string>
     <string name="cancel">Annuler</string>
 
     <!-- Account deletion -->
     <string name="delete_account">Supprimer mon compte</string>
     <string name="delete_account_title">Supprimer mon compte</string>
-    <string name="delete_account_push">Votre compte est supprimé et tous vos téléphones sont déconnectés. Les notifications s\'arrêtent immédiatement.</string>
-    <string name="delete_account_email">Si vous recevez aussi les alertes de gel par e-mail, elles s\'arrêtent une fois votre demande traitée. D\'ici là, vous pouvez encore en recevoir.</string>
+    <string name="delete_account_intro">Votre compte sera supprimé et tous vos téléphones seront déconnectés.</string>
+    <string name="delete_account_push">Les notifications s\'arrêtent immédiatement, sur tous vos téléphones.</string>
+    <string name="delete_account_email">Les alertes par e-mail, si vous en recevez, s\'arrêtent une fois votre demande traitée.</string>
     <string name="delete_account_confirm">Supprimer mon compte</string>
-    <string name="signed_out_account_deleted">Votre compte a été supprimé et les notifications sont arrêtées. Les alertes par e-mail, si vous en recevez, s\'arrêtent une fois votre demande traitée.</string>
-    <string name="signed_out_rejected">Votre session dans l\'application a pris fin. Reconnectez-vous pour recevoir les alertes de gel sur ce téléphone.</string>
+    <string name="signed_out_account_deleted">Compte supprimé. Les notifications sont arrêtées. Les alertes par e-mail, si vous en receviez, s\'arrêtent une fois votre demande traitée.</string>
+    <string name="signed_out_rejected">Reconnectez-vous pour recevoir les alertes gel sur ce téléphone. Votre session a pris fin.</string>
     <string name="back">Retour</string>
 
     <!-- Language -->
@@ -102,8 +111,8 @@
 
     <!-- Errors -->
     <string name="retry">Réessayer</string>
-    <string name="error_network">Pas de connexion au serveur. Vérifiez votre connexion internet et réessayez.</string>
-    <string name="error_generic">Une erreur est survenue. Veuillez réessayer plus tard.</string>
+    <string name="error_network">Pas de connexion. Vérifiez votre connexion internet et réessayez.</string>
+    <string name="error_generic">Une erreur est survenue. Réessayez plus tard.</string>
     <string name="error_outdated">Cette version de l\'application ne fonctionne plus. Mettez-la à jour depuis Google Play.</string>
     <string name="error_integrity">Impossible de confirmer que l\'application vient de Google Play. Mettez à jour l\'application et les services Google Play, puis réessayez.</string>
     <plurals name="error_too_many_requests">
@@ -123,6 +132,7 @@
         <item quantity="other">Gel %2$s et %1$d autres jours</item>
     </plurals>
     <string name="frost_every_day">Gel tous les jours</string>
+    <string name="frost_day">Gel</string>
     <string name="no_frost">Pas de gel prévu</string>
     <string name="card_caption">Temp. minimales · seuil %1$s</string>
     <string name="forecast_min_label">Min</string>
@@ -138,7 +148,7 @@
     <string name="loading">Chargement</string>
     <string name="refresh_failed">Impossible d\'actualiser les prévisions.</string>
     <string name="location_gone">Ce lieu n\'est plus disponible.</string>
-    <string name="notifications_off_banner">Les alertes de gel sont désactivées sur ce téléphone.</string>
+    <string name="notifications_off_banner">Les alertes gel sont désactivées sur ce téléphone.</string>
     <string name="dismiss">Masquer</string>
     <string name="update_title">Mettez à jour l\'application</string>
     <string name="update_button">Mettre à jour sur Google Play</string>
