@@ -24,6 +24,21 @@ internal static class AppSettings
 	private static readonly int signUpsPerEmailPerHour = GetInt("RATE_LIMIT_SIGNUPS_PER_EMAIL_PER_HOUR", 3);
 	public static int SignUpsPerEmailPerHour => signUpsPerEmailPerHour;
 
+	// Read on use, so tests and a configuration change can switch it. On unless explicitly "false": a missing
+	// setting must not open the endpoints. Off for local runs and debug builds, or to roll back (spec 4.5)
+	public static bool PlayIntegrityEnabled
+		=> !bool.TryParse(Environment.GetEnvironmentVariable("PLAY_INTEGRITY_ENABLED"), out var enabled) || enabled;
+
+	public static string PlayIntegrityPackageName
+		=> Environment.GetEnvironmentVariable("PLAY_INTEGRITY_PACKAGE_NAME") is { Length: > 0 } packageName ? packageName : "net.frostalerts.app";
+
+	// Below the daily quota of the Play Integrity API (default 10,000 a day): see GooglePlayIntegrityDecoder.
+	// Read on use, like the settings above: a static field would also read the Scaleway settings
+	public static int PlayIntegrityDecodesPerHour => GetInt("PLAY_INTEGRITY_DECODES_PER_HOUR", 400);
+
+	/// <summary>Other host than Google, for local runs. Empty: Google.</summary>
+	public static string? PlayIntegrityApiUrl => Environment.GetEnvironmentVariable("PLAY_INTEGRITY_API_URL");
+
 	public static readonly TimeSpan CodeLifetime = TimeSpan.FromMinutes(10);
 	public const int MaxCodeAttempts = 5;
 	public static readonly TimeSpan DeviceRetention = TimeSpan.FromDays(270);

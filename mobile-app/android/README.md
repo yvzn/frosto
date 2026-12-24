@@ -19,7 +19,7 @@ Run from `mobile-app/android`:
 
 ```bash
 ./gradlew assembleDebug       # build app/build/outputs/apk/debug/app-debug.apk
-./gradlew installDebug        # build and install on the running emulator or connected phone
+./gradlew installDebug        # build and install on every connected phone and running emulator (see Local backend)
 ./gradlew testDebugUnitTest   # unit tests
 ./gradlew lintDebug           # Android lint, report in app/build/reports/
 ./gradlew bundleRelease       # release AAB in app/build/outputs/bundle/release/ (signed when the upload key is set, see Pipeline)
@@ -59,6 +59,31 @@ The Aspire AppHost ([`../../apphost`](../../apphost/README.md)) runs `mobile-api
 start-on-demand (it would send real code emails), except with `MOCKS=scaleway` (or `MOCKS=all`): it then starts
 automatically and code emails land in the mock inbox (`http://localhost:7090/`).
 
+**Phone or emulator.** Use a physical phone when `adb devices` lists one: it is faster than the emulator and
+needs no change to the app. Keep the emulator for the review screenshots
+([`../ux-review/`](../ux-review/README.md)): they are taken on a 720 × 1280, 320 dpi emulator, and a personal
+phone's status bar can show private notifications.
+
+#### Physical phone (preferred)
+
+`adb reverse` makes the phone's `localhost:7074` reach port 7074 on the host machine, over USB. Repeat it for any
+other host port the app must reach, and again after reconnecting the phone:
+
+```bash
+adb reverse tcp:7074 tcp:7074
+./gradlew installDebug -Pfrostalert.apiBaseUrl=http://localhost:7074/api/
+```
+
+```powershell
+adb reverse tcp:7074 tcp:7074
+.\gradlew installDebug "-Pfrostalert.apiBaseUrl=http://localhost:7074/api/"
+```
+
+`adb reverse --remove-all` undoes it. `adb shell pm clear net.frostalerts.app.debug` resets the app (session,
+"permission already asked" flag) without reinstalling it.
+
+#### Emulator (final screenshots)
+
 The emulator reaches the host machine at `10.0.2.2`:
 
 ```bash
@@ -68,6 +93,23 @@ The emulator reaches the host machine at `10.0.2.2`:
 ```powershell
 .\gradlew installDebug "-Pfrostalert.apiBaseUrl=http://10.0.2.2:7074/api/"
 ```
+
+#### Phone and emulator both connected
+
+`installDebug` installs on **every** connected device. To target one, set `ANDROID_SERIAL` to its serial from
+`adb devices` (for example `emulator-5554`), for Gradle and `adb` alike:
+
+```bash
+ANDROID_SERIAL=emulator-5554 ./gradlew installDebug -Pfrostalert.apiBaseUrl=http://10.0.2.2:7074/api/
+```
+
+```powershell
+$env:ANDROID_SERIAL = "emulator-5554"
+.\gradlew installDebug "-Pfrostalert.apiBaseUrl=http://10.0.2.2:7074/api/"
+```
+
+An app built for `10.0.2.2` cannot reach the backend from a phone, and one built for `localhost` cannot from the
+emulator (unless `adb reverse` is also run on the emulator).
 
 Android blocks plain `http` by default. Debug builds allow it for `10.0.2.2` and `localhost` only
 ([`app/src/debug/res/xml/network_security_config.xml`](app/src/debug/res/xml/network_security_config.xml),
@@ -79,7 +121,8 @@ Run `./gradlew installDebug` without the property again to go back to the defaul
 
 | Path | What |
 |---|---|
-| `app/src/main/java/net/frostalerts/app/data/api/` | Retrofit interface of `mobile-api`, error mapping (`400`, `401`, `410`, `429` + `Retry-After`) |
+| `app/src/main/java/net/frostalerts/app/data/api/` | Retrofit interface of `mobile-api`, error mapping (`400`, `401`, `403`, `409`, `410`, `429` + `Retry-After`) |
+| `app/src/main/java/net/frostalerts/app/data/integrity/` | Play Integrity tokens for the checked calls, release builds only (see [Play Integrity](#play-integrity)) |
 | `app/src/main/java/net/frostalerts/app/data/session/` | device session: email, device token encrypted with an Android Keystore key, `installId` |
 | `app/src/main/java/net/frostalerts/app/data/` | sign-in calls (`AuthRepository`), locations and forecasts (`LocationsRepository`), alert rule and temperature format (`Temperature.kt`), early start of the backend (`BackendWarmUp`), email and code validation, language sent to the backend |
 | `app/src/main/java/net/frostalerts/app/push/` | Firebase registration, refresh (WorkManager), notification channels and display |
@@ -121,6 +164,25 @@ To receive a push on a test phone or an emulator with Google Play, see *Push not
 ```bash
 adb shell am start -n net.frostalerts.app.debug/net.frostalerts.app.MainActivity --es locationId <location RowKey>
 ```
+
+## Play Integrity
+
+`mobile-api` accepts `POST /auth/code`, `POST /auth/verify` and `POST /me/signup` only from the genuine app (spec
+4.5). These calls are marked `@IntegrityChecked` in `data/api/MobileApi.kt`; `data/integrity/IntegrityInterceptor.kt`
+adds a Play Integrity token in `X-Play-Integrity-Token`, bound to the route and the exact body bytes sent.
+
+- **Release builds only.** Play does not know the debug package (`.debug`), so debug builds send no token. They work
+  against a `mobile-api` that does not check tokens: the local one, by default.
+- **`frostalert.cloudProjectNumber`**: number of the Google Cloud project linked to the app in the Play Console
+  (*Test and release > App integrity*). It is not a secret. Optional for debug builds, required for release builds:
+  the build fails without it. The pipeline passes it from the variable group ([Pipeline](#pipeline)).
+- The token provider is prepared at launch (`PlayIntegrityTokens.prepare`), since that takes a few seconds. When no
+  token can be had on the phone (Google Play missing or out of date), the call goes on without one; if `mobile-api`
+  checks tokens, it answers `403` and the app asks the user to update the app and Google Play services. When a token
+  may be had later (no network, Google busy, timeout), the call fails as a network error instead.
+- To test it: install a release build from a Play testing track. A release build installed another way (`adb
+  install`, an AAB converted locally) is not recognized by Play and gets `403`. Against the local backend, see
+  *Play Integrity* in [`../../apphost/README.md`](../../apphost/README.md#play-integrity).
 
 ## Language
 
@@ -192,6 +254,7 @@ The release build reads the upload key from environment variables, never from th
    | `androidKeystorePassword` | yes | keystore password |
    | `androidKeyAlias` | no | `upload` (the `-alias` of step 1) |
    | `androidKeyPassword` | yes | key password (the keystore password, unless another one was given to `keytool`) |
+   | `cloudProjectNumber` | no | Google Cloud project number for Play Integrity (see [Play Integrity](#play-integrity)) |
 
 4. **Create the app in the Play Console** (application id `net.frostalerts.app`) and complete the *App content*
    forms Play asks for before the first release (privacy policy, data safety, target audience, content rating).
@@ -206,7 +269,7 @@ The release build reads the upload key from environment variables, never from th
 - **versionCode**: Play refuses a `versionCode` it has already received. The pipeline passes `Build.BuildId`
   (`-Pfrostalert.versionCode=...`), which grows with every run. Without the property (local builds) it is `1`.
   Release the newest AAB: an older run has a smaller `versionCode`.
-- **versionName** (`0.4.0`, shown to users): change it by hand in `app/build.gradle.kts`.
+- **versionName** (`0.5.0`, shown to users): change it by hand in `app/build.gradle.kts`.
 - **Backend**: the release build uses `frostalert.apiBaseUrl` from `gradle.properties` (see
   [Backend URL](#backend-url)): it must be the production `mobile-api`.
 - **R8 mapping**: the release build is minified. Upload `mapping.txt` from the `android-release-mapping`
@@ -227,5 +290,5 @@ $env:ANDROID_KEYSTORE_PATH = "C:\keys\frostalert-upload.jks"
 $env:ANDROID_KEY_ALIAS = "upload"
 $env:ANDROID_KEYSTORE_PASSWORD = Read-Host "Keystore password"
 $env:ANDROID_KEY_PASSWORD = Read-Host "Key password"
-.\gradlew bundleRelease
+.\gradlew bundleRelease "-Pfrostalert.cloudProjectNumber=<project number>"
 ```

@@ -151,6 +151,8 @@ const descriptions: Record<string, string> = {
     'Scaleway API secret key, sent as `X-Auth-Token` by **batch** (`SCALEWAY_API_KEY`). Not needed with `MOCKS=scaleway`.',
   'fcm-service-account-key':
     'Firebase service account key **batch** and **admin** use to send push notifications to the Android app (`FCM_SERVICE_ACCOUNT_KEY`): the JSON file downloaded from Firebase, **base64-encoded**. Not needed with `MOCKS=fcm`.',
+  'play-integrity-service-account-key':
+    'Google Cloud service account key **mobile-api** uses to decode Play Integrity tokens (`PLAY_INTEGRITY_SERVICE_ACCOUNT_KEY`): the JSON file downloaded from Google Cloud, **base64-encoded**. Only asked with `PLAY_INTEGRITY_ENABLED=true`.',
   'azure-maps-connection-string':
     'Azure Maps subscription key used by **admin** for geocoding, time zones and the map pages (`ConnectionStrings__AzureMaps`). The map widgets in the browser always need a real key; geocoding and time zones are not needed with `MOCKS=maps`.',
   'admin-smtp-connection-string':
@@ -246,11 +248,18 @@ else await batch.withExplicitStart();
 
 // --- mobile-api (backend of the Android app; no CORS: native app). Sends code emails through Scaleway:
 // with MOCKS=scaleway they land in the mock inbox, otherwise it is start-on-demand (real mails).
+// Play Integrity is off unless PLAY_INTEGRITY_ENABLED=true (same name as the mobile-api setting): debug builds of the app cannot pass it. With it on, the
+// app must be a release build installed from a Play testing track, and the key parameter is asked for.
+const playIntegrity = (process.env.PLAY_INTEGRITY_ENABLED ?? '').trim().toLowerCase() === 'true';
 const mobileApi = await functionApp('mobile-api', ports.mobileApi, ['mobile-api', 'src', 'mobile-api.csproj'])
   .withEnvironment('OPEN_METEO_API_URL', openMeteoApiUrl)
   .withEnvironment('SCALEWAY_API_URL', await setting('scaleway', 'scaleway-api-url', `${mockUrl}/scaleway`))
   .withEnvironment('SCALEWAY_PROJECT_ID', await setting('scaleway', 'scaleway-project-id', 'mock'))
-  .withEnvironment('SCALEWAY_API_KEY', await setting('scaleway', 'scaleway-api-key', 'mock', true));
+  .withEnvironment('SCALEWAY_API_KEY', await setting('scaleway', 'scaleway-api-key', 'mock', true))
+  .withEnvironment('PLAY_INTEGRITY_ENABLED', String(playIntegrity));
+if (playIntegrity) {
+  await mobileApi.withEnvironment('PLAY_INTEGRITY_SERVICE_ACCOUNT_KEY', await param('play-integrity-service-account-key', true));
+}
 if (mocks) await mobileApi.waitFor(mocks);
 if (!mocked.has('scaleway')) await mobileApi.withExplicitStart();
 

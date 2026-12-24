@@ -232,6 +232,53 @@ public partial class LocationService(IAzureClientFactory<TableClient> azureClien
 		};
 	}
 
+	/// <summary>
+	/// Number of new valid locations per month, oldest first, current month included, empty months at 0.
+	/// A location is dated by its first user row (PartitionKey = location RowKey): "created", else the row Timestamp.
+	/// The validlocation Timestamp changes on every edit, so it is only a fallback for locations without user row.
+	/// </summary>
+	internal async Task<IReadOnlyList<MonthlyCount>> GetNewLocationsPerMonthAsync(int months, DateTimeOffset now, CancellationToken cancellationToken)
+	{
+		var userDates = new Dictionary<string, DateTimeOffset>(StringComparer.Ordinal);
+		// Only these columns are read: no email
+		await foreach (var user in _userTableClient.QueryAsync<TableEntity>(select: ["PartitionKey", "Timestamp", "created"], cancellationToken: cancellationToken))
+		{
+			var created = GetProperty<string>(user, "created") is { } text
+				&& DateTimeOffset.TryParse(text, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var parsed)
+					? parsed
+					: user.Timestamp;
+			if (created is not { } date)
+			{
+				continue;
+			}
+
+			if (!userDates.TryGetValue(user.PartitionKey, out var known) || date < known)
+			{
+				userDates[user.PartitionKey] = date;
+			}
+		}
+
+		var counts = new Dictionary<string, int>();
+		await foreach (var validLocation in _validLocationTableClient.QueryAsync<TableEntity>(select: ["RowKey", "Timestamp"], cancellationToken: cancellationToken))
+		{
+			DateTimeOffset? date = userDates.TryGetValue(validLocation.RowKey, out var userDate) ? userDate : validLocation.Timestamp;
+			if (date is { } value)
+			{
+				var month = MonthKey(value);
+				counts[month] = counts.GetValueOrDefault(month) + 1;
+			}
+		}
+
+		var current = new DateTimeOffset(now.UtcDateTime.Year, now.UtcDateTime.Month, 1, 0, 0, 0, TimeSpan.Zero);
+		return Enumerable.Range(0, months)
+			.Select(i => MonthKey(current.AddMonths(i - (months - 1))))
+			.Select(month => new MonthlyCount(month, counts.GetValueOrDefault(month)))
+			.ToList();
+	}
+
+	private static string MonthKey(DateTimeOffset date)
+		=> date.UtcDateTime.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+
 	public async Task<Location?> GetValidLocationAsync(string id, CancellationToken cancellationToken)
 	{
 		var (partitionKey, rowKey) = id.ToKeys();
@@ -631,6 +678,9 @@ public sealed record ValidLocationUpdate(
 public sealed record ValidLocationMoveResult(
 	string DestinationId,
 	IReadOnlyList<string> MovedEmails);
+
+/// <param name="Month">UTC month, "yyyy-MM".</param>
+public sealed record MonthlyCount(string Month, int Count);
 
 public sealed record ValidLocationMoveSource(
 	string PartitionKey,

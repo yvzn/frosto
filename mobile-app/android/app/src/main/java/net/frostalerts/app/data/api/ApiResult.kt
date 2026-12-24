@@ -20,6 +20,9 @@ sealed interface ApiError {
     /** `401`: unknown or revoked device token. The session is cleared. */
     data object Unauthorized : ApiError
 
+    /** `403`: Play Integrity check failed (spec 4.5): not the app from Google Play, or Google Play out of date. */
+    data object Forbidden : ApiError
+
     /** `409` on `/auth/verify`: the account deletion is waiting for the admin, sign-in is refused (spec 3.6). */
     data object DeletionPending : ApiError
 
@@ -35,6 +38,7 @@ sealed interface ApiError {
 internal fun errorFor(status: Int, retryAfterHeader: String?): ApiError = when (status) {
     400 -> ApiError.BadRequest
     401 -> ApiError.Unauthorized
+    403 -> ApiError.Forbidden
     409 -> ApiError.DeletionPending
     410 -> ApiError.Outdated
     429 -> ApiError.TooManyRequests(retryAfterHeader?.trim()?.toLongOrNull()?.takeIf { it >= 0 })

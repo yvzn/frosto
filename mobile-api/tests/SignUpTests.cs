@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Azure;
 using mobile_api.Models;
 using mobile_api.Services;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
 namespace mobile_api.Tests;
@@ -120,7 +121,11 @@ public class SignUpTests
 		tables.Setup(f => f.CreateClient("appuserTableClient")).Returns(AppUserTable());
 		tables.Setup(f => f.CreateClient("ratelimitTableClient")).Returns(Mock.Of<TableClient>());
 
-		return new SignUp(tables.Object, new LocationFinder(tables.Object), new RateLimiter(tables.Object));
+		return new SignUp(
+			tables.Object,
+			new LocationFinder(tables.Object),
+			new RateLimiter(tables.Object),
+			new PlayIntegrity(Mock.Of<IPlayIntegrityDecoder>(), NullLogger<PlayIntegrity>.Instance));
 	}
 
 	private TableClient WriteTable<T>() where T : class, ITableEntity
