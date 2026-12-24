@@ -2,13 +2,12 @@ package net.frostalerts.app.ui.onboarding
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,16 +24,22 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.frostalerts.app.R
 import net.frostalerts.app.data.api.ApiError
 import net.frostalerts.app.data.isWellFormedCode
 import net.frostalerts.app.data.numpadDigit
-import net.frostalerts.app.ui.common.ScreenColumn
+import net.frostalerts.app.ui.common.AppLinkButton
+import net.frostalerts.app.ui.common.AppPrimaryButton
+import net.frostalerts.app.ui.common.FramedScreen
+import net.frostalerts.app.ui.common.Illustration
 import net.frostalerts.app.ui.common.errorMessage
+import net.frostalerts.app.ui.theme.lead
 
 @Composable
-fun CodeScreen(viewModel: OnboardingViewModel, onChangeEmail: () -> Unit) {
+fun CodeScreen(viewModel: OnboardingViewModel, onChangeEmail: () -> Unit, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     // Autofill or paste of the 6 digits confirms right away
@@ -47,13 +52,17 @@ fun CodeScreen(viewModel: OnboardingViewModel, onChangeEmail: () -> Unit) {
         return
     }
 
-    ScreenColumn {
+    FramedScreen(title = stringResource(R.string.top_bar_brand), onBack = onBack) {
         Text(
             text = stringResource(R.string.code_title),
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.semantics { heading() },
         )
-        Text(stringResource(R.string.code_body, state.sentTo), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            text = stringResource(R.string.code_body, state.sentTo),
+            style = MaterialTheme.typography.lead,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
         OutlinedTextField(
             // Cursor always at the end: the code is typed or pasted in one go, never edited in the middle
@@ -86,27 +95,24 @@ fun CodeScreen(viewModel: OnboardingViewModel, onChangeEmail: () -> Unit) {
             Text(stringResource(R.string.code_resent), style = MaterialTheme.typography.bodyMedium)
         }
 
-        Button(
+        AppPrimaryButton(
+            text = stringResource(R.string.code_verify),
             onClick = viewModel::verify,
             enabled = !state.busy,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.code_verify))
-        }
+        )
 
-        TextButton(
+        AppLinkButton(
+            text = if (state.resendSeconds > 0) stringResource(R.string.code_resend_in, state.resendSeconds)
+            else stringResource(R.string.code_resend),
             onClick = viewModel::resendCode,
             enabled = !state.busy && state.resendSeconds == 0,
             modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(
-                if (state.resendSeconds > 0) stringResource(R.string.code_resend_in, state.resendSeconds)
-                else stringResource(R.string.code_resend)
-            )
-        }
-        TextButton(onClick = onChangeEmail, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.code_change_email))
-        }
+        )
+        AppLinkButton(
+            text = stringResource(R.string.code_change_email),
+            onClick = onChangeEmail,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -115,15 +121,23 @@ fun CodeScreen(viewModel: OnboardingViewModel, onChangeEmail: () -> Unit) {
 private fun DeletionPendingContent(onChangeEmail: () -> Unit) {
     // System back too: otherwise the error would stay and show as a generic one on the email screen
     BackHandler(onBack = onChangeEmail)
-    ScreenColumn {
+    FramedScreen(title = stringResource(R.string.top_bar_brand), onBack = onChangeEmail) {
+        Illustration(R.drawable.illustration_help)
         Text(
             text = stringResource(R.string.deletion_pending_title),
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { heading() },
         )
-        Text(stringResource(R.string.deletion_pending_body), style = MaterialTheme.typography.bodyLarge)
-        Button(onClick = onChangeEmail, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.deletion_pending_back))
-        }
+        Text(
+            text = stringResource(R.string.deletion_pending_body),
+            style = MaterialTheme.typography.lead,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        AppPrimaryButton(text = stringResource(R.string.deletion_pending_back), onClick = onChangeEmail)
     }
 }

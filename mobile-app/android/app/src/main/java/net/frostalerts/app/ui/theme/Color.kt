@@ -2,72 +2,70 @@ package net.frostalerts.app.ui.theme
 
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-// Material 3 schemes derived from the website primary blue #0D6EFD (seed),
-// with the illustrations' ice blue #8BB7F9 as tertiary (spec 6.7).
-// Regenerate with Material Theme Builder if the brand colors change.
+// Bootstrap 5.3 colors, like the website (mobile-app/ux-review/design-tokens.md, section 1).
+// Light: Bootstrap's :root values. Dark: Bootstrap's own [data-bs-theme=dark] values.
 
 internal val LightColors = lightColorScheme(
-    primary = Color(0xFF0B5ED7),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFD9E2FF),
-    onPrimaryContainer = Color(0xFF001A43),
-    secondary = Color(0xFF565E71),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFDAE2F9),
-    onSecondaryContainer = Color(0xFF131C2B),
-    tertiary = Color(0xFF36618E),
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFF8BB7F9),
-    onTertiaryContainer = Color(0xFF001D35),
-    error = Color(0xFFBA1A1A),
-    onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFFDAD6),
-    onErrorContainer = Color(0xFF410002),
-    background = Color(0xFFF9F9FF),
-    onBackground = Color(0xFF191C20),
-    surface = Color(0xFFF9F9FF),
-    onSurface = Color(0xFF191C20),
-    surfaceVariant = Color(0xFFE1E2EC),
-    onSurfaceVariant = Color(0xFF44474F),
-    outline = Color(0xFF757780),
-    outlineVariant = Color(0xFFC5C6D0),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF3F3FA),
-    surfaceContainer = Color(0xFFEDEDF4),
-    surfaceContainerHigh = Color(0xFFE7E8EE),
-    surfaceContainerHighest = Color(0xFFE2E2E9),
+    primary = Color(0xFF0D6EFD), onPrimary = Color.White,
+    primaryContainer = Color(0xFFCFE2FF), onPrimaryContainer = Color(0xFF052C65),
+    secondary = Color(0xFF6C757D), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFE2E3E5), onSecondaryContainer = Color(0xFF2B2F32),
+    tertiary = Color(0xFF0A58CA), onTertiary = Color.White,
+    tertiaryContainer = Color(0xFF8BB7F9), onTertiaryContainer = Color(0xFF212529),
+    error = Color(0xFFDC3545), onError = Color.White,
+    errorContainer = Color(0xFFF8D7DA), onErrorContainer = Color(0xFF58151C),
+    background = Color.White, onBackground = Color(0xFF212529),
+    surface = Color.White, onSurface = Color(0xFF212529),
+    surfaceVariant = Color(0xFFE9ECEF), onSurfaceVariant = Color(0xFF595C5F),
+    outline = Color(0xFF6C757D), outlineVariant = Color(0xFFDEE2E6),
+    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF8F9FA),
+    surfaceContainer = Color(0xFFE9ECEF), surfaceContainerHigh = Color(0xFFE9ECEF),
+    surfaceContainerHighest = Color(0xFFDEE2E6),
 )
 
 internal val DarkColors = darkColorScheme(
-    primary = Color(0xFFAFC6FF),
-    onPrimary = Color(0xFF002D6C),
-    primaryContainer = Color(0xFF004397),
-    onPrimaryContainer = Color(0xFFD9E2FF),
-    secondary = Color(0xFFBEC6DC),
-    onSecondary = Color(0xFF283141),
-    secondaryContainer = Color(0xFF3E4759),
-    onSecondaryContainer = Color(0xFFDAE2F9),
-    tertiary = Color(0xFF8BB7F9),
-    onTertiary = Color(0xFF00325A),
-    tertiaryContainer = Color(0xFF1D4A7E),
-    onTertiaryContainer = Color(0xFFD3E3FF),
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A),
-    onErrorContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF111318),
-    onBackground = Color(0xFFE2E2E9),
-    surface = Color(0xFF111318),
-    onSurface = Color(0xFFE2E2E9),
-    surfaceVariant = Color(0xFF44474F),
-    onSurfaceVariant = Color(0xFFC5C6D0),
-    outline = Color(0xFF8F9099),
-    outlineVariant = Color(0xFF44474F),
-    surfaceContainerLowest = Color(0xFF0C0E13),
-    surfaceContainerLow = Color(0xFF191C20),
-    surfaceContainer = Color(0xFF1D2024),
-    surfaceContainerHigh = Color(0xFF282A2F),
-    surfaceContainerHighest = Color(0xFF33353A),
+    primary = Color(0xFF6EA8FE), onPrimary = Color(0xFF031633),
+    primaryContainer = Color(0xFF031633), onPrimaryContainer = Color(0xFF6EA8FE),
+    secondary = Color(0xFFADB5BD), onSecondary = Color(0xFF212529),
+    secondaryContainer = Color(0xFF161719), onSecondaryContainer = Color(0xFFA7ACB1),
+    tertiary = Color(0xFF8BB7F9), onTertiary = Color(0xFF212529),
+    tertiaryContainer = Color(0xFF8BB7F9), onTertiaryContainer = Color(0xFF212529),
+    error = Color(0xFFEA868F), onError = Color(0xFF2C0B0E),
+    errorContainer = Color(0xFF2C0B0E), onErrorContainer = Color(0xFFEA868F),
+    background = Color(0xFF212529), onBackground = Color(0xFFDEE2E6),
+    surface = Color(0xFF212529), onSurface = Color(0xFFDEE2E6),
+    surfaceVariant = Color(0xFF343A40), onSurfaceVariant = Color(0xFFA8ACB0),
+    outline = Color(0xFFADB5BD), outlineVariant = Color(0xFF495057),
+    surfaceContainerLowest = Color(0xFF1A1D20), surfaceContainerLow = Color(0xFF2B3035),
+    surfaceContainer = Color(0xFF343A40), surfaceContainerHigh = Color(0xFF343A40),
+    surfaceContainerHighest = Color(0xFF495057),
 )
+
+/** Website colors that have no slot in the Material scheme (design-tokens.md, section 1.2). */
+@Immutable
+data class FrostColors(
+    val topBar: Color, val onTopBar: Color,
+    val warningContainer: Color, val onWarningContainer: Color, val warningBorder: Color,
+    val successContainer: Color, val onSuccessContainer: Color,
+    val infoBorder: Color, val dangerBorder: Color,
+)
+
+internal val LightFrostColors = FrostColors(
+    topBar = Color(0xFF212529), onTopBar = Color.White,
+    warningContainer = Color(0xFFFFF3CD), onWarningContainer = Color(0xFF664D03), warningBorder = Color(0xFFFFE69C),
+    successContainer = Color(0xFFD1E7DD), onSuccessContainer = Color(0xFF0A3622),
+    infoBorder = Color(0xFF9EC5FE), dangerBorder = Color(0xFFF1AEB5),
+)
+
+internal val DarkFrostColors = FrostColors(
+    topBar = Color(0xFF2B3035), onTopBar = Color.White,
+    warningContainer = Color(0xFF332701), onWarningContainer = Color(0xFFFFDA6A), warningBorder = Color(0xFF997404),
+    successContainer = Color(0xFF051B11), onSuccessContainer = Color(0xFF75B798),
+    infoBorder = Color(0xFF084298), dangerBorder = Color(0xFF842029),
+)
+
+val LocalFrostColors = staticCompositionLocalOf { LightFrostColors }

@@ -2,23 +2,15 @@ package net.frostalerts.app.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,7 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,7 +28,9 @@ import kotlinx.coroutines.launch
 import net.frostalerts.app.R
 import net.frostalerts.app.data.api.ApiError
 import net.frostalerts.app.data.api.ApiResult
-import net.frostalerts.app.ui.common.BackButton
+import net.frostalerts.app.ui.common.AppPrimaryButton
+import net.frostalerts.app.ui.common.AppSecondaryButton
+import net.frostalerts.app.ui.common.AppTopBar
 import net.frostalerts.app.ui.common.errorMessage
 import net.frostalerts.app.ui.theme.FrostAlertTheme
 
@@ -54,10 +47,7 @@ fun DeleteAccountScreen(onBack: () -> Unit, onDelete: suspend () -> ApiResult<Un
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.delete_account_title), Modifier.semantics { heading() }) },
-                navigationIcon = { BackButton(onBack) },
-            )
+            AppTopBar(title = stringResource(R.string.delete_account_title), onBack = onBack)
         },
     ) { padding ->
         Column(
@@ -80,7 +70,8 @@ fun DeleteAccountScreen(onBack: () -> Unit, onDelete: suspend () -> ApiResult<Un
                 )
             }
 
-            Button(
+            AppPrimaryButton(
+                text = stringResource(R.string.delete_account_confirm),
                 onClick = {
                     deleting = true
                     error = null
@@ -93,26 +84,17 @@ fun DeleteAccountScreen(onBack: () -> Unit, onDelete: suspend () -> ApiResult<Un
                         }
                     }
                 },
+                busy = deleting,
+                // Bootstrap `.btn-danger`
+                containerColor = MaterialTheme.colorScheme.error,
+                contentColor = MaterialTheme.colorScheme.onError,
+            )
+            AppSecondaryButton(
+                text = stringResource(R.string.cancel),
+                onClick = onBack,
                 enabled = !deleting,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError,
-                ),
                 modifier = Modifier.fillMaxWidth(),
-            ) {
-                if (deleting) {
-                    CircularProgressIndicator(
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onError,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                }
-                Text(stringResource(R.string.delete_account_confirm))
-            }
-            OutlinedButton(onClick = onBack, enabled = !deleting, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.cancel))
-            }
+            )
         }
     }
 }

@@ -6,12 +6,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -28,22 +26,29 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.frostalerts.app.R
-import net.frostalerts.app.ui.common.ScreenColumn
+import net.frostalerts.app.ui.common.AppLinkButton
+import net.frostalerts.app.ui.common.AppPrimaryButton
+import net.frostalerts.app.ui.common.FramedScreen
 import net.frostalerts.app.ui.common.errorMessage
+import net.frostalerts.app.ui.theme.lead
 
 @Composable
-fun EmailScreen(viewModel: OnboardingViewModel, onCodeSent: () -> Unit) {
+fun EmailScreen(viewModel: OnboardingViewModel, onCodeSent: () -> Unit, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
     val legalUrl = stringResource(R.string.legal_url)
 
-    ScreenColumn {
+    FramedScreen(title = stringResource(R.string.top_bar_brand), onBack = onBack) {
         Text(
             text = stringResource(R.string.email_title),
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.semantics { heading() },
         )
-        Text(stringResource(R.string.email_body), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            text = stringResource(R.string.email_body),
+            style = MaterialTheme.typography.lead,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
         OutlinedTextField(
             value = state.email,
@@ -85,20 +90,16 @@ fun EmailScreen(viewModel: OnboardingViewModel, onCodeSent: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        TextButton(onClick = { uriHandler.openUri(legalUrl) }) {
-            Text(stringResource(R.string.email_legal_link))
-        }
+        AppLinkButton(text = stringResource(R.string.email_legal_link), onClick = { uriHandler.openUri(legalUrl) })
 
         state.error?.let {
             Text(errorMessage(it), color = MaterialTheme.colorScheme.error)
         }
 
-        Button(
+        AppPrimaryButton(
+            text = stringResource(R.string.email_send_code),
             onClick = { viewModel.sendCode(onCodeSent) },
             enabled = !state.busy,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.email_send_code))
-        }
+        )
     }
 }

@@ -3,6 +3,7 @@ package net.frostalerts.app.ui.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -12,14 +13,12 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,16 +26,17 @@ import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentType
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import net.frostalerts.app.R
-import net.frostalerts.app.ui.common.BackButton
+import net.frostalerts.app.ui.common.AppPrimaryButton
+import net.frostalerts.app.ui.common.AppTopBar
 import net.frostalerts.app.ui.common.errorMessage
 import net.frostalerts.app.ui.theme.FrostAlertTheme
+import net.frostalerts.app.ui.theme.lead
 
 /** Signup form (spec 6.2, screen 7): city, zip code, country, temperature unit. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -53,21 +53,23 @@ fun SignUpScreen(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.sign_up_title), Modifier.semantics { heading() }) },
-                navigationIcon = { BackButton(onBack) },
-            )
+            AppTopBar(title = stringResource(R.string.sign_up_title), onBack = onBack)
         },
     ) { padding ->
         Column(
             modifier = Modifier
                 .padding(padding)
+                .consumeWindowInsets(padding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(stringResource(R.string.sign_up_body, email), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = stringResource(R.string.sign_up_body, email),
+                style = MaterialTheme.typography.lead,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
             OutlinedTextField(
                 value = state.city,
@@ -117,10 +119,12 @@ fun SignUpScreen(
 
             state.error?.let { Text(errorMessage(it), color = MaterialTheme.colorScheme.error) }
 
-            Button(onClick = onSubmit, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.sign_up_submit))
-            }
-            Text(stringResource(R.string.sign_up_validation_note), style = MaterialTheme.typography.bodySmall)
+            AppPrimaryButton(text = stringResource(R.string.sign_up_submit), onClick = onSubmit, enabled = !state.busy)
+            Text(
+                text = stringResource(R.string.sign_up_validation_note),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -145,7 +149,7 @@ private fun SignUpPreview() {
     FrostAlertTheme {
         SignUpScreen(
             state = SignUpState(city = "Nantes", country = "France", showErrors = true),
-            email = "user@example.com",
+            email = "alex@example.com",
             onCityChange = {},
             onZipCodeChange = {},
             onCountryChange = {},

@@ -1,7 +1,9 @@
 package net.frostalerts.app
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.ui.platform.ComposeView
@@ -18,7 +20,8 @@ class MainActivity : AppCompatActivity() {
     private val notificationToOpen = MutableStateFlow<NotificationTarget?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        // White status icons in both themes: every screen has the dark top bar under them
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
         // Not when the activity is recreated, nor from the recent apps: the intent is then the old one
         if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {

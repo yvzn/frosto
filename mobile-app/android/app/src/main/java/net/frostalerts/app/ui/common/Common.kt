@@ -1,45 +1,114 @@
 package net.frostalerts.app.ui.common
 
-import androidx.compose.foundation.background
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import net.frostalerts.app.R
 import net.frostalerts.app.data.api.ApiError
 import net.frostalerts.app.data.api.retryAfterMinutes
+import net.frostalerts.app.ui.theme.frostColors
 
-/** Scrollable, centered column that stays clear of system bars and the keyboard. */
+/**
+ * Dark band with white title and icons, like the website header. The status bar above it has
+ * the same color: the activity asks for white status icons in both themes (MainActivity).
+ *
+ * @param titleIsHeading false when the title is the app name and the screen has its own heading
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ScreenColumn(content: @Composable ColumnScope.() -> Unit) {
+fun AppTopBar(
+    title: String,
+    onBack: (() -> Unit)? = null,
+    titleIsHeading: Boolean = true,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    val colors = MaterialTheme.frostColors
+    TopAppBar(
+        title = {
+            Text(
+                text = title,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = if (titleIsHeading) Modifier.semantics { heading() } else Modifier,
+            )
+        },
+        navigationIcon = { if (onBack != null) BackButton(onBack) },
+        actions = actions,
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = colors.topBar,
+            scrolledContainerColor = colors.topBar,
+            titleContentColor = colors.onTopBar,
+            navigationIconContentColor = colors.onTopBar,
+            actionIconContentColor = colors.onTopBar,
+        ),
+    )
+}
+
+/** Screen with the dark top bar and a scrollable, centered column (the onboarding screens). */
+@Composable
+fun FramedScreen(
+    title: String,
+    onBack: (() -> Unit)? = null,
+    titleIsHeading: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Scaffold(topBar = { AppTopBar(title, onBack, titleIsHeading) }) { padding ->
+        ScreenColumn(padding, content)
+    }
+}
+
+/** Scrollable, centered column that stays clear of the bars around it and of the keyboard. */
+@Composable
+fun ScreenColumn(padding: PaddingValues, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .safeDrawingPadding()
+            .padding(padding)
+            .consumeWindowInsets(padding)
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 32.dp),
+            .padding(horizontal = 24.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Column(
             modifier = Modifier.widthIn(max = 480.dp),
@@ -49,21 +118,45 @@ fun ScreenColumn(content: @Composable ColumnScope.() -> Unit) {
     }
 }
 
-/** Snowflake on ice blue: illustration of the screens without data. */
+/**
+ * Website illustration (unDraw), centered, at most 60 % of the screen width like `.hero-img-compact`,
+ * and not so tall that the main button leaves a small screen.
+ *
+ * @param maxHeight lower when the screen has more to say
+ */
 @Composable
-fun BrandEmblem(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .size(120.dp)
-            .background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_snowflake),
+fun Illustration(@DrawableRes id: Int, modifier: Modifier = Modifier, maxHeight: Dp = 136.dp) {
+    val painter = painterResource(id)
+    val maxWidth = (LocalConfiguration.current.screenWidthDp * 0.6f).dp
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Image(
+            painter = painter,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onTertiaryContainer,
-            modifier = Modifier.size(64.dp),
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .widthIn(max = maxWidth)
+                .heightIn(max = maxHeight)
+                .aspectRatio(painter.intrinsicSize.width / painter.intrinsicSize.height),
         )
+    }
+}
+
+/** Bootstrap `.card`: white, thin border, no shadow. */
+@Composable
+fun AppCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    containerColor: Color = MaterialTheme.colorScheme.surface,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = CardDefaults.outlinedCardColors(containerColor = containerColor, contentColor = contentColor)
+    val border = BorderStroke(1.dp, borderColor)
+    if (onClick != null) {
+        OutlinedCard(onClick = onClick, modifier = modifier, colors = colors, border = border, content = content)
+    } else {
+        OutlinedCard(modifier = modifier, colors = colors, border = border, content = content)
     }
 }
 
