@@ -13,21 +13,19 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import net.frostalerts.app.R
 import net.frostalerts.app.data.api.ApiError
 import net.frostalerts.app.data.api.ApiResult
+import net.frostalerts.app.ui.common.AppAlert
 import net.frostalerts.app.ui.common.AppPrimaryButton
 import net.frostalerts.app.ui.common.AppSecondaryButton
 import net.frostalerts.app.ui.common.AppTopBar
@@ -61,14 +59,7 @@ fun DeleteAccountScreen(onBack: () -> Unit, onDelete: suspend () -> ApiResult<Un
             Text(stringResource(R.string.delete_account_push), style = MaterialTheme.typography.bodyLarge)
             Text(stringResource(R.string.delete_account_email), style = MaterialTheme.typography.bodyLarge)
 
-            error?.let {
-                Text(
-                    text = errorMessage(it),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                )
-            }
+            error?.let { AppAlert(errorMessage(it)) }
 
             AppPrimaryButton(
                 text = stringResource(R.string.delete_account_confirm),
@@ -85,6 +76,7 @@ fun DeleteAccountScreen(onBack: () -> Unit, onDelete: suspend () -> ApiResult<Un
                     }
                 },
                 busy = deleting,
+                busyText = stringResource(R.string.delete_account_busy),
                 // Bootstrap `.btn-danger`
                 containerColor = MaterialTheme.colorScheme.error,
                 contentColor = MaterialTheme.colorScheme.onError,

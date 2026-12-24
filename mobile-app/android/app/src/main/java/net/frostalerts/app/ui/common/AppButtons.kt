@@ -106,10 +106,12 @@ fun AppLinkButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     style: TextStyle = MaterialTheme.typography.bodyLarge,
+    color: Color = MaterialTheme.colorScheme.primary,
 ) {
     TextButton(
         onClick = onClick,
         enabled = enabled,
+        colors = ButtonDefaults.textButtonColors(contentColor = color),
         shape = MaterialTheme.shapes.small,
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
         modifier = modifier.heightIn(min = 48.dp),

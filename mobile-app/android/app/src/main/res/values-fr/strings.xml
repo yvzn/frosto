@@ -112,4 +112,35 @@
         <item quantity="other">Trop de tentatives. Réessayez dans %1$d minutes.</item>
     </plurals>
 
+    <!-- Réponse d'abord : cartes de l'accueil et détail -->
+    <string name="today">Aujourd\'hui</string>
+    <string name="frost_on_1">Gel %1$s</string>
+    <string name="frost_on_2">Gel %1$s et %2$s</string>
+    <string name="frost_on_3">Gel %1$s, %2$s et %3$s</string>
+    <plurals name="frost_on_many">
+        <item quantity="one">Gel %2$s et %1$d autre jour</item>
+        <item quantity="many">Gel %2$s et %1$d autres jours</item>
+        <item quantity="other">Gel %2$s et %1$d autres jours</item>
+    </plurals>
+    <string name="frost_every_day">Gel tous les jours</string>
+    <string name="no_frost">Pas de gel prévu</string>
+    <string name="card_caption">Temp. minimales · seuil %1$s</string>
+    <string name="forecast_min_label">Min</string>
+    <string name="forecast_max_label">Max</string>
+    <string name="forecast_failed_short">Prévisions indisponibles.</string>
+    <string name="network_failed_short">Pas de connexion.</string>
+    <string name="open_forecast">Voir les prévisions</string>
+
+    <!-- Chargement et erreurs -->
+    <string name="sending">Envoi…</string>
+    <string name="code_verifying">Vérification…</string>
+    <string name="delete_account_busy">Suppression…</string>
+    <string name="loading">Chargement</string>
+    <string name="refresh_failed">Impossible d\'actualiser les prévisions.</string>
+    <string name="location_gone">Ce lieu n\'est plus disponible.</string>
+    <string name="notifications_off_banner">Les alertes de gel sont désactivées sur ce téléphone.</string>
+    <string name="dismiss">Masquer</string>
+    <string name="update_title">Mettez à jour l\'application</string>
+    <string name="update_button">Mettre à jour sur Google Play</string>
+
 </resources>

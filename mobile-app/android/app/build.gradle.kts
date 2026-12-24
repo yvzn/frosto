@@ -27,6 +27,8 @@ android {
         val apiBaseUrl = providers.gradleProperty("frostalert.apiBaseUrl").get()
         require(apiBaseUrl.endsWith("/")) { "frostalert.apiBaseUrl must end with /" }
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+        // Listing opened by the update screen: the Play Store package, without the suffix of the debug build
+        buildConfigField("String", "STORE_PACKAGE", "\"$applicationId\"")
 
         // Google Cloud project linked to the app in Play Console, for Play Integrity (spec 4.5). Not a secret.
         // Release builds only: debug builds do not send integrity tokens (README, Play Integrity)

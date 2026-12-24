@@ -1,5 +1,6 @@
 package net.frostalerts.app.ui.onboarding
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,6 +27,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.frostalerts.app.R
+import net.frostalerts.app.ui.common.AppAlert
 import net.frostalerts.app.ui.common.AppLinkButton
 import net.frostalerts.app.ui.common.AppPrimaryButton
 import net.frostalerts.app.ui.common.FramedScreen
@@ -70,36 +72,43 @@ fun EmailScreen(viewModel: OnboardingViewModel, onCodeSent: () -> Unit, onBack: 
                 .semantics { contentType = ContentType.EmailAddress },
         )
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .toggleable(value = state.consent, role = Role.Checkbox, onValueChange = viewModel::onConsentChange),
-        ) {
-            Checkbox(checked = state.consent, onCheckedChange = null)
-            Text(
-                text = stringResource(R.string.email_consent),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(start = 8.dp),
-            )
-        }
-        if (state.consentMissing) {
-            Text(
-                text = stringResource(R.string.email_consent_required),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
-            )
+        Column {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = state.consent, role = Role.Checkbox, onValueChange = viewModel::onConsentChange),
+            ) {
+                Checkbox(checked = state.consent, onCheckedChange = null)
+                Text(
+                    text = stringResource(R.string.email_consent),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(start = CONSENT_LABEL_GAP),
+                )
+            }
+            // Under the label of its checkbox, like the field error under its field
+            if (state.consentMissing) {
+                Text(
+                    text = stringResource(R.string.email_consent_required),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(start = CHECKBOX_SIZE + CONSENT_LABEL_GAP, top = 4.dp),
+                )
+            }
         }
         AppLinkButton(text = stringResource(R.string.email_legal_link), onClick = { uriHandler.openUri(legalUrl) })
 
-        state.error?.let {
-            Text(errorMessage(it), color = MaterialTheme.colorScheme.error)
-        }
+        state.error?.let { AppAlert(errorMessage(it)) }
 
         AppPrimaryButton(
             text = stringResource(R.string.email_send_code),
             onClick = { viewModel.sendCode(onCodeSent) },
-            enabled = !state.busy,
+            busy = state.busy,
+            busyText = stringResource(R.string.sending),
         )
     }
 }
+
+/** Material checkbox without its touch target: the whole row is the touch target. */
+private val CHECKBOX_SIZE = 24.dp
+private val CONSENT_LABEL_GAP = 8.dp

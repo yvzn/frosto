@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import net.frostalerts.app.push.FrostAlertsState
 
 sealed interface SessionState {
     data object Loading : SessionState
@@ -89,6 +90,18 @@ class SessionStore internal constructor(
         dataStore.edit { it[NOTIFICATIONS_ASKED] = true }
     }
 
+    /** State of the frost alerts when the user dismissed the Home banner about them; null when not dismissed. Kept after logout. */
+    val notificationsBannerDismissedFor: Flow<FrostAlertsState?> = dataStore.data.map { prefs ->
+        prefs[BANNER_DISMISSED_FOR]?.let { name -> FrostAlertsState.entries.find { it.name == name } }
+    }
+
+    /** Null shows the banner again the next time the alerts are off. */
+    suspend fun setNotificationsBannerDismissedFor(state: FrostAlertsState?) {
+        dataStore.edit { prefs ->
+            if (state == null) prefs.remove(BANNER_DISMISSED_FOR) else prefs[BANNER_DISMISSED_FOR] = state.name
+        }
+    }
+
     /** Language the app was last displayed in: the per-app language cannot be read in the background. */
     suspend fun displayedLang(): String? = dataStore.data.first()[DISPLAYED_LANG]
 
@@ -156,5 +169,6 @@ class SessionStore internal constructor(
         val NOTIFICATIONS_ASKED = booleanPreferencesKey("notifications_asked")
         val DISPLAYED_LANG = stringPreferencesKey("displayed_lang")
         val SIGN_OUT_REASON = stringPreferencesKey("sign_out_reason")
+        val BANNER_DISMISSED_FOR = stringPreferencesKey("notifications_banner_dismissed_for")
     }
 }

@@ -2,15 +2,14 @@ package net.frostalerts.app.ui.onboarding
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.input.key.KeyEventType
@@ -25,12 +24,13 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.frostalerts.app.R
 import net.frostalerts.app.data.api.ApiError
 import net.frostalerts.app.data.isWellFormedCode
 import net.frostalerts.app.data.numpadDigit
+import net.frostalerts.app.ui.common.AlertKind
+import net.frostalerts.app.ui.common.AppAlert
 import net.frostalerts.app.ui.common.AppLinkButton
 import net.frostalerts.app.ui.common.AppPrimaryButton
 import net.frostalerts.app.ui.common.FramedScreen
@@ -88,17 +88,16 @@ fun CodeScreen(viewModel: OnboardingViewModel, onChangeEmail: () -> Unit, onBack
                 .semantics { contentType = ContentType.SmsOtpCode },
         )
 
-        state.error?.let {
-            Text(errorMessage(it), color = MaterialTheme.colorScheme.error)
-        }
-        if (state.resent) {
-            Text(stringResource(R.string.code_resent), style = MaterialTheme.typography.bodyMedium)
-        }
+        // One message at a time: each attempt clears the previous one
+        state.error?.let { AppAlert(errorMessage(it)) }
+        if (state.resent) AppAlert(stringResource(R.string.code_resent), kind = AlertKind.Info)
 
         AppPrimaryButton(
             text = stringResource(R.string.code_verify),
             onClick = viewModel::verify,
             enabled = !state.busy,
+            busy = state.busy && !state.resending,
+            busyText = stringResource(R.string.code_verifying),
         )
 
         AppLinkButton(

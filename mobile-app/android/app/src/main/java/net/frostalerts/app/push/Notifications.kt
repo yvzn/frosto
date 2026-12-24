@@ -39,6 +39,26 @@ sealed interface NotificationTarget {
     }
 }
 
+/** Whether this phone shows the frost alerts, and if not, what the user turned off. */
+enum class FrostAlertsState {
+    Enabled,
+
+    /** All the notifications of the app: permission refused, or blocked in the system settings. */
+    AppBlocked,
+
+    /** Only the "Frost alerts" channel. */
+    ChannelOff,
+}
+
+/**
+ * The Home banner stays hidden once dismissed, until what the user turned off changes:
+ * they may have turned the alerts off on purpose, but must not miss it when something else goes off.
+ *
+ * @param dismissedFor the state the banner was dismissed in, if any
+ */
+fun showNotificationsBanner(current: FrostAlertsState, dismissedFor: FrostAlertsState?): Boolean =
+    current != FrostAlertsState.Enabled && current != dismissedFor
+
 /** Channels and display of the notifications (spec 6.3). */
 object Notifications {
     /** Same id as in batch (`PushChannels`) and in the manifest. Never change the ids: users configure each channel. */
@@ -61,10 +81,16 @@ object Notifications {
         NotificationChannelCompat.Builder(id, importance).setName(context.getString(name)).build()
 
     /** False when the user blocked the app or only the frost alerts. */
-    fun areFrostAlertsEnabled(context: Context): Boolean {
+    fun areFrostAlertsEnabled(context: Context): Boolean = frostAlertsState(context) == FrostAlertsState.Enabled
+
+    fun frostAlertsState(context: Context): FrostAlertsState {
         val manager = NotificationManagerCompat.from(context)
-        return manager.areNotificationsEnabled() &&
-            manager.getNotificationChannelCompat(CHANNEL_FROST_ALERTS)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
+        return when {
+            !manager.areNotificationsEnabled() -> FrostAlertsState.AppBlocked
+            manager.getNotificationChannelCompat(CHANNEL_FROST_ALERTS)?.importance == NotificationManagerCompat.IMPORTANCE_NONE ->
+                FrostAlertsState.ChannelOff
+            else -> FrostAlertsState.Enabled
+        }
     }
 
     /** Before Android 13, notifications are allowed by default. */

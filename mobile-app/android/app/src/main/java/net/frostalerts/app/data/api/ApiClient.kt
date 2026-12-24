@@ -21,10 +21,16 @@ object ApiClient {
     }
 
     /** @param integrityTokens null when the build sends no Play Integrity tokens (debug builds) */
-    fun create(tokenProvider: () -> String?, onUnauthorized: () -> Unit, integrityTokens: IntegrityTokenSource?): MobileApi {
+    fun create(
+        tokenProvider: () -> String?,
+        onUnauthorized: () -> Unit,
+        integrityTokens: IntegrityTokenSource?,
+        onOutdated: () -> Unit,
+    ): MobileApi {
         val client = OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
+            .addInterceptor(OutdatedInterceptor(onOutdated))
             .addInterceptor(AuthInterceptor(tokenProvider, onUnauthorized))
             .addInterceptor(IntegrityInterceptor(integrityTokens, BuildConfig.API_BASE_URL.toHttpUrl().encodedPath))
             .build()
@@ -68,6 +74,18 @@ internal class AuthInterceptor(
         if (response.code == 401) {
             onUnauthorized()
         }
+        return response
+    }
+}
+
+/**
+ * Reports a `410` on any call: this version of the API is retired (spec 4.7), so nothing works until
+ * the app is updated. The app then shows its update screen, whatever screen the call came from.
+ */
+internal class OutdatedInterceptor(private val onOutdated: () -> Unit) : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val response = chain.proceed(chain.request())
+        if (response.code == 410) onOutdated()
         return response
     }
 }

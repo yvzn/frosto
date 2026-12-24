@@ -5,8 +5,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -18,6 +18,7 @@ import net.frostalerts.app.push.Notifications
 import net.frostalerts.app.ui.home.HomeNavHost
 import net.frostalerts.app.ui.notifications.NotificationPermissionScreen
 import net.frostalerts.app.ui.onboarding.OnboardingNavHost
+import net.frostalerts.app.ui.update.UpdateRequiredScreen
 
 /**
  * Picks the part of the app from the session: when it is cleared (logout, `401`, account deletion),
@@ -26,8 +27,14 @@ import net.frostalerts.app.ui.onboarding.OnboardingNavHost
 @Composable
 fun AppRoot(container: AppContainer, notificationToOpen: StateFlow<NotificationTarget?>, onNotificationOpened: () -> Unit) {
     val state by container.session.state.collectAsStateWithLifecycle()
+    val updateRequired by container.updateRequired.collectAsStateWithLifecycle()
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        if (updateRequired) {
+            // Whatever the screen: no other call can work with this version
+            UpdateRequiredScreen()
+            return@Surface
+        }
         when (val s = state) {
             SessionState.Loading -> Box(Modifier.fillMaxSize())
             SessionState.SignedOut -> {
@@ -68,6 +75,8 @@ private fun SignedIn(
             locations = container.locations,
             notificationToOpen = notification,
             onNotificationOpened = onNotificationOpened,
+            notificationsBannerDismissedFor = container.session.notificationsBannerDismissedFor,
+            onNotificationsBannerDismissed = container::setNotificationsBannerDismissedFor,
             onLogout = container::logout,
             onDeleteAccount = container::deleteAccount,
         )
