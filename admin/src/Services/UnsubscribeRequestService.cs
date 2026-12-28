@@ -46,6 +46,7 @@ public class UnsubscribeRequestService(IAzureClientFactory<TableClient> azureCli
 			user = entity.user ?? "",
 			email = entity.email ?? "",
 			locid = entity.locid ?? "",
+			all = entity.all ?? "",
 			reason = entity.reason ?? "",
 			origin = entity.origin ?? "",
 			lang = entity.lang ?? "",

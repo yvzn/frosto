@@ -11,11 +11,12 @@ script: unsubscribe
 	<main>
 		<section class="py-5 container">
 			<div class="row py-lg-5">
-				<article class="col-lg-6 p-4 p-md-5">
+				<article class="col-lg-7 p-4 p-md-5">
 					<h1 class="fw-light mb-3">Confirmation de désinscription</h1>
-					<p class="lead text-muted col-lg-10">Veuillez confirmer vos coordonnées afin de ne plus recevoir d'alertes.</p>
+					<p class="lead text-muted col-lg-10">Veuillez confirmer vos coordonnées afin de ne plus recevoir d'alertes ni par e-mail ni sur
+						l'application Android.</p>
 				</article>
-				<article class="col-md-10 mx-auto col-lg-6">
+				<article class="col-md-10 mx-auto col-lg-5">
 					<form class="p-4 p-md-5 border rounded-3 bg-light" action="%VITE_UNSUBSCRIBE_URL%"
 						aria-label="Formulaire de confirmation de désinscription" method="post"
 						enctype="application/x-www-form-urlencoded">
@@ -31,6 +32,10 @@ script: unsubscribe
 								autocomplete="none" />
 							<label for="reason">Raison de la désinscription</label>
 						</div>
+						<div class="form-check mb-3" id="all-cities" hidden>
+							<input type="checkbox" class="form-check-input" id="all" name="all" value="1" />
+							<label class="form-check-label" for="all">Me désinscrire de toutes mes villes</label>
+						</div>
 						<input type="hidden" id="user" name="user" value="" />
 						<input type="hidden" id="locid" name="locid" value="" />
 						<input type="hidden" id="origin" name="origin" value="site" />
@@ -38,6 +43,24 @@ script: unsubscribe
 						<button class="w-100 btn btn-lg btn-primary" type="submit" aria-live="polite">Se désinscrire</button>
 					</form>
 				</article>
+			</div>
+		</section>
+		<section class="container pb-5" id="delete-account">
+			<div class="row">
+				<div class="col-lg-7 px-4 px-md-5">
+					<h2 class="fw-light mb-3">Vous utilisez l'application Android AlerteGelee.fr ?</h2>
+					<p class="text-muted">Le formulaire de cette page supprime aussi votre compte et vos données, sans besoin de 
+						passer par l'application.</p>
+					<ol class="text-muted">
+						<li>Saisissez l'adresse e-mail de votre compte dans le formulaire ci-dessus.</li>
+						<li>Choisissez « Se désinscrire ».</li>
+					</ol>
+					<p class="text-muted">Sous 7 jours, nous supprimons votre adresse e-mail et les données relatives à vos
+						téléphones, et nous vous retirons de vos villes. Les alertes s'arrêtent, notifications comme e-mails.
+						Nous pouvons conserver des données qui ne vous identifient plus, comme le nom d'une ville.</p>
+					<p class="text-muted">Dans l'application, vous pouvez aussi choisir Paramètres, puis « Supprimer mon
+						compte ».</p>
+				</div>
 			</div>
 		</section>
 		<section class="py-5 bg-light">

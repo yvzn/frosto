@@ -146,6 +146,7 @@ public class Unsubscribe
 			user = queryParameters.FirstOrDefault("user"),
 			email = queryParameters.FirstOrDefault("email"),
 			locid = queryParameters.FirstOrDefault("locid"),
+			all = queryParameters.FirstOrDefault("all"),
 			reason = queryParameters.FirstOrDefault("reason"),
 			origin = queryParameters.FirstOrDefault("origin", defaultValue: "post"),
 			lang = queryParameters.FirstOrDefault("lang"),
@@ -160,6 +161,7 @@ public class Unsubscribe
 		confirmationParameters.Add("user", queryParameters.FirstOrDefault("user"));
 		confirmationParameters.Add("email", queryParameters.FirstOrDefault("email"));
 		confirmationParameters.Add("locid", queryParameters.FirstOrDefault("locid"));
+		confirmationParameters.Add("all", queryParameters.FirstOrDefault("all"));
 		confirmationParameters.Add("reason", queryParameters.FirstOrDefault("reason"));
 		confirmationParameters.Add("origin", queryParameters.FirstOrDefault("origin", defaultValue: origin));
 		confirmationUrl.Query = confirmationParameters.ToString() ?? string.Empty;

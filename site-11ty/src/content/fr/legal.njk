@@ -1,6 +1,6 @@
 ---
-title: Charte d'utilisation - Alerte gelées
-description: Charte d'utilisation du service alerte gel météo
+title: Charte d'utilisation et politique de confidentialité - Alerte gelées
+description: Charte d'utilisation et politique de confidentialité du site et de l'application Android d'alerte gel météo
 homeLabel: Revenir à l'accueil
 ---
 {% extends "layouts/base.njk" %}
@@ -10,7 +10,7 @@ homeLabel: Revenir à l'accueil
 		<section class="container py-5">
 			<div class="row py-lg-5">
 				<article class="col-lg-7 p-4 p-md-5">
-					<h1 class="fw-light mb-3">Charte d'utilisation du service</h1>
+					<h1 class="fw-light mb-3">Charte d'utilisation et politique de confidentialité</h1>
 
 					<p class="lead text-muted col-lg-10">Vous restez propriétaire des données personnelles que vous nous
 						confiez. Vous pouvez demander leur modification ou suppression à tout moment. Nous nous
@@ -19,43 +19,90 @@ homeLabel: Revenir à l'accueil
 				</article>
 
 				<article class="col-lg-7 p-4 p-md-5">
-					<h2 class="fw-light mb-3">Données personnelles</h2>
+					<h2 class="fw-light mb-3">Politique de confidentialité</h2>
 
-					<p class="text-muted col-lg-10"><small>Dernière mise à jour : 25 novembre 2026</small></p>
+					<p class="text-muted col-lg-10"><small>Dernière mise à jour : 28 décembre 2026</small></p>
 
-					<p class="text-muted col-lg-10">Les informations recueillies sur le formulaire d'inscription sont
-						enregistrées dans un fichier informatisé par <a href="./contact.html">Alertegelee.fr</a> pour
-						analyser les prévisions météo et envoyer les alertes. La base légale du traitement est le
-						consentement de l'utilisateur.</p>
+					<p class="text-muted col-lg-10">Cette politique couvre le site AlerteGelee.fr et l'application Android
+						AlerteGelee.fr (FrostAlert.net en anglais).</p>
+
+					<p class="text-muted col-lg-10">Les informations que vous saisissez dans le formulaire d'inscription
+						sont enregistrées dans un fichier informatisé par <a href="./contact.html">Alertegelee.fr</a>
+						pour analyser les prévisions météo et vous envoyer les alertes. La base légale du traitement est
+						votre consentement.</p>
 
 					<p class="text-muted col-lg-10">Nous collectons : votre adresse e-mail, votre ville, code postal et
-						pays, vos préférences de langue et d'unité de température, le commentaire facultatif laissé
-						sur le formulaire, et la trace de votre consentement. Votre ville et votre code postal sont
+						pays, vos préférences de langue et d'unité de température, 
+						et la trace de votre consentement. Votre ville et votre code postal sont
 						convertis en coordonnées approximatives (le centre de la commune ou de la zone du code
 						postal, jamais votre adresse).</p>
 
-					<p class="text-muted col-lg-10">Les données collectées peuvent indirectement être communiquées aux
+					<p class="text-muted col-lg-10">Si vous utilisez l'application Android, nous collectons aussi :</p>
+					<ul class="text-muted col-lg-10">
+						<li>un identifiant de l'application sur votre téléphone (dont l'identifiant d'installation
+							Firebase), la version et la langue de l'application, et les dates de votre connexion et du
+							dernier contact avec notre serveur : pour vous envoyer les notifications et vous garder
+							connecté ;</li>
+						<li>votre adresse IP à la connexion : pour protéger le service contre les abus, ce qui relève de
+							notre intérêt légitime. Pour cela, nous n'enregistrons pas l'adresse IP elle-même, seulement
+							une version encodée que nous ne pouvons pas relire. Ce code est supprimé automatiquement sous deux
+							jours.</li>
+					</ul>
+
+					<p class="text-muted col-lg-10">Votre adresse e-mail sert aussi à vous connecter à
+						l'application.</p>
+
+					<p class="text-muted col-lg-10">L'application ne lit pas la position de votre téléphone : vous
+						saisissez le nom de votre ville. Elle ne contient ni publicité, ni outil de mesure
+						d'audience.</p>
+
+					<p class="text-muted col-lg-10">Vos données peuvent indirectement être communiquées aux
 						prestataires suivants, uniquement pour faire fonctionner le service :</p>
 					<ul class="text-muted col-lg-10">
 						<li><a href="https://www.scaleway.com/fr/politique-confidentialite/"
 								rel="noopener noreferrer">Scaleway</a> (prestataire d'envoi d'e-mails) : votre adresse
-							e-mail et le contenu des alertes ;</li>
+							e-mail et le contenu de nos e-mails (alertes, codes de connexion) ;</li>
 						<li><a href="https://privacy.microsoft.com/fr-fr/privacystatement"
 								rel="noopener noreferrer">Microsoft Azure</a> (hébergement, stockage des données,
 							journaux techniques, et Azure Maps pour convertir votre ville et code postal en
 							coordonnées approximatives) ;</li>
 						<li><a href="https://open-meteo.com/en/terms" rel="noopener noreferrer">Open-Meteo</a>
 							(prévisions météo) : uniquement les coordonnées approximatives de votre commune, jamais
-							votre adresse e-mail.</li>
+							votre adresse e-mail ;</li>
+						<li><a href="https://policies.google.com/privacy?hl=fr" rel="noopener noreferrer">Google</a>, pour
+							l'application Android uniquement. <a href="https://firebase.google.com/support/privacy?hl=fr"
+								rel="noopener noreferrer">Firebase</a> achemine les notifications : il reçoit
+							l'identifiant d'installation Firebase, des informations techniques sur votre téléphone et le
+							contenu des notifications (ville, jours de gel, températures). Google Play Integrity vérifie
+							que l'application et le téléphone sont authentiques quand vous vous connectez ou ajoutez un
+							lieu. Nous ne donnons jamais votre adresse e-mail à Google. Google peut traiter ces données
+							en dehors de l'Union européenne.</li>
 					</ul>
 
-					<p class="text-muted col-lg-10">Les données sont conservées pendant la durée d'abonnement de
-						l'utilisateur au service et jusqu'à 7 jours après que l'utilisateur ait notifié sa
-						désinscription, pour des raisons techniques (nettoyage des données). Les journaux techniques
+					<p class="text-muted col-lg-10">Nous conservons vos données pendant la durée de votre abonnement
+						au service et jusqu'à 7 jours après votre désinscription, pour des raisons techniques
+						(nettoyage des données). Les journaux techniques
 						ne contiennent pas votre adresse e-mail et sont conservés 30 jours au plus.</p>
 
-					<p class="text-muted col-lg-10">Les avis peuvent être conservés sans données personnelles.
-						Lorsqu'une adresse e-mail est fournie avec consentement pour recevoir une réponse, elle est
+					<p class="text-muted col-lg-10">Pour l'application Android : les données relatives à votre téléphone sont
+						supprimées quand vous vous déconnectez ou supprimez votre compte, ou après 270 jours sans
+						utilisation. Les codes brouillés issus des adresses IP sont supprimés
+						automatiquement sous deux jours.</p>
+
+					<p class="text-muted col-lg-10">Pour supprimer votre compte et ses données, choisissez
+						« Supprimer mon compte » dans les paramètres de l'application, ou utilisez la
+						<a href="./unsubscribe.html#delete-account">page de suppression de compte</a>, sans
+						l'application. Depuis l'application, les notifications s'arrêtent immédiatement. Vos autres
+						données sont supprimées sous 7 jours. Nous pouvons conserver des données qui ne vous identifient
+						plus, comme le nom d'une ville.</p>
+
+					<p class="text-muted col-lg-10">Les données sont chiffrées pendant leur transport entre votre
+						navigateur ou votre téléphone, nos serveurs et nos prestataires (HTTPS). Les clés qui vous
+						gardent connecté à l'application sont enregistrées uniquement sous une forme qui ne permet pas
+						de les relire.</p>
+
+					<p class="text-muted col-lg-10">Nous pouvons conserver vos avis sans données personnelles.
+						Si vous indiquez votre adresse e-mail et acceptez de recevoir une réponse, elle est
 						automatiquement supprimée au bout de 30 jours.</p>
 
 					<p class="text-muted col-lg-10">Ce site n'utilise ni cookies, ni outils de mesure d'audience, ni
@@ -80,8 +127,8 @@ homeLabel: Revenir à l'accueil
 					</p>
 
 					<p class="text-muted col-lg-10">En cas de modification de cette notice, la date en haut de cette
-						section est mise à jour. Si une modification change l'usage de vos données, les abonnés en
-						sont informés par e-mail avant son entrée en vigueur.</p>
+						section est mise à jour. Si une modification change l'usage de vos données, nous vous en
+						informons par e-mail avant son entrée en vigueur.</p>
 
 				</article>
 
@@ -90,8 +137,8 @@ homeLabel: Revenir à l'accueil
 
 					<p class="lead text-muted col-lg-10">Ce service gratuit est maintenu par des bénévoles.</p>
 
-					<p class="lead text-muted col-lg-10">Une fois inscrit, nous analysons les prévisions
-						météo et envoyons une alerte lorsque des températures proches de zéro ou négatives sont prévues
+					<p class="lead text-muted col-lg-10">Après votre inscription, nous analysons les prévisions
+						météo et vous envoyons une alerte lorsque des températures proches de zéro ou négatives sont prévues
 						dans votre ville.
 					</p>
 

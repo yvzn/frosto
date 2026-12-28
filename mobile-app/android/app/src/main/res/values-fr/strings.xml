@@ -93,7 +93,7 @@
     <string name="settings_about">À propos</string>
     <string name="settings_help">Aide</string>
     <string name="settings_feedback">Donner mon avis</string>
-    <string name="settings_terms">Charte d\'utilisation</string>
+    <string name="settings_terms">Charte d\'utilisation et confidentialité</string>
     <string name="cancel">Annuler</string>
 
     <!-- Account deletion -->

@@ -8,14 +8,21 @@ public class UnsubscribeEmailService(LocationService locationService, UserServic
 	private readonly UserService _userService = userService;
 	private readonly AppDataService _appDataService = appDataService;
 
-	public async Task<UnsubscribeResult> UnsubscribeAsync(string email, Location? validLocation, Location? location, User? user, CancellationToken cancellationToken)
+	public Task<UnsubscribeResult> UnsubscribeAsync(string email, Location? validLocation, Location? location, User? user, CancellationToken cancellationToken)
+		=> UnsubscribeAsync(email,
+			validLocation is null ? [] : [validLocation],
+			location is null ? [] : [location],
+			user is null ? [] : [user],
+			cancellationToken);
+
+	public async Task<UnsubscribeResult> UnsubscribeAsync(string email, IReadOnlyList<Location> validLocations, IReadOnlyList<Location> locations, IReadOnlyList<User> users, CancellationToken cancellationToken)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(email);
 
 		var normalizedEmail = email.Trim();
 		var changes = new List<UnsubscribeChange>();
 
-		if (validLocation is not null)
+		foreach (var validLocation in validLocations)
 		{
 			var removed = await _locationService.RemoveUserFromValidLocationAsync(validLocation, normalizedEmail, cancellationToken);
 			if (removed)
@@ -30,7 +37,7 @@ public class UnsubscribeEmailService(LocationService locationService, UserServic
 			}
 		}
 
-		if (location is not null)
+		foreach (var location in locations)
 		{
 			var cleared = await _locationService.ClearLocationUsersAsync(location, normalizedEmail, cancellationToken);
 			if (cleared)
@@ -45,7 +52,7 @@ public class UnsubscribeEmailService(LocationService locationService, UserServic
 			}
 		}
 
-		if (user is not null)
+		foreach (var user in users)
 		{
 			var disabled = await _userService.DisableUserAsync(user, cancellationToken);
 			if (disabled)

@@ -92,7 +92,7 @@ Until the request is processed, the marked `appuser` row tells `batch` and `admi
 - no sign-in in the app: `POST /auth/verify` answers `409` after a correct code, without creating a device or changing the `appuser` row (3.1).
 
 The admin deletes the `appuser` row when processing the request. From then on the user can sign in, and sign up, again as a new user.
-6. The existing website unsubscribe page is used as the web link required by Google Play.
+6. The existing website unsubscribe page is used as the web link required by Google Play: its *Delete your account and data* section (`unsubscribe.html#delete-account`) names the app and says what is deleted.
 
 ## 4. `mobile-api` (new Function App)
 
@@ -303,6 +303,7 @@ Not more than once a minute, and errors are ignored: the next real call reports 
 - Logs never contain codes, device tokens or full Firebase installation IDs.
 - The Google Play data safety form must declare: email address, approximate location (city), device identifiers (Firebase installation ID), used for app functionality only.
 - Account deletion is available in the app and on the web (3.6).
+- The privacy policy is part of the website legal page (`site-11ty`, `legal.njk`, both languages), linked from the settings and the email screen. When the app collects or keeps new data, update it together with the data safety form.
 
 ### 7.1 Firebase
 

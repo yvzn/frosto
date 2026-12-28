@@ -16,6 +16,11 @@
 {
 	<div class="row mb-5">
 		<div class="col-12">
+			@if (Model.CurrentRequest?.AllCities == true)
+			{
+				<div class="alert alert-warning" role="alert">The user asked to be removed from <strong>all cities</strong>.</div>
+			}
+
 			@if (hasEmailScenario)
 			{
 				<h2>Request Details</h2>
@@ -126,9 +131,9 @@
 					onsubmit="return confirm('Unsubscribe automatically, send the confirmation mail and discard the request?');">
 					<p class="mb-2"><strong>Automatic unsubscribe</strong> (no ambiguity). This will:</p>
 					<ul>
-						@if (plan.ValidLocation is not null) { <li>Remove the user from valid location @plan.ValidLocation.city (@plan.ValidLocation.country)</li> }
-						@if (plan.Location is not null) { <li>Anonymize the user in location @plan.Location.city (@plan.Location.country)</li> }
-						@if (plan.User is not null) { <li>Anonymize the user record</li> }
+						@foreach (var validLocation in plan.ValidLocations) { <li>Remove the user from valid location @validLocation.city (@validLocation.country)</li> }
+						@foreach (var location in plan.Locations) { <li>Anonymize the user in location @location.city (@location.country)</li> }
+						@foreach (var user in plan.Users) { <li>Anonymize the user record</li> }
 						<li>Delete the mobile app data (devices, app account, sign-in codes), if any, once no location is left</li>
 						<li>Send the confirmation mail to @plan.Email (lang: @(string.IsNullOrEmpty(plan.Lang) ? "default" : plan.Lang))</li>
 						<li>Discard this request</li>

@@ -14,7 +14,7 @@ public class UnsubscribeAutomationServiceTests
 
 		Assert.True(plan.IsPossible);
 		Assert.Equal("fr", plan.Lang);
-		Assert.NotNull(plan.User);
+		Assert.Single(plan.Users);
 	}
 
 	[Fact]
@@ -32,6 +32,16 @@ public class UnsubscribeAutomationServiceTests
 		var plan = UnsubscribeAutomationService.BuildPlan("a@b.c", null, [Loc(), Loc()], [], []);
 
 		Assert.False(plan.IsPossible);
+	}
+
+	[Fact]
+	public void BuildPlan_AllCities_TakesEveryMatch()
+	{
+		var plan = UnsubscribeAutomationService.BuildPlan("a@b.c", null, [Loc(), Loc()], [Loc(), Loc()], [], allCities: true);
+
+		Assert.True(plan.IsPossible);
+		Assert.Equal(2, plan.ValidLocations.Count);
+		Assert.Equal(2, plan.Locations.Count);
 	}
 
 	[Fact]

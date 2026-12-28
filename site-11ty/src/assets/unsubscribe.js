@@ -22,6 +22,13 @@ for (const parameter of unsubscribeParams) {
 	}
 }
 
+// Offered only to who comes from an alert link: without a city in the URL, the request already covers them all
+var allCities = document.getElementById('all-cities');
+if (allCities && queryParams.get('locid')) {
+	allCities.hidden = false;
+	document.getElementById('all').checked = queryParams.get('all') === '1';
+}
+
 (function() {
 	var fixAccessibility = document.getElementsByTagName('input')[1].parentElement.style;
 	fixAccessibility.position = 'absolute';
