@@ -2,7 +2,7 @@
 
 Native Android app (Kotlin, Jetpack Compose, Material 3). Specification: [`../SPEC.md`](../SPEC.md).
 
-- Application id: `net.frostalerts.app` (release), `net.frostalerts.app.debug` (debug, installs next to the release build)
+- Application id: `net.frostalerts.app` (release), `net.frostalerts.app.debug` (debug, installs next to the release build, named `DEV …` in the app drawer)
 - `minSdk` 24, `targetSdk` 36, `compileSdk` 37
 - Backend: `mobile-api` (see [Backend URL](#backend-url))
 

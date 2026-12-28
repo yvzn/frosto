@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Told apart from the Play Store app in the app drawer. Short prefix first: launchers cut long names. -->
+    <string name="app_name">DEV FrostAlert</string>
+</resources>
