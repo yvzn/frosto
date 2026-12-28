@@ -46,13 +46,10 @@ during the review.
 |---|---|
 | Privacy policy | `https://www.frostalert.net/legal.html` (one URL for all languages) |
 | Ads | No ads |
-| App access | Sign-in is required: explain that a code is sent by email, and give the reviewers a way in (**to prepare**, see below) |
+| App access | Sign-in is required. Access for the reviewers is already arranged: give the instructions in the form only, never in this repository |
 | Target audience | 16 and over: the privacy notice excludes children under 13 (English) or 15 (French) |
 | Content rating | Utility app, no user content, no purchases |
 | Data safety | See below |
-
-**App access.** Reviewers cannot read the inbox of a test address, so they cannot get a code. Decide how they sign in
-before submitting. Do not write the solution or any credentials in this repository.
 
 ### Data safety
 
