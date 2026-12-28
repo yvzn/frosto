@@ -10,7 +10,7 @@ public class UnsubscribeAutomationService(
 	SmtpMailSender mailSender,
 	MailTemplates mailTemplates)
 {
-	public async Task<AutoUnsubscribePlan> ResolveAsync(string email, string? requestLang, CancellationToken cancellationToken)
+	public async Task<AutoUnsubscribePlan> ResolveAsync(string email, string? requestLang, bool allCities, CancellationToken cancellationToken)
 	{
 		if (string.IsNullOrWhiteSpace(email))
 		{
@@ -22,7 +22,7 @@ public class UnsubscribeAutomationService(
 		var locations = await locationService.FindLocationsByUserAsync(normalizedEmail, cancellationToken);
 		var users = await userService.FindUsersByEmailAsync(normalizedEmail, cancellationToken);
 
-		return BuildPlan(normalizedEmail, requestLang, validLocations, locations, users);
+		return BuildPlan(normalizedEmail, requestLang, validLocations, locations, users, allCities);
 	}
 
 	public static AutoUnsubscribePlan BuildPlan(
@@ -30,9 +30,10 @@ public class UnsubscribeAutomationService(
 		string? requestLang,
 		IList<Location> validLocations,
 		IList<Location> locations,
-		IList<User> users)
+		IList<User> users,
+		bool allCities = false)
 	{
-		if (validLocations.Count > 1 || locations.Count > 1 || users.Count > 1)
+		if (!allCities && (validLocations.Count > 1 || locations.Count > 1 || users.Count > 1))
 		{
 			return AutoUnsubscribePlan.NotPossible(
 				$"Ambiguous match: {validLocations.Count} valid location(s), {locations.Count} location(s), {users.Count} user(s). Use the manual flow.");
@@ -46,7 +47,7 @@ public class UnsubscribeAutomationService(
 		var validLocation = validLocations.FirstOrDefault();
 		var lang = validLocation?.lang is { Length: > 0 } validLang ? validLang : requestLang;
 
-		return new AutoUnsubscribePlan(true, null, email, validLocation, locations.FirstOrDefault(), users.FirstOrDefault(), lang);
+		return new AutoUnsubscribePlan(true, null, email, [.. validLocations], [.. locations], [.. users], lang);
 	}
 
 	public async Task<AutoUnsubscribeResult> ExecuteAsync(string requestId, AutoUnsubscribePlan plan, CancellationToken cancellationToken)
@@ -56,7 +57,7 @@ public class UnsubscribeAutomationService(
 			return new AutoUnsubscribeResult(false, plan.Reason ?? "Automatic unsubscribe is not possible.", [], false, null, false);
 		}
 
-		var unsubscribe = await unsubscribeEmailService.UnsubscribeAsync(plan.Email, plan.ValidLocation, plan.Location, plan.User, cancellationToken);
+		var unsubscribe = await unsubscribeEmailService.UnsubscribeAsync(plan.Email, plan.ValidLocations, plan.Locations, plan.Users, cancellationToken);
 		if (!unsubscribe.Success)
 		{
 			return new AutoUnsubscribeResult(false, unsubscribe.Message, [], false, null, false);
@@ -80,12 +81,12 @@ public record AutoUnsubscribePlan(
 	bool IsPossible,
 	string? Reason,
 	string Email,
-	Location? ValidLocation,
-	Location? Location,
-	User? User,
+	IReadOnlyList<Location> ValidLocations,
+	IReadOnlyList<Location> Locations,
+	IReadOnlyList<User> Users,
 	string? Lang)
 {
-	public static AutoUnsubscribePlan NotPossible(string reason) => new(false, reason, "", null, null, null, null);
+	public static AutoUnsubscribePlan NotPossible(string reason) => new(false, reason, "", [], [], [], null);
 }
 
 public record AutoUnsubscribeResult(

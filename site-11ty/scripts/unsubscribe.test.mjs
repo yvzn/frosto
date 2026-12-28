@@ -31,4 +31,26 @@ for (const lang of ['en', 'fr']) {
 		assert.equal(submitted.get('locid'), 'location-123');
 		assert.equal(submitted.get('email'), 'test@example.com');
 	});
+
+	for (const [search, hidden, checked] of [
+		['?locid=location-123', false, false],
+		['?locid=location-123&all=1', false, true],
+		['?email=test%40example.com', true, false],
+	]) {
+		test(`${lang} all cities checkbox with ${search}`, () => {
+			const elements = { 'all-cities': { hidden: true }, all: { checked: false } };
+
+			runInNewContext(script, {
+				document: {
+					getElementById: id => elements[id],
+					getElementsByTagName: () => [{}, { parentElement: { style: {} } }],
+				},
+				window: { location: { search } },
+				URLSearchParams,
+			});
+
+			assert.equal(elements['all-cities'].hidden, hidden);
+			assert.equal(elements.all.checked, checked);
+		});
+	}
 }

@@ -65,7 +65,7 @@ public class UnsubscribeRequestModel(
 		Algorithm = validationResult.Algorithm;
 		TokenClaims = validationResult.Claims;
 
-		AutoPlan = await automationService.ResolveAsync(TokenClaims["sub"], CurrentRequest.lang, HttpContext.RequestAborted);
+		AutoPlan = await automationService.ResolveAsync(TokenClaims["sub"], CurrentRequest.lang, CurrentRequest.AllCities, HttpContext.RequestAborted);
 
 		return Page();
 	}
@@ -88,7 +88,7 @@ public class UnsubscribeRequestModel(
 			return Page();
 		}
 
-		var plan = await automationService.ResolveAsync(validation.Claims["sub"], request.lang, HttpContext.RequestAborted);
+		var plan = await automationService.ResolveAsync(validation.Claims["sub"], request.lang, request.AllCities, HttpContext.RequestAborted);
 		if (!plan.IsPossible)
 		{
 			IsProcessing = true;
