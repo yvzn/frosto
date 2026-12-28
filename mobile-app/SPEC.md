@@ -127,7 +127,7 @@ All routes start with `/api/v1` (4.7), left out of this document.
 | `authcode` | SHA-256 of normalized email | code id (GUID) | `codeHash`, `expiresAt` (10 min), `attempts`, `lang` |
 | `device` | normalized email | `installId` | `tokenHash`, `fcmToken`, `lang`, `appVersion`, `createdAt`, `lastSeen` |
 | `appuser` | normalized email | `"appuser"` | `channels` (`push` / `both`), `createdAt`, `deviceLostMailAt`, `deletionRequestedAt` (3.6) |
-| `ratelimit` | `email:<hash>` or `ip:<ip>` | time window (e.g. `2026120114`) | `count` |
+| `ratelimit` | `email:<hash>`, `signup:<hash>` or `ip:<keyed hash>` | time window (e.g. `2026120114`) | `count` |
 
 Normalized email: trimmed, lowercased. The same normalization must be used by `batch` and `admin`.
 
@@ -149,6 +149,7 @@ A signup is pending as long as its `signup` row exists (`admin` deletes it once 
   - App settings: `PLAY_INTEGRITY_ENABLED` (on unless `false`; off for local runs and debug builds, and to roll back), `PLAY_INTEGRITY_SERVICE_ACCOUNT_KEY` (base64-encoded JSON key of a service account of the linked Google Cloud project, without IAM roles), optional `PLAY_INTEGRITY_PACKAGE_NAME`.
   - Not a `v2` (4.7): only test builds of the app, from before this check, are refused.
 - **Counters** in `ratelimit`: by default 3 codes per hour per email, 20 requests per hour per IP on `/auth/*`. Over the limit → `429` with `Retry-After`.
+  - IP addresses are stored only as a keyed hash (HMAC-SHA256): a plain hash of an IPv4 address can be reversed by trying them all. App setting `RATE_LIMIT_IP_HASH_KEY`: a random secret of at least 32 characters. Changing it only restarts the counters. Missing: a random key per instance, with a warning in the logs, so the limit is looser but sign-in works. Local runs do not need it.
 - Codes: 6 digits, single use, 10 minutes, 5 tries.
 - `/auth/code` always answers `202`, so it cannot be used to check whether an email is subscribed.
 
@@ -297,7 +298,7 @@ Not more than once a minute, and errors are ignored: the next real call reports 
 
 - A location's keys are never shown to the user and are not needed by the app.
 - The forecast endpoint checks that the location belongs to the caller.
-- Codes and device tokens are stored only as hashes.
+- Codes and device tokens are stored only as hashes, IP addresses only as keyed hashes (4.5).
 - Logs never contain codes, device tokens or full Firebase installation IDs.
 - The Google Play data safety form must declare: email address, approximate location (city), device identifiers (Firebase installation ID), used for app functionality only.
 - Account deletion is available in the app and on the web (3.6).

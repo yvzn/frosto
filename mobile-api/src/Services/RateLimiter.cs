@@ -15,7 +15,10 @@ public class RateLimiter(IAzureClientFactory<TableClient> azureClientFactory)
 
 	public static string SignUpKey(string normalizedEmail) => $"signup:{Secrets.Hash(normalizedEmail)}";
 
-	public static string IpKey(string ip) => $"ip:{ip}";
+	/// <summary>The IP address is never stored in clear: see <see cref="IpHashKey"/>.</summary>
+	public static string IpKey(string ip) => IpKey(ip, IpHashKey.FromEnvironment());
+
+	internal static string IpKey(string ip, byte[] hashKey) => $"ip:{Secrets.Hash(ip, hashKey)}";
 
 	/// <summary>Hourly window, UTC, e.g. 2026120114.</summary>
 	public static string Window(DateTimeOffset now) => now.UtcDateTime.ToString("yyyyMMddHH", CultureInfo.InvariantCulture);

@@ -14,6 +14,9 @@ internal static class Secrets
 	/// <summary>Lowercase hex SHA-256 of the UTF-8 value.</summary>
 	public static string Hash(string value) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
 
+	/// <summary>Lowercase hex HMAC-SHA256 of the UTF-8 value: for values that are easy to guess, such as IP addresses.</summary>
+	public static string Hash(string value, byte[] key) => Convert.ToHexStringLower(HMACSHA256.HashData(key, Encoding.UTF8.GetBytes(value)));
+
 	/// <summary>The code id salts the hash, so the same code never gives the same hash twice.</summary>
 	public static string HashCode(string codeId, string code) => Hash($"{codeId}:{code}");
 

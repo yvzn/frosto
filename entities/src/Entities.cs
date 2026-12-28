@@ -368,7 +368,7 @@ public enum AlertDelivery
     None,
 }
 
-/// <summary>Request counter for a time window. PK = <c>email:&lt;hash&gt;</c>, <c>signup:&lt;hash&gt;</c> or <c>ip:&lt;ip&gt;</c>, RK = window (yyyyMMddHH, UTC).</summary>
+/// <summary>Request counter for a time window. PK = <c>email:&lt;hash&gt;</c>, <c>signup:&lt;hash&gt;</c> or <c>ip:&lt;keyed hash&gt;</c>, RK = window (yyyyMMddHH, UTC).</summary>
 public class RateLimitEntity : EntityBase
 {
     public int count { get; set; }
