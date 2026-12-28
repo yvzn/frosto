@@ -105,6 +105,46 @@ public class RateLimiterTests
 		Assert.StartsWith("email:", key);
 		Assert.DoesNotContain("example", key);
 	}
+
+	private const string HashKey = "test-key-of-at-least-32-characters";
+
+	[Theory]
+	[InlineData("203.0.113.7")]
+	[InlineData("2001:db8::1")]
+	public void IpKeyDoesNotContainTheAddress(string ip)
+	{
+		var key = RateLimiter.IpKey(ip);
+		Assert.Matches("^ip:[0-9a-f]{64}$", key);
+		Assert.DoesNotContain(ip, key);
+	}
+
+	[Fact]
+	public void IpKeyIsStableForOneAddressAndOneHashKey()
+	{
+		var hashKey = IpHashKey.Parse(HashKey);
+		Assert.Equal(RateLimiter.IpKey("203.0.113.7", hashKey), RateLimiter.IpKey("203.0.113.7", IpHashKey.Parse(HashKey)));
+		Assert.NotEqual(RateLimiter.IpKey("203.0.113.7", hashKey), RateLimiter.IpKey("203.0.113.8", hashKey));
+	}
+
+	[Fact]
+	public void IpKeyDependsOnTheHashKey()
+	{
+		var key = RateLimiter.IpKey("203.0.113.7", IpHashKey.Parse(HashKey));
+		Assert.NotEqual(key, RateLimiter.IpKey("203.0.113.7", IpHashKey.Parse(HashKey + "2")));
+		Assert.NotEqual(key, $"ip:{Secrets.Hash("203.0.113.7")}");
+	}
+
+	[Theory]
+	[InlineData(null)]
+	[InlineData("")]
+	[InlineData("too short")]
+	public void MissingOrShortHashKeyFallsBackToOneRandomKey(string? value)
+	{
+		var fallback = IpHashKey.Parse(value);
+		Assert.Equal(32, fallback.Length);
+		Assert.Equal(fallback, IpHashKey.Parse(null));
+		Assert.NotEqual(new byte[32], fallback);
+	}
 }
 
 public class ClientIpTests

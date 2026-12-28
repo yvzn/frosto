@@ -81,4 +81,11 @@ var tableServiceClient = host.Services.GetRequiredService<TableServiceClient>();
 await Task.WhenAll(tableNames.Select(name => tableServiceClient.CreateTableIfNotExistsAsync(name)));
 #endif
 
+if (!IpHashKey.IsConfigured)
+{
+	host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("mobile_api.Startup").LogWarning(
+		"{Setting} is missing or shorter than {MinLength} characters: sign-in limits per IP address are counted by each instance on its own",
+		IpHashKey.EnvironmentVariableName, IpHashKey.MinLength);
+}
+
 host.Run();
