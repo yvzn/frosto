@@ -295,6 +295,7 @@ Not more than once a minute, and errors are ignored: the next real call reports 
 
 ## 7. Security and privacy
 
+- In `batch` and `mobile-api`, the keys of table requests (which can be an email address) are hidden from the dependency tracking of Application Insights.
 - A location's keys are never shown to the user and are not needed by the app.
 - The forecast endpoint checks that the location belongs to the caller.
 - Codes and device tokens are stored only as hashes.
