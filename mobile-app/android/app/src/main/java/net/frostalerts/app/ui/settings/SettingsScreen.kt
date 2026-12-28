@@ -118,12 +118,13 @@ private fun SectionHeader(text: String, first: Boolean = false) {
     )
 }
 
-/** Help and terms of use open in the browser, like the website footer; then the credits and the version. */
+/** Help, feedback form and terms of use open in the browser, like the website footer; then the credits and the version. */
 @Composable
 private fun About() {
     val uriHandler = LocalUriHandler.current
     val links = listOf(
         stringResource(R.string.settings_help) to stringResource(R.string.help_url),
+        stringResource(R.string.settings_feedback) to stringResource(R.string.feedback_url),
         stringResource(R.string.settings_terms) to stringResource(R.string.legal_url),
         stringResource(R.string.weather_credit) to stringResource(R.string.weather_credit_url),
         stringResource(R.string.illustrations_credit) to stringResource(R.string.illustrations_credit_url),

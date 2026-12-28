@@ -45,7 +45,7 @@ public class Feedback
 			email = string.IsNullOrWhiteSpace(parameters["email"]) ? null : parameters["email"]?.Trim(),
 			consent = string.Equals(parameters["consent"], "true", StringComparison.OrdinalIgnoreCase),
 			lang = parameters["lang"],
-			source = parameters["source"] == "alert-email" ? "alert-email" : "home",
+			source = parameters["source"] is "alert-email" or "android-app" ? parameters["source"] : "home",
 			locationPartitionKey = ParseOptionalLocationKey(parameters["locationPartitionKey"]),
 			locationRowKey = ParseOptionalLocationKey(parameters["locationRowKey"]),
 			duration = ParseDuration(parameters["duration"]),
@@ -75,7 +75,7 @@ public class Feedback
 		}
 
 		var source = parameters["source"];
-		if (source is not (null or "" or "home" or "alert-email"))
+		if (source is not (null or "" or "home" or "alert-email" or "android-app"))
 		{
 			return false;
 		}

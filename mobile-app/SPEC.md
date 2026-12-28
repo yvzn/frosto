@@ -230,7 +230,7 @@ Firebase does not reliably report uninstalls. The app does the following:
 6. **Location detail**: forecast per day, threshold, unit.
 7. **Signup**: city, zip code, country, temperature unit.
 8. **Pending**: request received, waiting for validation.
-9. **Settings**: language, notification state (with a link to system settings if disabled), log out, delete my account, version.
+9. **Settings**: language, notification state (with a link to system settings if disabled), log out, delete my account, feedback (opens the website form, recorded with source `android-app`), version.
 
 ### 6.3 Background and notifications
 

@@ -15,7 +15,7 @@ if (feedbackForm) {
 	}
 
 	if (!parameters.has('p') || !parameters.has('r')) {
-		feedbackForm.elements.namedItem('source').value = 'home';
+		feedbackForm.elements.namedItem('source').value = parameters.get('src') === 'android' ? 'android-app' : 'home';
 	}
 	else {
 		feedbackForm.elements.namedItem('source').value = 'alert-email';

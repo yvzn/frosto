@@ -21,6 +21,7 @@
     <string name="email_consent">J\'accepte la %1$s.</string>
     <string name="email_consent_link">charte d\'utilisation</string>
     <string name="email_consent_required">Acceptez la charte d\'utilisation pour continuer.</string>
+    <string name="feedback_url">https://www.alertegelee.fr/feedback.html?src=android</string>
     <string name="legal_url">https://www.alertegelee.fr/legal.html</string>
     <string name="help_url">https://www.alertegelee.fr/help.html</string>
     <string name="email_send_code">Envoyer le code</string>
@@ -91,6 +92,7 @@
     <string name="settings_notifications_off">Désactivées. Ouvrez les paramètres du téléphone pour les activer.</string>
     <string name="settings_about">À propos</string>
     <string name="settings_help">Aide</string>
+    <string name="settings_feedback">Donner mon avis</string>
     <string name="settings_terms">Charte d\'utilisation</string>
     <string name="cancel">Annuler</string>
 
