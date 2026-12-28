@@ -37,6 +37,57 @@ One idea per image. The first ones matter most: search results may show only tho
 - A forecast is not a guarantee: keep the "Good to know" paragraph.
 - Quote the app with the exact words of `strings.xml`.
 
+## Play Console forms
+
+In *Policy and programs > App content* (names of menus may change). Publish the website first: Google opens these pages
+during the review.
+
+| Form | Answer |
+|---|---|
+| Privacy policy | `https://www.frostalert.net/legal.html` (one URL for all languages) |
+| Ads | No ads |
+| App access | Sign-in is required: explain that a code is sent by email, and give the reviewers a way in (**to prepare**, see below) |
+| Target audience | 16 and over: the privacy notice excludes children under 13 (English) or 15 (French) |
+| Content rating | Utility app, no user content, no purchases |
+| Data safety | See below |
+
+**App access.** Reviewers cannot read the inbox of a test address, so they cannot get a code. Decide how they sign in
+before submitting. Do not write the solution or any credentials in this repository.
+
+### Data safety
+
+Overview questions:
+
+| Question | Answer |
+|---|---|
+| Does the app collect or share user data? | Yes |
+| Is all of it encrypted in transit? | Yes (HTTPS) |
+| How are accounts created? | Email address and one-time code: choose the option closest to "other" than a password or OAuth |
+| Account deletion URL | `https://www.frostalert.net/unsubscribe.html#delete-account` |
+| Can users ask for deletion of data without deleting the account? | No (optional question) |
+
+Data types. Everything else is "not collected".
+
+| Data type | Collected | Shared | Ephemeral | Required | Purposes |
+|---|---|---|---|---|---|
+| Personal info > Email address | Yes | No | No | Required | App functionality, Account management |
+| Location > Approximate location (the town typed by the user) | Yes | No | No | Required | App functionality |
+| Device or other IDs (Firebase installation ID) | Yes | No | No | Required | App functionality, Fraud prevention and security |
+
+- "Shared" is "No" because the companies that receive data are service providers acting for us, which Google excludes
+  from sharing.
+- Data collected by libraries counts too. Check the pages of
+  [Firebase](https://firebase.google.com/docs/android/play-data-disclosure) and
+  [Play Integrity](https://developer.android.com/google/play/integrity/terms#data-safety) when a library is added or updated.
+- **To confirm while filling in the form:** Google does not say clearly how to declare the IP address (used against abuse)
+  and the data read by Play Integrity. The table counts them under *Fraud prevention and security*.
+- The form, the privacy notice (`site-11ty/src/content/{en,fr}/legal.njk`) and the app must say the same thing. When the
+  app collects something new, update the three together.
+
+Sources: [User Data policy](https://support.google.com/googleplay/android-developer/answer/10144311),
+[Data safety form](https://support.google.com/googleplay/android-developer/answer/10787469),
+[account deletion](https://support.google.com/googleplay/android-developer/answer/13327111).
+
 ## Changing the images
 
 ```bash

@@ -259,7 +259,8 @@ The release build reads the upload key from environment variables, never from th
    | `cloudProjectNumber` | no | Google Cloud project number for Play Integrity (see [Play Integrity](#play-integrity)) |
 
 4. **Create the app in the Play Console** (application id `net.frostalerts.app`) and complete the *App content*
-   forms Play asks for before the first release (privacy policy, data safety, target audience, content rating).
+   forms Play asks for before the first release (privacy policy, data safety, target audience, content rating):
+   the answers are in [`store/README.md`](store/README.md#play-console-forms).
 
 5. **Upload the first AAB by hand**: run the pipeline on `main`, download the `android-release` artifact, then in
    the Play Console *Test and release > Testing > Internal testing > Create new release*, upload the `.aab`.
