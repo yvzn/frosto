@@ -38,7 +38,8 @@ The app calls `mobile-api` at the URL set by the Gradle property `frostalert.api
 - It must end with `/`: the build fails otherwise.
 - It includes the `/api/` route prefix of Azure Functions (`mobile-api` keeps the default prefix), but not the API
   version (`v1/`): the version is in `data/api/MobileApi.kt`, with the models that depend on it.
-- Debug and release builds use the same URL by default: **a sign-in from a debug build sends a real code email**.
+- Debug and release builds use the same URL by default. Production checks [Play Integrity](#play-integrity), so
+  **a debug build cannot sign in or sign up there** (`403`): use the [local backend](#local-backend).
 
 To use another backend for one build, override the property on the command line:
 
