@@ -41,6 +41,7 @@ var host = new HostBuilder()
 
 		services.AddApplicationInsightsTelemetryWorkerService();
 		services.ConfigureFunctionsApplicationInsights();
+		services.AddApplicationInsightsTelemetryProcessor<MaskTableKeysProcessor>();
 
 		services.AddAlertsTableServiceClient(
 			AppSettings.AlertsTableEndpoint,
