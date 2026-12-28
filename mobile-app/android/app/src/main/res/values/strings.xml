@@ -2,7 +2,7 @@
 <!--
     Words used the same way everywhere:
     - "frost alert": what the service sends. "Notifications": how the phone shows them.
-    - "location": a place the user gets alerts for. "City" is only the name of a form field.
+    - "city": a place the user gets alerts for.
 -->
 <resources>
     <string name="app_name">FrostAlert</string>
@@ -45,7 +45,7 @@
 
     <!-- Notifications -->
     <string name="notifications_title">Get frost alerts on your phone</string>
-    <string name="notifications_body">We notify you when frost is forecast for one of your locations, so you have time to act.</string>
+    <string name="notifications_body">We notify you when frost is forecast for one of your cities, so you have time to act.</string>
     <string name="notifications_allow">Allow notifications</string>
     <!-- The app never asks again: not "Not now" -->
     <string name="notifications_skip">Skip</string>
@@ -54,8 +54,8 @@
     <string name="channel_account">Account</string>
 
     <!-- Locations and forecast -->
-    <string name="home_title">My locations</string>
-    <string name="location_unnamed">Location</string>
+    <string name="home_title">My cities</string>
+    <string name="location_unnamed">City</string>
     <string name="location_threshold">Alert threshold: %1$s</string>
     <string name="weather_credit" translatable="false">Weather data by Open-Meteo.com</string>
     <string name="weather_credit_url" translatable="false">https://open-meteo.com/</string>
@@ -64,17 +64,17 @@
 
     <!-- Pending -->
     <string name="pending_title">Request received</string>
-    <string name="pending_body">We check each new location before turning on its alerts. You will get a notification when they are on, and the forecast will show here.</string>
+    <string name="pending_body">We check each new city before turning on its alerts. You will get a notification when they are on, and the forecast will show here.</string>
     <string name="pending_section">Pending requests</string>
     <string name="pending_status">Waiting for validation</string>
 
     <!-- No location -->
-    <string name="no_location_title">No location yet</string>
+    <string name="no_location_title">No city yet</string>
     <string name="no_location_body">Choose where you want frost alerts for %1$s.</string>
-    <string name="no_location_sign_up">Choose a location</string>
+    <string name="no_location_sign_up">Choose a city</string>
 
     <!-- Signup -->
-    <string name="sign_up_title">Choose a location</string>
+    <string name="sign_up_title">Choose a city</string>
     <string name="sign_up_body">Where do you want frost alerts? They will come to this app, for %1$s.</string>
     <string name="sign_up_city">City</string>
     <string name="sign_up_zip_code">Postal code (optional)</string>
@@ -84,7 +84,7 @@
     <string name="sign_up_celsius">Celsius (°C)</string>
     <string name="sign_up_fahrenheit">Fahrenheit (°F)</string>
     <string name="sign_up_submit">Send my request</string>
-    <string name="sign_up_validation_note">We check each new location before turning on its alerts. You will get a notification when they are on.</string>
+    <string name="sign_up_validation_note">We check each new city before turning on its alerts. You will get a notification when they are on.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -156,7 +156,7 @@
     <string name="delete_account_busy">Deleting…</string>
     <string name="loading">Loading</string>
     <string name="refresh_failed">Could not refresh the forecast.</string>
-    <string name="location_gone">This location is no longer available.</string>
+    <string name="location_gone">This city is no longer available.</string>
     <string name="notifications_off_banner">Frost alerts are off on this phone.</string>
     <string name="dismiss">Dismiss</string>
     <string name="update_title">Update the app</string>

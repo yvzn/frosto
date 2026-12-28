@@ -77,7 +77,7 @@ __________
 	{
 		var english = lang == "en";
 		var place = string.IsNullOrWhiteSpace(location.city)
-			? (english ? "your location" : "votre commune")
+			? (english ? "your city" : "votre ville")
 			: location.city.Trim();
 
 		return english

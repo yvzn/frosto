@@ -2,7 +2,7 @@
 <!--
     Mêmes mots partout :
     - « alerte gel » : ce que le service envoie (comme sur le site). « Notifications » : comment le téléphone les affiche.
-    - « lieu » : un endroit suivi. « Ville » n'est que le nom d'un champ du formulaire.
+    - « ville » : un endroit suivi.
 -->
 <resources>
     <string name="app_name">AlerteGelee</string>
@@ -43,7 +43,7 @@
 
     <!-- Notifications -->
     <string name="notifications_title">Recevez les alertes gel sur votre téléphone</string>
-    <string name="notifications_body">Nous vous prévenons quand du gel est prévu dans l\'un de vos lieux, pour vous laisser le temps d\'agir.</string>
+    <string name="notifications_body">Nous vous prévenons quand du gel est prévu dans l\'une de vos villes, pour vous laisser le temps d\'agir.</string>
     <string name="notifications_allow">Autoriser les notifications</string>
     <string name="notifications_skip">Passer</string>
     <string name="notifications_open_settings">Ouvrir les paramètres</string>
@@ -51,24 +51,24 @@
     <string name="channel_account">Compte</string>
 
     <!-- Locations and forecast -->
-    <string name="home_title">Mes lieux</string>
-    <string name="location_unnamed">Lieu</string>
+    <string name="home_title">Mes villes</string>
+    <string name="location_unnamed">Ville</string>
     <string name="location_threshold">Seuil d\'alerte : %1$s</string>
     <string name="illustrations_credit">Illustrations par unDraw</string>
 
     <!-- Pending -->
     <string name="pending_title">Demande reçue</string>
-    <string name="pending_body">Nous vérifions chaque nouveau lieu avant d\'activer ses alertes. Vous recevrez une notification dès qu\'elles seront actives, et les prévisions s\'afficheront ici.</string>
+    <string name="pending_body">Nous vérifions chaque nouvelle ville avant d\'activer ses alertes. Vous recevrez une notification dès qu\'elles seront actives, et les prévisions s\'afficheront ici.</string>
     <string name="pending_section">Demandes en attente</string>
     <string name="pending_status">En attente de validation</string>
 
     <!-- No location -->
-    <string name="no_location_title">Aucun lieu pour le moment</string>
+    <string name="no_location_title">Aucune ville pour le moment</string>
     <string name="no_location_body">Choisissez où recevoir les alertes gel pour %1$s.</string>
-    <string name="no_location_sign_up">Choisir un lieu</string>
+    <string name="no_location_sign_up">Choisir une ville</string>
 
     <!-- Signup -->
-    <string name="sign_up_title">Choisir un lieu</string>
+    <string name="sign_up_title">Choisir une ville</string>
     <string name="sign_up_body">Où souhaitez-vous recevoir les alertes gel ? Elles arriveront dans cette application, pour %1$s.</string>
     <string name="sign_up_city">Ville</string>
     <string name="sign_up_zip_code">Code postal (facultatif)</string>
@@ -78,7 +78,7 @@
     <string name="sign_up_celsius">Celsius (°C)</string>
     <string name="sign_up_fahrenheit">Fahrenheit (°F)</string>
     <string name="sign_up_submit">Envoyer ma demande</string>
-    <string name="sign_up_validation_note">Nous vérifions chaque nouveau lieu avant d\'activer ses alertes. Vous recevrez une notification dès qu\'elles seront actives.</string>
+    <string name="sign_up_validation_note">Nous vérifions chaque nouvelle ville avant d\'activer ses alertes. Vous recevrez une notification dès qu\'elles seront actives.</string>
 
     <!-- Settings -->
     <string name="settings_title">Paramètres</string>
@@ -149,7 +149,7 @@
     <string name="delete_account_busy">Suppression…</string>
     <string name="loading">Chargement</string>
     <string name="refresh_failed">Impossible d\'actualiser les prévisions.</string>
-    <string name="location_gone">Ce lieu n\'est plus disponible.</string>
+    <string name="location_gone">Cette ville n\'est plus disponible.</string>
     <string name="notifications_off_banner">Les alertes gel sont désactivées sur ce téléphone.</string>
     <string name="dismiss">Masquer</string>
     <string name="update_title">Mettez à jour l\'application</string>
