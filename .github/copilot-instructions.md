@@ -11,6 +11,24 @@
 **Deployment platform:** Microsoft Azure (Azure Functions, Azure Static Web Apps / SSH deploy, Azure Tables storage).
 **CI/CD:** Azure Pipelines (one `azure-pipelines.yml` per sub-project; no GitHub Actions workflows exist in this repo).
 
+## Audience and Copy
+
+Applies to every user-facing text and image: website, app, emails, notifications, store listing.
+
+Frost alerts serve anyone with something sensitive to frost. Do not present the service as a gardening or home tool:
+
+| Audience | Typical concern |
+|---|---|
+| Agriculture | crops, orchards, vineyards, livestock water |
+| Industry and professionals | outdoor equipment, pipes and pumps, work sites |
+| Vehicles | cars, vans and fleets left outside, icy departures |
+| Home and garden | outdoor taps, plants, pets |
+
+- Lead with a neutral benefit ("frost damage", "what is sensitive to frost"), as the home page of `site-11ty` does.
+- When examples help, take them from at least three of these areas. Gardening is one of them, not the default and not first.
+- Illustrations and captions follow the same rule.
+- Do not promise protection or professional-grade accuracy: the service sends an early warning from a weather forecast.
+
 ---
 
 ## Repository Layout

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="500" viewBox="0 0 1024 500">
+	<!-- Play Store feature graphic: what frost puts at risk (vehicles, equipment, crops) on a cold night. Car, thermometer and snowflake from the
+	     website hero (site-11ty/src/assets/asset/frost-alert-hero.svg). No phone, no app icon: Play advises against both.
+	     tools/store_listing.py replaces __TITLE__ and __SUBTITLE__ -->
+	<defs>
+		<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#0a3fa8"/>
+			<stop offset="1" stop-color="#0d6efd"/>
+		</linearGradient>
+		<g id="flake" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+			<path d="M0,0L0,-12M-3.5,-10.25L0,-7L3.5,-10.25M0,0L10.39,-6M7.13,-8.16L6.06,-3.5L10.63,-2.09M0,0L10.39,6M10.63,2.09L6.06,3.5L7.13,8.16M0,0L0,12M3.5,10.25L0,7L-3.5,10.25M0,0L-10.39,6M-7.13,8.16L-6.06,3.5L-10.63,2.09M0,0L-10.39,-6M-10.63,-2.09L-6.06,-3.5L-7.13,-8.16"/>
+		</g>
+	</defs>
+	<path fill="url(#sky)" d="M0 0h1024v500H0Z"/>
+
+	<!-- moon and snowflakes -->
+	<path d="M880 62a46 46 0 1 0 41 68 37 37 0 1 1-41-68Z" fill="#fff3cd"/>
+	<g stroke="#cfe2ff">
+		<use xlink:href="#flake" transform="translate(640 96) scale(1.7)"/>
+		<use xlink:href="#flake" transform="translate(774 118) scale(1.1)"/>
+		<use xlink:href="#flake" transform="translate(960 236) scale(1.4)"/>
+		<use xlink:href="#flake" transform="translate(556 60) scale(.8)" opacity=".7"/>
+		<use xlink:href="#flake" transform="translate(70 70) scale(1)" opacity=".5"/>
+		<use xlink:href="#flake" transform="translate(330 62) scale(.7)" opacity=".5"/>
+	</g>
+
+	<!-- frosted ground -->
+	<path d="M0 446c170-34 330-26 520-8s350 6 504-22v84H0Z" fill="#8bb7f9"/>
+	<path d="M0 468c200-22 380-10 560-2s320 2 464-18v52H0Z" fill="#e7f0ff"/>
+
+	<!-- vehicle with a frosted windshield -->
+	<g transform="translate(196 -42) scale(1.2)">
+		<path d="M162 404h112a6 6 0 0 0 6-6v-16a8 8 0 0 0-8-8h-12l-18-24a8 8 0 0 0-6.4-3.2h-44a8 8 0 0 0-6.6 3.5L170 374h-6a8 8 0 0 0-8 8v16a6 6 0 0 0 6 6Z" fill="#ffda6a"/>
+		<path d="M188 347.5c6-8 42-8 50 0Z" fill="#fff"/>
+		<path d="M194 352h24v21h-38Zm30 0h12l16 21h-28Z" fill="#e7f0ff"/>
+		<path d="M229 368l6-8m4 9 7-9M192 368l6-8m4 9 7-9" stroke="#8bb7f9" stroke-width="2" stroke-linecap="round"/>
+		<g fill="#212529"><circle cx="186" cy="404" r="13"/><circle cx="256" cy="404" r="13"/></g>
+		<g fill="#dee2e6"><circle cx="186" cy="404" r="5"/><circle cx="256" cy="404" r="5"/></g>
+	</g>
+
+	<!-- outdoor equipment -->
+	<g transform="translate(558 352)">
+		<path d="M12 92h12v14H12ZM76 92h12v14H76Z" fill="#212529"/>
+		<rect width="100" height="94" rx="8" fill="#f8f9fa" stroke="#212529" stroke-width="4"/>
+		<circle cx="42" cy="48" r="31" fill="#dee2e6" stroke="#212529" stroke-width="4"/>
+		<path d="M42 48c-10-10-6-22 4-24 4 9 3 17-4 24Zm0 0c14-3 22 6 19 15-9-1-16-7-19-15Zm0 0c-4 13-16 17-23 9 5-8 13-11 23-9Z" fill="#6c757d"/>
+		<path d="M83 24v48M90 24v48" stroke="#6c757d" stroke-width="3" stroke-linecap="round"/>
+		<path d="M-4 2c0-12 14-12 22-12h64c10 0 22 1 22 12 0 6-8 5-10 0-3 8-13 8-16 0-5 6-14 6-18 0-6 9-18 8-22 0-5 5-13 5-16 0-4 9-14 8-16 0-3 5-10 5-10 0Z" fill="#fff"/>
+	</g>
+
+	<!-- young crops in a row -->
+	<g id="crops" fill="#8fd18d" stroke="#1f5c2e" stroke-width="2.5">
+		<g id="crop" transform="translate(708 460) scale(1.45)"><path d="M0 0c-1-14 0-22 0-34" fill="none" stroke-width="4"/><path d="M0-14c-14 0-20-8-21-18 12 0 20 6 21 18Zm0-10c13 0 19-8 20-18-12 0-19 6-20 18Z"/></g>
+		<use xlink:href="#crop" x="62" y="-1"/>
+	</g>
+
+	<!-- thermometer below zero -->
+	<g transform="translate(528 60)">
+		<rect x="296" y="120" width="34" height="224" rx="17" fill="#fff" stroke="#212529" stroke-width="5"/>
+		<circle cx="313" cy="362" r="30" fill="#fff" stroke="#212529" stroke-width="5"/>
+		<path d="M299 335h28v10h-28Z" fill="#fff"/>
+		<circle cx="313" cy="362" r="19" fill="#0d6efd"/>
+		<path d="M313 362v-62" stroke="#0d6efd" stroke-width="12" stroke-linecap="round"/>
+		<path d="M344 160h12M344 190h12M344 220h12M344 280h12M344 310h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+		<path d="M342 250h28" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+	</g>
+
+	<text x="84" y="232" font-family="Roboto" font-size="__TITLE_SIZE__" font-weight="500" fill="#fff">__TITLE__</text>
+	<text x="86" y="292" font-family="Roboto" font-size="32" font-weight="400" fill="#e7f0ff">__SUBTITLE__</text>
+</svg>

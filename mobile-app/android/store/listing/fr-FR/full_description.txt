@@ -1,0 +1,42 @@
+Une seule nuit froide suffit à abîmer vos cultures, faire éclater une canalisation, arrêter un équipement extérieur ou givrer un véhicule dont on a besoin à l'aube. AlerteGelee surveille les prévisions pour vous et vous envoie une notification quand des gelées s'annoncent.
+
+Plus besoin de penser à consulter la météo. Et quand aucun gel n'est prévu, nous restons silencieux.
+
+CE QUE VOUS OBTENEZ
+• Une alerte à l'avance : une notification avec le jour et la température minimale prévue
+• Une réponse claire : « Gel mardi et mercredi » ou « Pas de gel prévu »
+• Sept jours de prévisions : minimales et maximales, avec les jours de gel mis en évidence
+• Votre unité : °C ou °F
+• Thème clair ou sombre, en français et en anglais
+
+LE TEMPS D'AGIR
+Peu importe ce que le gel menace chez vous, une alerte à l'avance laisse le temps de se préparer :
+• Agriculture : protéger cultures, vergers et vignes, garder l'eau des animaux accessible
+• Équipements extérieurs : vidanger ou isoler canalisations, pompes et machines sensibles
+• Véhicules : les abriter, couvrir les pare-brise, prévoir plus de temps le matin
+• Chantiers : décaler les travaux impossibles par temps de gel
+• Maison et jardin : protéger les robinets extérieurs, rentrer les plantes
+
+COMMENT ÇA MARCHE
+1. Saisissez votre adresse e-mail, puis le code que nous vous envoyons. Aucun mot de passe à retenir.
+2. Indiquez votre ville, en France ou presque partout dans le monde.
+3. Nous vérifions chaque nouveau lieu à la main : les alertes ne démarrent donc pas immédiatement. Une notification vous prévient dès qu'elles sont actives.
+
+VOUS RECEVEZ DÉJÀ NOS ALERTES PAR E-MAIL ?
+Connectez-vous avec la même adresse. Vos lieux sont déjà là, et vos e-mails continuent comme avant.
+
+RESPECTUEUX PAR PRINCIPE
+• Aucune publicité, aucune sollicitation commerciale
+• Aucun accès à la position de votre téléphone : vous saisissez le nom de votre ville
+• Vos données ne sont jamais vendues
+• Vous pouvez supprimer votre compte à tout moment depuis les paramètres
+• Un service tenu par des bénévoles, au code source ouvert
+
+BON À SAVOIR
+Une prévision n'est jamais une certitude. Le gel dépend aussi du sol, du vent et des abris autour de vous : un terrain en creux peut geler avant le reste de la commune. Voyez ces alertes comme un avertissement précoce, pas comme votre seule protection pour des cultures ou du matériel de valeur.
+
+L'application a besoin d'une connexion internet, et les notifications doivent être autorisées pour que les alertes vous parviennent.
+
+Données météo : Open-Meteo.com. Illustrations : unDraw.
+
+Une question, une idée ? Écrivez-nous depuis Paramètres > Donner mon avis.
