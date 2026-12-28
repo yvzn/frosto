@@ -223,7 +223,7 @@ Firebase does not reliably report uninstalls. The app does the following:
 ### 6.2 Screens
 
 1. **Welcome**: what the app does, "Get started".
-2. **Email**: email field, consent checkbox, link to the legal page.
+2. **Email**: sign up or sign in (the same screen for both), email field, consent checkbox, link to the legal page.
 3. **Code**: 6-digit field with autofill, resend (with countdown), change email.
 4. **Notification permission**: explanation, then the system prompt.
 5. **Locations**: list of locations with the next nights' forecast and the threshold. Pull to refresh.

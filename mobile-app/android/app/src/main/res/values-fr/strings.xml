@@ -14,8 +14,8 @@
     <string name="welcome_start">Commencer</string>
 
     <!-- Email -->
-    <string name="email_title">Votre adresse e-mail</string>
-    <string name="email_body">Nous allons vous envoyer un code à 6 chiffres pour la confirmer.</string>
+    <string name="email_title">Connexion ou inscription</string>
+    <string name="email_body">Saisissez votre adresse e-mail. Nous vous enverrons un code à 6 chiffres.</string>
     <string name="email_label">E-mail</string>
     <string name="email_invalid">Saisissez une adresse e-mail valide.</string>
     <string name="email_consent">J\'accepte la %1$s.</string>
