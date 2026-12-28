@@ -134,7 +134,7 @@ Run `./gradlew installDebug` without the property again to go back to the defaul
 | `app/src/main/java/net/frostalerts/app/ui/theme/` | all colors and type (spec 6.7): screens use no hard-coded colors |
 | `app/src/main/res/values/`, `values-fr/` | English (default) and French texts (spec 6.5) |
 | `app/src/main/res/drawable/`, `mipmap*/` | app icon (thermometer and snowflake, from the website hero illustration) and notification icon (snowflake, from the website favicon) |
-| `store/` | Play Store icon: `play-icon.png` (512 × 512, uploaded by hand in the Play Console), exported from `play-icon.svg`. Keep it in sync with `ic_launcher_foreground.xml` |
+| `store/` | Play Store listing: texts, screenshots and feature graphic ([`store/README.md`](store/README.md)), and the icon `play-icon.png` (512 × 512), exported from `play-icon.svg`. Everything is uploaded by hand in the Play Console. Keep the icon in sync with `ic_launcher_foreground.xml` |
 
 ## Session
 
@@ -259,7 +259,8 @@ The release build reads the upload key from environment variables, never from th
    | `cloudProjectNumber` | no | Google Cloud project number for Play Integrity (see [Play Integrity](#play-integrity)) |
 
 4. **Create the app in the Play Console** (application id `net.frostalerts.app`) and complete the *App content*
-   forms Play asks for before the first release (privacy policy, data safety, target audience, content rating).
+   forms Play asks for before the first release (privacy policy, data safety, target audience, content rating):
+   the answers are in [`store/README.md`](store/README.md#play-console-forms).
 
 5. **Upload the first AAB by hand**: run the pipeline on `main`, download the `android-release` artifact, then in
    the Play Console *Test and release > Testing > Internal testing > Create new release*, upload the `.aab`.

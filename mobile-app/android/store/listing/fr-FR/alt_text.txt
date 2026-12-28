@@ -1,0 +1,7 @@
+featureGraphic: Voiture givrée, équipement extérieur, jeunes cultures et thermomètre sous zéro, une nuit de neige. Texte : Anticipez les gelées.
+1_push: Notification d'alerte gel pour Lyon, au-dessus de la liste des lieux et de leurs trois prochains jours.
+2_home: Liste de trois lieux, avec les jours de gel en bleu et la mention « Pas de gel prévu » pour Bordeaux.
+3_detail: Prévisions à sept jours pour Lyon, minimales et maximales, avec mardi et mercredi signalés comme jours de gel.
+4_signup: Formulaire de choix d'un lieu : ville, code postal, pays, et degrés Celsius ou Fahrenheit.
+5_detail-dark: Prévisions à sept jours pour Lyon en thème sombre, avec les deux jours de gel mis en évidence.
+6_home-dark: Liste des lieux en thème sombre, avec les jours de gel en bleu.

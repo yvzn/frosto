@@ -1,0 +1,7 @@
+featureGraphic: Frosted car, outdoor unit, young crops and a thermometer below zero on a snowy night. Text: Anticipate frost.
+1_push: Frost alert notification for Burlington, above the list of locations with their next three days.
+2_home: List of three locations, two with frost days highlighted in blue and one with no frost expected.
+3_detail: Seven-day forecast for Burlington with lows and highs, Tuesday and Wednesday highlighted as frost days.
+4_signup: Form to choose a location: city, postal code, country, and Celsius or Fahrenheit.
+5_detail-dark: Seven-day forecast for Burlington in the dark theme, with the two frost days highlighted.
+6_home-dark: List of locations in the dark theme, with frost days highlighted in blue.

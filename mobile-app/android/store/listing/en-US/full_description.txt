@@ -1,0 +1,42 @@
+One cold night is enough to damage a crop, burst a pipe, stop outdoor equipment or ice over a vehicle you need at dawn. FrostAlert watches the forecast for you and sends a notification when frost is on its way.
+
+You do not have to remember to check the weather. When there is no frost in the forecast, we stay quiet.
+
+WHAT YOU GET
+• An alert ahead of time: a notification with the day and the lowest temperature expected
+• A clear answer: "Frost Tue & Wed" or "No frost expected", at the top of each location
+• Seven days of forecast: lows and highs, with frost days highlighted
+• Your units: °C or °F
+• Light and dark themes, in English and French
+
+TIME TO ACT
+Whatever frost puts at risk for you, a warning in advance leaves time to prepare:
+• Agriculture: protect crops, orchards and vines, keep water flowing for livestock
+• Outdoor equipment: drain or insulate pipes, pumps and sensitive machines
+• Vehicles: shelter them, cover windshields, plan extra time for the morning
+• Work sites: reschedule jobs that cannot be done in freezing weather
+• Home and garden: protect outdoor taps, bring plants indoors
+
+HOW IT WORKS
+1. Enter your email address and the code we send you. There is no password to remember.
+2. Tell us your town, almost anywhere in the world.
+3. We check each new location by hand, so alerts do not start right away. You get a notification as soon as they are on.
+
+ALREADY GETTING OUR EMAIL ALERTS?
+Sign in with the same address. Your locations are already there, and your emails continue as before.
+
+RESPECTFUL BY DESIGN
+• No ads, no commercial messages
+• No access to your phone's location: you type the name of your town
+• Your data is never sold
+• You can delete your account from the settings at any time
+• Run by volunteers, with open source code
+
+GOOD TO KNOW
+A forecast is never a certainty. Frost also depends on the ground, the wind and the shelter around you, and low ground can freeze before the rest of the town. Use the alerts as an early warning, not as your only protection for valuable crops or equipment.
+
+The app needs an internet connection, and notifications must be allowed for alerts to reach you.
+
+Weather data by Open-Meteo.com. Illustrations by unDraw.
+
+Questions or ideas? Write to us from Settings > Send feedback.
