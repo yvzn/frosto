@@ -2,7 +2,7 @@
 
 Native Android app (Kotlin, Jetpack Compose, Material 3). Specification: [`../SPEC.md`](../SPEC.md).
 
-- Application id: `net.frostalerts.app` (release), `net.frostalerts.app.debug` (debug, installs next to the release build)
+- Application id: `net.frostalerts.app` (release), `net.frostalerts.app.debug` (debug, installs next to the release build, named `DEV …` in the app drawer)
 - `minSdk` 24, `targetSdk` 36, `compileSdk` 37
 - Backend: `mobile-api` (see [Backend URL](#backend-url))
 
@@ -38,7 +38,8 @@ The app calls `mobile-api` at the URL set by the Gradle property `frostalert.api
 - It must end with `/`: the build fails otherwise.
 - It includes the `/api/` route prefix of Azure Functions (`mobile-api` keeps the default prefix), but not the API
   version (`v1/`): the version is in `data/api/MobileApi.kt`, with the models that depend on it.
-- Debug and release builds use the same URL by default: **a sign-in from a debug build sends a real code email**.
+- Debug and release builds use the same URL by default. Production checks [Play Integrity](#play-integrity), so
+  **a debug build cannot sign in or sign up there** (`403`): use the [local backend](#local-backend).
 
 To use another backend for one build, override the property on the command line:
 
@@ -270,7 +271,7 @@ The release build reads the upload key from environment variables, never from th
 - **versionCode**: Play refuses a `versionCode` it has already received. The pipeline passes `Build.BuildId`
   (`-Pfrostalert.versionCode=...`), which grows with every run. Without the property (local builds) it is `1`.
   Release the newest AAB: an older run has a smaller `versionCode`.
-- **versionName** (`0.6.0`, shown to users): change it by hand in `app/build.gradle.kts`.
+- **versionName** (`0.7.0`, shown to users): change it by hand in `app/build.gradle.kts`.
 - **Backend**: the release build uses `frostalert.apiBaseUrl` from `gradle.properties` (see
   [Backend URL](#backend-url)): it must be the production `mobile-api`.
 - **R8 mapping**: the release build is minified. Upload `mapping.txt` from the `android-release-mapping`

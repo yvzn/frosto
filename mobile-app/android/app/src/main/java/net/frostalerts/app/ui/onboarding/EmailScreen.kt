@@ -48,6 +48,32 @@ fun EmailScreen(viewModel: OnboardingViewModel, onCodeSent: () -> Unit, onBack: 
         onBack = onBack,
         actions = {
             state.error?.let { AppAlert(errorMessage(it)) }
+            // Pinned with the button: in the scrolling content, the keyboard hid it on small phones
+            Column {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .toggleable(value = state.consent, role = Role.Checkbox, onValueChange = viewModel::onConsentChange),
+                ) {
+                    Checkbox(checked = state.consent, onCheckedChange = null)
+                    Text(
+                        text = consentLabel(),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(start = CONSENT_LABEL_GAP),
+                    )
+                }
+                // Under the label of its checkbox, like the field error under its field
+                if (state.consentMissing) {
+                    Text(
+                        text = stringResource(R.string.email_consent_required),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(start = CHECKBOX_SIZE + CONSENT_LABEL_GAP, top = 4.dp),
+                    )
+                }
+            }
             AppPrimaryButton(
                 text = stringResource(R.string.email_send_code),
                 onClick = { viewModel.sendCode(onCodeSent) },
@@ -86,32 +112,6 @@ fun EmailScreen(viewModel: OnboardingViewModel, onCodeSent: () -> Unit, onBack: 
                 .fillMaxWidth()
                 .semantics { contentType = ContentType.EmailAddress },
         )
-
-        Column {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .toggleable(value = state.consent, role = Role.Checkbox, onValueChange = viewModel::onConsentChange),
-            ) {
-                Checkbox(checked = state.consent, onCheckedChange = null)
-                Text(
-                    text = consentLabel(),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(start = CONSENT_LABEL_GAP),
-                )
-            }
-            // Under the label of its checkbox, like the field error under its field
-            if (state.consentMissing) {
-                Text(
-                    text = stringResource(R.string.email_consent_required),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(start = CHECKBOX_SIZE + CONSENT_LABEL_GAP, top = 4.dp),
-                )
-            }
-        }
     }
 }
 

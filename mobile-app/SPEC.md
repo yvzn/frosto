@@ -223,14 +223,14 @@ Firebase does not reliably report uninstalls. The app does the following:
 ### 6.2 Screens
 
 1. **Welcome**: what the app does, "Get started".
-2. **Email**: email field, consent checkbox, link to the legal page.
+2. **Email**: sign up or sign in (the same screen for both), email field, consent checkbox with a link to the legal page, pinned with the button so that the keyboard does not hide it.
 3. **Code**: 6-digit field with autofill, resend (with countdown), change email.
 4. **Notification permission**: explanation, then the system prompt.
 5. **Locations**: list of locations with the next nights' forecast and the threshold. Pull to refresh.
 6. **Location detail**: forecast per day, threshold, unit.
 7. **Signup**: city, zip code, country, temperature unit.
 8. **Pending**: request received, waiting for validation.
-9. **Settings**: language, notification state (with a link to system settings if disabled), log out, delete my account, version.
+9. **Settings**: language, notification state (with a link to system settings if disabled), log out, delete my account, feedback (opens the website form, recorded with source `android-app`), version.
 
 ### 6.3 Background and notifications
 
