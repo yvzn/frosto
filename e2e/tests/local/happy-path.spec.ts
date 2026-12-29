@@ -65,7 +65,7 @@ test('happy path: sign-up, alert, unsubscribe', async ({ page, request, lang, he
 		await page.goto(`${urls.admin}/FindByEmail`);
 		await page.getByRole('textbox', { name: 'Email address' }).fill(email);
 		await page.getByRole('button', { name: 'Search' }).click();
-		const edit = page.getByRole('row').filter({ hasText: city }).getByRole('link', { name: 'Edit' });
+		const edit = page.getByRole('row').filter({ hasText: city }).getByRole('link', { name: city });
 		const href = await edit.getAttribute('href');
 		locationId = decodeURIComponent(href!.split('/').pop()!);
 		expect(locationId).toMatch(/^[^|]+\|.+$/);
