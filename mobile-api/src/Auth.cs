@@ -95,7 +95,7 @@ public class Auth
 
 		if (!await codeMailer.SendCodeAsync(email, code, lang, cancellationToken))
 		{
-			logger.LogWarning("Code email not sent for {EmailHash}", partitionKey);
+			logger.LogWarning("Code email not sent for code {CodeId}", codeId);
 		}
 
 		return new AcceptedResult();

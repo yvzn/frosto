@@ -375,8 +375,17 @@ public class RateLimitEntity : EntityBase
     public int count { get; set; }
 }
 
-public static class EmailAddress
+public static partial class EmailAddress
 {
     /// <summary>Normalization shared by mobile-api, batch and admin: trimmed, lowercased.</summary>
     public static string Normalize(string email) => email.Trim().ToLowerInvariant();
+
+    /// <summary>
+    /// Hides the addresses of a text before it is logged: mail servers and HTTP services often quote the recipient.
+    /// </summary>
+    public static string? Redact(string? text) => text is null ? null : Addresses().Replace(text, "(email)");
+
+    // Also the URL-encoded form (%40). Rather hides too much than too little around the address.
+    [System.Text.RegularExpressions.GeneratedRegex("""[^\s<>"\[\](),;:]+(?:@|%40)[^\s<>"\[\](),;:'/?&#]+""")]
+    private static partial System.Text.RegularExpressions.Regex Addresses();
 }

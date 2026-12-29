@@ -124,7 +124,12 @@ public class ActivationNotifier
 			}
 
 			// No phone reached: the user must still learn that the alerts are active
-			return await sendMail(email, location, cancellationToken) ? Outcome.Mailed : Outcome.Failed;
+			if (await sendMail(email, location, cancellationToken))
+			{
+				return Outcome.Mailed;
+			}
+			logger.LogWarning("Failed to mail an app user about the activation of location {LocationId}", location.RowKey);
+			return Outcome.Failed;
 		}
 		catch (Exception ex)
 		{

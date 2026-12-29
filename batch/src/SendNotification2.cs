@@ -102,13 +102,13 @@ public class SendNotification2(
 		}
 		catch (Exception ex)
 		{
-			logger.LogError(ex, "Failed to send notification for location {LocationId}: {StatusMessage}", locationId, error);
+			logger.LogError("Failed to send notification for location {LocationId}: {ExceptionType} {StatusMessage} {StackTrace}", locationId, ex.GetType().Name, EmailAddress.Redact(ex.Message), ex.StackTrace);
 			throw;
 		}
 
 		if (!success)
 		{
-			throw new Exception(string.Format("Failed to send notification for location {0}: {1}", locationId, error));
+			throw new Exception(string.Format("Failed to send notification for location {0}: {1}", locationId, EmailAddress.Redact(error)));
 		}
 
 		return success;

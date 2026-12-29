@@ -162,7 +162,7 @@ public class CheckSubscriptionModel(
 		else
 		{
 			MailError = error ?? "Failed to send mail.";
-			logger.LogWarning("Failed to send confirmation mail for check subscription request {RequestId}: {Error}", SelectedRequest.Id, error);
+			logger.LogWarning("Failed to send confirmation mail for check subscription request {RequestId}: {Error}", SelectedRequest.Id, EmailAddress.Redact(error));
 		}
 
 		return Page();
