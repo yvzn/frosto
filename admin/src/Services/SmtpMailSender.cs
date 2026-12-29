@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text;
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using MimeKit;
@@ -67,7 +68,7 @@ public class SmtpMailSender(IConfiguration configuration, IWebHostEnvironment en
 			await client.ConnectAsync(smtpUrl, port: 465, SecureSocketOptions.SslOnConnect, cancellationToken);
 			await client.AuthenticateAsync(smtpLogin, smtpPassword, cancellationToken);
 
-			var response = await client.SendAsync(message, cancellationToken);
+			var response = (await client.SendAsync(message, cancellationToken)).ResponseText;
 
 			await client.DisconnectAsync(true, cancellationToken);
 

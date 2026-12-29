@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using batch.Models;
 using MimeKit.Cryptography;
 using MimeKit;
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using System.Text;
@@ -91,12 +92,11 @@ internal class SmtpMailSender(
 			await client.ConnectAsync(AppSettings.SmtpUrl, port: 465, SecureSocketOptions.SslOnConnect, cancellationToken);
 			await client.AuthenticateAsync(AppSettings.SmtpLogin, AppSettings.SmtpPassword, cancellationToken);
 
-			var response = default(string);
-			response = await client.SendAsync(message, cancellationToken);
+			var result = await client.SendAsync(message, cancellationToken);
 
 			await client.DisconnectAsync(true, cancellationToken);
 
-			return response;
+			return result.ResponseText;
 		}
 
 		var response = await RetryStrategy.For.Smtp.ExecuteAsync(sendmail);

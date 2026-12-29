@@ -12,6 +12,9 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using weather;
 
+// Required by MimeKit for S/MIME, PGP, DKIM and ARC
+MimeKit.Cryptography.CryptographyModule.Initialize();
+
 var host = new HostBuilder()
 	.ConfigureFunctionsWebApplication()
 	.ConfigureServices(services =>

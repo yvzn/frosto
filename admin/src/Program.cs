@@ -3,6 +3,9 @@ using Azure.Data.Tables;
 using Frosto.Entities;
 using Microsoft.Extensions.Azure;
 
+// Required by MimeKit for S/MIME, PGP, DKIM and ARC
+MimeKit.Cryptography.CryptographyModule.Initialize();
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.

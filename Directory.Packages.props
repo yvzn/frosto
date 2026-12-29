@@ -27,7 +27,8 @@
 	</ItemGroup>
 	<ItemGroup Label="Libraries">
 		<PackageVersion Include="Google.Apis.Auth" Version="1.80.0" />
-		<PackageVersion Include="MailKit" Version="4.18.2" />
+		<PackageVersion Include="MailKit" Version="5.2.1" />
+		<PackageVersion Include="MimeKit.Cryptography" Version="5.2.1" />
 		<PackageVersion Include="Polly.Core" Version="8.9.1" />
 		<PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.26.0" />
 	</ItemGroup>
