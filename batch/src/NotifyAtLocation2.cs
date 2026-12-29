@@ -205,7 +205,7 @@ public class NotifyAtLocation2(
 	internal static string[] FilterRestrictedUsers(
 		IEnumerable<string> users,
 		IReadOnlySet<string> restrictedDomains) =>
-		RestrictedEmailDomains.ExcludeRestricted(users, restrictedDomains);
+		EmailDomain.ExcludeRestricted(users, restrictedDomains);
 
 	private async Task<List<weather.Forecast>> GetFrostForecastsAsync(LocationEntity location)
 	{

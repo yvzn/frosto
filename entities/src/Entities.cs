@@ -1,6 +1,6 @@
 using Azure;
 using Azure.Data.Tables;
-using System.Globalization;
+using Frosto.EmailAddresses;
 
 namespace Frosto.Entities;
 
@@ -155,59 +155,6 @@ public class RestrictedEmailDomainEntity : EntityBase
 public static class RestrictedEmailDomains
 {
     public const string PartitionKey = "restricted";
-    private static readonly IdnMapping Idn = new();
-
-    public static bool TryNormalizeDomain(string? value, out string domain)
-    {
-        domain = string.Empty;
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return false;
-        }
-
-        var candidate = value.Trim();
-        if (candidate.Contains('@') || candidate.Contains('/') || candidate.EndsWith('.'))
-        {
-            return false;
-        }
-
-        try
-        {
-            candidate = Idn.GetAscii(candidate).ToLowerInvariant();
-        }
-        catch (ArgumentException)
-        {
-            return false;
-        }
-
-        if (!candidate.Contains('.') ||
-            Uri.CheckHostName(candidate) != UriHostNameType.Dns ||
-            candidate.Length > 253 ||
-            candidate.Split('.').Any(label => label.Length is 0 or > 63))
-        {
-            return false;
-        }
-
-        domain = candidate;
-        return true;
-    }
-
-    public static bool IsRestricted(string email, IReadOnlySet<string> restrictedDomains)
-    {
-        ArgumentNullException.ThrowIfNull(email);
-        ArgumentNullException.ThrowIfNull(restrictedDomains);
-
-        var separator = email.LastIndexOf('@');
-        return separator > 0 &&
-            TryNormalizeDomain(email[(separator + 1)..], out var domain) &&
-            restrictedDomains.Contains(domain);
-    }
-
-    public static string[] ExcludeRestricted(
-        IEnumerable<string> recipients,
-        IReadOnlySet<string> restrictedDomains) =>
-        recipients.Where(email => !IsRestricted(email, restrictedDomains)).ToArray();
-
     public static async Task<HashSet<string>> ReadAsync(
         TableClient tableClient,
         CancellationToken cancellationToken)
@@ -229,7 +176,7 @@ public static class RestrictedEmailDomains
             filter: entity => entity.PartitionKey == PartitionKey,
             cancellationToken: cancellationToken))
         {
-            if (TryNormalizeDomain(entity.domain ?? entity.RowKey, out var domain))
+            if (EmailDomain.TryNormalize(entity.domain ?? entity.RowKey, out var domain))
             {
                 entity.domain = domain;
                 result.Add(entity);
@@ -373,19 +320,4 @@ public enum AlertDelivery
 public class RateLimitEntity : EntityBase
 {
     public int count { get; set; }
-}
-
-public static partial class EmailAddress
-{
-    /// <summary>Normalization shared by mobile-api, batch and admin: trimmed, lowercased.</summary>
-    public static string Normalize(string email) => email.Trim().ToLowerInvariant();
-
-    /// <summary>
-    /// Hides the addresses of a text before it is logged: mail servers and HTTP services often quote the recipient.
-    /// </summary>
-    public static string? Redact(string? text) => text is null ? null : Addresses().Replace(text, "(email)");
-
-    // Also the URL-encoded form (%40). Rather hides too much than too little around the address.
-    [System.Text.RegularExpressions.GeneratedRegex("""[^\s<>"\[\](),;:]+(?:@|%40)[^\s<>"\[\](),;:'/?&#]+""")]
-    private static partial System.Text.RegularExpressions.Regex Addresses();
 }

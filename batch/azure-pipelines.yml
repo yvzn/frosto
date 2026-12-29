@@ -8,6 +8,7 @@ trigger:
   paths:
     include:
     - batch
+    - email-addresses/src
     - entities/src
     - push-notifications/src
     - weather-forecast/src

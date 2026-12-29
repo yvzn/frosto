@@ -1,7 +1,7 @@
 using Xunit;
-using Frosto.Entities;
+using Frosto.EmailAddresses;
 
-namespace entities_tests;
+namespace Frosto.EmailAddresses.Tests;
 
 public class EmailAddressRedactTests
 {

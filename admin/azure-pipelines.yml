@@ -5,6 +5,7 @@ trigger:
   paths:
     include:
     - admin
+    - email-addresses/src
     - entities/src
     - push-notifications/src
 

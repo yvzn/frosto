@@ -13,6 +13,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="../weather-forecast/src/weather-forecast.csproj" />
+		<ProjectReference Include="../email-addresses/src/email-addresses.csproj" />
 		<ProjectReference Include="../entities/src/entities.csproj" />
 	</ItemGroup>
 	<ItemGroup>
