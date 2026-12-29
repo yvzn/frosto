@@ -20,6 +20,9 @@ export default defineConfig<LocalOptions>({
 	],
 	use: {
 		trace: 'retain-on-failure',
+		// without these, an action on a missing element waits for the whole test timeout
+		actionTimeout: 10_000,
+		navigationTimeout: 30_000,
 	},
 	projects: [
 		{
@@ -27,7 +30,8 @@ export default defineConfig<LocalOptions>({
 			testDir: './tests/prod',
 			fullyParallel: true,
 			retries: process.env.CI ? 2 : 0,
-			use: { ...devices['Desktop Chrome'] },
+			// longer: the deployed functions may have a cold start
+			use: { ...devices['Desktop Chrome'], actionTimeout: 15_000 },
 		},
 		{
 			name: 'local-setup',
@@ -39,7 +43,7 @@ export default defineConfig<LocalOptions>({
 			testDir: './tests/local',
 			testMatch: /.*\.spec\.ts/,
 			dependencies: ['local-setup'],
-			timeout: 5 * 60_000,
+			timeout: 2 * 60_000,
 			use: { ...devices['Desktop Chrome'], lang: 'fr' },
 		},
 		{
@@ -47,7 +51,7 @@ export default defineConfig<LocalOptions>({
 			testDir: './tests/local',
 			testMatch: /.*\.spec\.ts/,
 			dependencies: ['local-setup'],
-			timeout: 5 * 60_000,
+			timeout: 2 * 60_000,
 			use: { ...devices['Desktop Chrome'], lang: 'en' },
 		},
 	],
