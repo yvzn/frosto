@@ -40,7 +40,7 @@ public class RestrictedEmailDomainService(IAzureClientFactory<TableClient> azure
 		DateOnly reviewDate,
 		CancellationToken cancellationToken)
 	{
-		if (!RestrictedEmailDomains.TryNormalizeDomain(value, out var domain) ||
+		if (!EmailDomain.TryNormalize(value, out var domain) ||
 			string.IsNullOrWhiteSpace(reason) ||
 			reviewDate == default ||
 			reviewDate < DateOnly.FromDateTime(DateTime.UtcNow))
@@ -79,7 +79,7 @@ public class RestrictedEmailDomainService(IAzureClientFactory<TableClient> azure
 
 	public async Task<string?> UnblockAsync(string value, bool reviewed, CancellationToken cancellationToken)
 	{
-		if (!reviewed || !RestrictedEmailDomains.TryNormalizeDomain(value, out var domain))
+		if (!reviewed || !EmailDomain.TryNormalize(value, out var domain))
 		{
 			return null;
 		}

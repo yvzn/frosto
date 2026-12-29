@@ -40,7 +40,7 @@ public class CodeMailer(IHttpClientFactory httpClientFactory, ILogger<CodeMailer
 			if (!response.IsSuccessStatusCode)
 			{
 				// The response body does not contain the code
-				var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
+				var responseContent = EmailAddress.Redact(await response.Content.ReadAsStringAsync(cancellationToken));
 				logger.LogError("Failed to send code email: HTTP {StatusCode} [{ResponseContent}]", response.StatusCode, responseContent);
 				return false;
 			}

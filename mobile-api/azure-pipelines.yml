@@ -8,6 +8,7 @@ trigger:
   paths:
     include:
     - mobile-api
+    - email-addresses/src
     - entities/src
     - weather-forecast/src
 

@@ -62,7 +62,7 @@ public class WeatherForecast
 		var locationResponse = location.GetRawResponse();
 		if (locationResponse.IsError)
 		{
-			logger.LogError("Failed to get location {PartitionKey} {RowKey} {StatusCode} [{ResponseContent}]", PartitionKey, RowKey, locationResponse.Status, Encoding.UTF8.GetString(locationResponse.Content));
+			logger.LogError("Failed to get location {PartitionKey} {RowKey} {StatusCode} [{ResponseContent}]", PartitionKey, RowKey, locationResponse.Status, Frosto.EmailAddresses.EmailAddress.Redact(Encoding.UTF8.GetString(locationResponse.Content)));
 			return new BadRequestResult();
 		}
 

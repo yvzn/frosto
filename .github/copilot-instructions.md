@@ -53,6 +53,9 @@ frosto/
 ├── push-notifications/   # Shared C# library (net11.0) — push notification helpers (FCM service account key), referenced by batch & admin
 │   ├── src/              # push-notifications.csproj
 │   └── tests/            # xUnit tests
+├── email-addresses/      # Shared C# library (net11.0) — email address and domain rules (normalization, redaction for logs), referenced by admin, api, batch, mobile-api & entities
+│   ├── src/              # email-addresses.csproj
+│   └── tests/            # xUnit tests
 ├── entities/             # Shared C# entity models
 │   ├── src/              # Production project and source
 │   └── tests/            # Separate entity test project
@@ -169,7 +172,7 @@ npx playwright test
 
 ## CI/CD Checks (Azure Pipelines)
 
-Each sub-project has its own `azure-pipelines.yml`. The API, batch, admin, and support pipelines also trigger on changes to `entities/src`. There are **no GitHub Actions workflows**.
+Each sub-project has its own `azure-pipelines.yml`. The API, batch, admin, and support pipelines also trigger on changes to `entities/src` and `email-addresses/src`. There are **no GitHub Actions workflows**.
 
 | Sub-project | Pipeline file | Key validation |
 |-------------|--------------|----------------|
@@ -185,6 +188,7 @@ Each sub-project has its own `azure-pipelines.yml`. The API, batch, admin, and s
 2. For `app/` changes: `cd app && npm ci && npm run build`
 3. For `site-11ty/` changes: `cd site-11ty && npm ci && npm test && npm run build`
 4. For shared entity changes: `dotnet test entities/tests/entities-tests.csproj --configuration Release`
+5. For email rule changes: `dotnet test email-addresses/tests/email-addresses.Tests.csproj --configuration Release`
 
 ---
 

@@ -10,4 +10,8 @@
     <PackageReference Include="Azure.Identity" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../../email-addresses/src/email-addresses.csproj" />
+  </ItemGroup>
+
 </Project>

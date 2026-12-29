@@ -8,6 +8,7 @@ trigger:
   paths:
     include:
     - support
+    - email-addresses/src
     - entities/src
 
 pool:

@@ -52,7 +52,7 @@ public class NotifyAtLocation2(
 		var response = location.GetRawResponse();
 		if (response.IsError)
 		{
-			logger.LogError("Failed to get location {PartitionKey} {RowKey} {StatusCode} [{ResponseContent}]", entityKey.PartitionKey, entityKey.RowKey, response.Status, Encoding.UTF8.GetString(response.Content));
+			logger.LogError("Failed to get location {PartitionKey} {RowKey} {StatusCode} [{ResponseContent}]", entityKey.PartitionKey, entityKey.RowKey, response.Status, EmailAddress.Redact(Encoding.UTF8.GetString(response.Content)));
 			return new BadRequestResult();
 		}
 
@@ -205,7 +205,7 @@ public class NotifyAtLocation2(
 	internal static string[] FilterRestrictedUsers(
 		IEnumerable<string> users,
 		IReadOnlySet<string> restrictedDomains) =>
-		RestrictedEmailDomains.ExcludeRestricted(users, restrictedDomains);
+		EmailDomain.ExcludeRestricted(users, restrictedDomains);
 
 	private async Task<List<weather.Forecast>> GetFrostForecastsAsync(LocationEntity location)
 	{
@@ -318,7 +318,7 @@ public class NotifyAtLocation2(
 
 			if (!response.IsSuccessStatusCode && response.StatusCode != HttpStatusCode.BadGateway)
 			{
-				var responseContent = response is null ? "<empty response>" : await response.Content.ReadAsStringAsync();
+				var responseContent = response is null ? "<empty response>" : EmailAddress.Redact(await response.Content.ReadAsStringAsync());
 				logger.LogError("Failed to schedule notification for location {LocationId}: HTTP {StatusCode} {RequestUri} [{ResponseContent}]", locationId, response?.StatusCode, requestUri.AbsoluteUri, responseContent);
 				throw new Exception(string.Format("Failed to schedule notification for location {0}: HTTP {1} {2} [{3}]", locationId, response?.StatusCode, requestUri.AbsoluteUri, responseContent));
 			}

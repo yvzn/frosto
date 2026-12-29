@@ -1,5 +1,7 @@
 <Solution>
   <Project Path="../weather-forecast/src/weather-forecast.csproj" />
+  <Project Path="../email-addresses/src/email-addresses.csproj" />
+  <Project Path="../email-addresses/tests/email-addresses.Tests.csproj" />
   <Project Path="../entities/src/entities.csproj" />
   <Project Path="src/mobile-api.csproj" />
   <Project Path="tests/mobile-api.Tests.csproj" />

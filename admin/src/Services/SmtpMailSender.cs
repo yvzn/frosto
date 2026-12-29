@@ -73,12 +73,12 @@ public class SmtpMailSender(IConfiguration configuration, IWebHostEnvironment en
 			await client.DisconnectAsync(true, cancellationToken);
 
 			var success = response is not null && response.StartsWith("2.");
-			logger.LogInformation("Mail sent to {Recipient}, response: {Response}", to, response);
+			logger.LogInformation("Mail sent, response: {Response}", EmailAddress.Redact(response));
 			return (success, error: success ? null : response);
 		}
 		catch (Exception ex)
 		{
-			logger.LogError(ex, "Failed to send mail to {Recipient}", to);
+			logger.LogError("Failed to send mail: {ExceptionType} {Error} {StackTrace}", ex.GetType().Name, EmailAddress.Redact(ex.Message), ex.StackTrace);
 			return (success: false, error: ex.Message);
 		}
 	}

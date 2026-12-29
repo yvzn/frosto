@@ -447,8 +447,8 @@ public partial class LocationService(IAzureClientFactory<TableClient> azureClien
 	/// <summary>Users of <paramref name="after"/> missing from <paramref name="before"/>, compared as normalized emails.</summary>
 	internal static IReadOnlyList<string> AddedUsers(IEnumerable<string> before, IEnumerable<string> after)
 	{
-		var previous = before.Select(Frosto.Entities.EmailAddress.Normalize).ToHashSet();
-		return [.. after.Where(email => !previous.Contains(Frosto.Entities.EmailAddress.Normalize(email)))];
+		var previous = before.Select(EmailAddress.Normalize).ToHashSet();
+		return [.. after.Where(email => !previous.Contains(EmailAddress.Normalize(email)))];
 	}
 
 	internal static IReadOnlyList<string> ParseUsers(string? users)
