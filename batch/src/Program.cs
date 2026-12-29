@@ -27,6 +27,13 @@ var host = new HostBuilder()
 				$"Frosto/{Assembly.GetExecutingAssembly().GetName().Version} (https://github.com/yvzn/frosto)");
 		});
 
+		services.AddHttpClient(InternalRequestUri.HttpClientName, client =>
+		{
+			client.DefaultRequestHeaders.UserAgent.ParseAdd(
+				$"Frosto/{Assembly.GetExecutingAssembly().GetName().Version} (https://github.com/yvzn/frosto)");
+			InternalRequestUri.Authenticate(client, AppSettings.InternalApiKey);
+		});
+
 		services.AddWeatherForecast(options => options.ApiUrl = AppSettings.WeatherApiUrl)
 			.ConfigureHttpClient(client =>
 			{

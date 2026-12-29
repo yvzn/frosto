@@ -20,7 +20,7 @@ public class LocationLoop2(IHttpClientFactory httpClientFactory, IAzureClientFac
 {
 	private static readonly Random random = new();
 
-	private readonly HttpClient httpClient = httpClientFactory.CreateClient("default");
+	private readonly HttpClient httpClient = httpClientFactory.CreateClient(InternalRequestUri.HttpClientName);
 
 	private readonly TableClient locationBatchTableClient = azureClientFactory.CreateClient("locationbatchTableClient");
 

@@ -31,7 +31,7 @@ public class NotifyAtLocation2(
 	private static readonly (string, string) FromFrench = ("Yvan de AlerteGelee.fr", "eXZhbkBhbGVydGVnZWxlZXMuZnI=");
 	private static readonly (string, string) FromEnglish = ("Yvan from FrostAlert.net", "eXZhbkBmcm9zdGFsZXJ0Lm5ldA==");
 
-	private readonly HttpClient httpClient = httpClientFactory.CreateClient("default");
+	private readonly HttpClient httpClient = httpClientFactory.CreateClient(InternalRequestUri.HttpClientName);
 	private readonly TableClient validLocationTableClient = azureClientFactory.CreateClient("validlocationTableClient");
 
 	[Function("NotifyAtLocation2")]
