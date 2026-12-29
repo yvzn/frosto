@@ -20,7 +20,7 @@ resource workspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' existin
 }
 
 resource rule 'Microsoft.Insights/dataCollectionRules@2023-03-11' = {
-  name: '${workspaceName}-transforms'
+  name: 'transforms-${uniqueString(workspace.id)}'
   location: location
   kind: 'WorkspaceTransforms'
   properties: {
@@ -36,7 +36,7 @@ resource rule 'Microsoft.Insights/dataCollectionRules@2023-03-11' = {
       {
         streams: ['Microsoft-Table-AppRequests']
         destinations: ['workspace']
-        transformKql: 'source | extend Properties = iif(AppRoleName == \'${supportRoleName}\', bag_remove_keys(Properties, dynamic([\'url.query\'])), Properties)'
+        transformKql: 'source | extend Properties = iif(AppRoleName == \'${supportRoleName}\', bag_remove_keys(Properties, parse_json(\'["url.query"]\')), Properties)'
       }
     ]
   }
