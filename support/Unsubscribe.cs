@@ -164,7 +164,8 @@ public class Unsubscribe
 		confirmationParameters.Add("all", queryParameters.FirstOrDefault("all"));
 		confirmationParameters.Add("reason", queryParameters.FirstOrDefault("reason"));
 		confirmationParameters.Add("origin", queryParameters.FirstOrDefault("origin", defaultValue: origin));
-		confirmationUrl.Query = confirmationParameters.ToString() ?? string.Empty;
+		// A fragment stays in the browser: web servers do not record it, unlike a query string
+		confirmationUrl.Fragment = confirmationParameters.ToString() ?? string.Empty;
 
 		return confirmationUrl.Uri;
 	}

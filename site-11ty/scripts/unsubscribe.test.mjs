@@ -23,13 +23,35 @@ for (const lang of ['en', 'fr']) {
 
 		runInNewContext(script, {
 			document,
-			window: { location: { search: '?email=test%40example.com&locid=location-123' } },
+			window: { location: { search: '?email=test%40example.com&locid=location-123', hash: '' }, history: { replaceState() {} } },
 			URLSearchParams,
 		});
 
 		const submitted = new URLSearchParams(inputs.filter(input => input.name).map(input => [input.name, input.value]));
 		assert.equal(submitted.get('locid'), 'location-123');
 		assert.equal(submitted.get('email'), 'test@example.com');
+	});
+
+	test(`${lang} confirmation reads the fragment, then clears the address bar`, () => {
+		const elements = { email: {}, locid: {}, user: {} };
+		const replaced = [];
+
+		runInNewContext(script, {
+			document: {
+				getElementById: id => elements[id],
+				getElementsByTagName: () => [{}, { parentElement: { style: {} } }],
+			},
+			window: {
+				location: { search: '', hash: '#user=token&email=test%40example.com&locid=location-123', pathname: '/unsubscribe.html' },
+				history: { replaceState: (state, title, url) => replaced.push(url) },
+			},
+			URLSearchParams,
+		});
+
+		assert.equal(elements.email.value, 'test@example.com');
+		assert.equal(elements.locid.value, 'location-123');
+		assert.equal(elements.user.value, 'token');
+		assert.deepEqual(replaced, ['/unsubscribe.html']);
 	});
 
 	for (const [search, hidden, checked] of [
@@ -45,7 +67,7 @@ for (const lang of ['en', 'fr']) {
 					getElementById: id => elements[id],
 					getElementsByTagName: () => [{}, { parentElement: { style: {} } }],
 				},
-				window: { location: { search } },
+				window: { location: { search, hash: '' }, history: { replaceState() {} } },
 				URLSearchParams,
 			});
 

@@ -15,6 +15,7 @@
 		<PackageReference Include="Azure.Maps.Search" />
 		<PackageReference Include="Azure.Maps.TimeZones" />
 		<PackageReference Include="MailKit" />
+		<PackageReference Include="Microsoft.ApplicationInsights.AspNetCore" />
 		<PackageReference Include="Microsoft.Extensions.Azure" />
 		<PackageReference Include="MimeKit.Cryptography" />
 		<PackageReference Include="System.IdentityModel.Tokens.Jwt" />

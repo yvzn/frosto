@@ -82,7 +82,7 @@ frosto/
 │   └── tests/
 ├── db/                   # Database / storage scripts
 ├── tools/                # Miscellaneous tooling scripts
-├── support/              # Support / contact tooling
+├── support/              # Support / contact tooling (telemetry/: ingestion rule, applied by hand)
 └── .editorconfig         # Root editor config (tabs, UTF-8)
 ```
 
