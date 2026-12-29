@@ -9,6 +9,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<PackageReference Include="MailKit" />
+		<PackageReference Include="MimeKit.Cryptography" />
 		<PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Timer" />
 		<PackageReference Include="Polly.Core" />
 		<FrameworkReference Include="Microsoft.AspNetCore.App" />
