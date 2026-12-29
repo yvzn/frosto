@@ -81,8 +81,9 @@ frosto/
 │   ├── playwright.config.ts
 │   └── tests/
 ├── db/                   # Database / storage scripts
+├── infra/                # Azure infrastructure as code (Bicep), applied by hand
 ├── tools/                # Miscellaneous tooling scripts
-├── support/              # Support / contact tooling (telemetry/: ingestion rule, applied by hand)
+├── support/              # Support / contact tooling
 └── .editorconfig         # Root editor config (tabs, UTF-8)
 ```
 
