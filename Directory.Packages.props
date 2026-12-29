@@ -11,6 +11,7 @@
 		<PackageVersion Include="Microsoft.Extensions.Azure" Version="1.14.1" />
 	</ItemGroup>
 	<ItemGroup Label="Azure Functions">
+		<PackageVersion Include="Microsoft.ApplicationInsights.AspNetCore" Version="2.23.0" />
 		<PackageVersion Include="Microsoft.ApplicationInsights.WorkerService" Version="2.23.0" />
 		<PackageVersion Include="Microsoft.Azure.Functions.Worker" Version="2.52.0" />
 		<PackageVersion Include="Microsoft.Azure.Functions.Worker.ApplicationInsights" Version="2.51.0" />

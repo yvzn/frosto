@@ -11,7 +11,11 @@ var unsubscribeParams = [
 	'reason',
 	'origin',
 ];
+// The fragment is not sent to the web server. The query string is still read, for links that carry it
 var queryParams = new URLSearchParams(window.location.search);
+for (const [name, value] of new URLSearchParams(window.location.hash.slice(1))) {
+	queryParams.set(name, value);
+}
 
 for (const parameter of unsubscribeParams) {
 	if (queryParams.has(parameter)) {
@@ -27,6 +31,11 @@ var allCities = document.getElementById('all-cities');
 if (allCities && queryParams.get('locid')) {
 	allCities.hidden = false;
 	document.getElementById('all').checked = queryParams.get('all') === '1';
+}
+
+// The form holds the values now: keep the address out of the address bar and the history
+if (queryParams.has('email') || queryParams.has('user')) {
+	window.history.replaceState(null, '', window.location.pathname);
 }
 
 (function() {
