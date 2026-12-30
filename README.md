@@ -40,11 +40,28 @@ This open source software is distributed under MIT license, please refer to [LIC
 
 This project uses open-source, third party software:
 
-- [ViteJS](https://github.com/vitejs/vite): MIT License, Copyright (c) 2019-present Evan You & Vite Contributors
-- [Bootstrap](https://github.com/twbs/bootstrap): MIT License, Copyright (c) 2011-2022 Twitter, Inc., Copyright (c) 2011-2022 The Bootstrap Authors
+Frontend and static site (`site-11ty`, `app`):
+
+- [Vite](https://github.com/vitejs/vite): MIT License, Copyright (c) 2019-present Evan You & Vite Contributors
+- [Vue.js](https://github.com/vuejs/core): MIT License, Copyright (c) 2018-present Yuxi (Evan) You
+- [Vue Router](https://github.com/vuejs/router): MIT License, Copyright (c) 2019-present Eduardo San Martin Morote
+- [vue-i18n](https://github.com/intlify/vue-i18n): MIT License, Copyright (c) 2020 kazuya kawaguchi
+- [Bootstrap](https://github.com/twbs/bootstrap): MIT License, Copyright (c) 2011-2025 Twitter, Inc., Copyright (c) 2011-2025 The Bootstrap Authors
+- [Eleventy](https://github.com/11ty/eleventy): MIT License, Copyright (c) 2017-2024 Zach Leatherman
+- [PurgeCSS](https://github.com/FullHuman/purgecss): MIT License, Copyright (c) 2020 Full Human
+- [Sass](https://github.com/sass/dart-sass): MIT License, Copyright (c) 2016 Google Inc.
+- [flag-icons](https://github.com/lipis/flag-icons): MIT License, Copyright (c) 2013 Panayiotis Lipiridis
+- [Popper](https://github.com/popperjs/popper-core): MIT License, Copyright (c) 2019 Federico Zivolo
+
+Backend, local development and tests:
+
 - [.NET SDK](https://github.com/dotnet/sdk): MIT License, Copyright (c) .NET Foundation
 - [Azure Function Core Tools](https://github.com/Azure/azure-functions-core-tools): MIT License, Copyright (c) .NET Foundation
 - [Azurite](https://github.com/Azure/Azurite): MIT License, Copyright (c) Microsoft Corporation
+- [Playwright](https://github.com/microsoft/playwright): Apache License 2.0, Copyright (c) Microsoft Corporation
+- [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci): Apache License 2.0
+
+The list covers direct dependencies declared in the project manifests (`package.json`, `Directory.Packages.props`), not their transitive dependencies.
 
 This project uses graphics under _open_ or _permissive_ licences:
 
