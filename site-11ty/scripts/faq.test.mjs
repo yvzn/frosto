@@ -10,7 +10,7 @@ const homes = {
 test('home pages expose matching visible FAQ cards without JSON-LD', () => {
 	for (const [site, source] of Object.entries(homes)) {
 		assert.match(source, /<h2 id="faq-heading"/, `${site} FAQ heading`);
-		assert.equal((source.match(/<article class="col-lg-6 mb-3">/g) ?? []).length, 5, `${site} FAQ cards`);
+		assert.equal((source.match(/<article class="col-lg-6 mb-3">/g) ?? []).length, 6, `${site} FAQ cards`);
 		assert.doesNotMatch(source, /application\/ld\+json|FAQPage/, `${site} FAQ JSON-LD`);
 	}
 });

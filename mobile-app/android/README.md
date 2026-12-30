@@ -267,6 +267,9 @@ The release build reads the upload key from environment variables, never from th
    Play enrolls the app in Play App Signing and registers the key of this AAB as the upload key. Add the
    testers (an email list) in the *Testers* tab and share the opt-in link with them.
 
+For the closed test with volunteers from the websites (invitation email to copy, steps before and after the test), see
+[`store/closed-test.md`](store/closed-test.md).
+
 ### Each release
 
 - **versionCode**: Play refuses a `versionCode` it has already received. The pipeline passes `Build.BuildId`

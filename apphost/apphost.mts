@@ -310,6 +310,7 @@ await builder
   .withEnvironment('VITE_SUPPORT_URL', `${url.support}/api/healthz`)
   .withEnvironment('VITE_CHECKSUBSCRIPTION_URL', `${url.support}/api/subscription/check`)
   .withEnvironment('VITE_UNSUBSCRIBE_URL', `${url.support}/api/unsubscribe`)
-  .withEnvironment('VITE_FEEDBACK_URL', `${url.support}/api/feedback`);
+  .withEnvironment('VITE_FEEDBACK_URL', `${url.support}/api/feedback`)
+  .withEnvironment('VITE_ANDROIDTEST_URL', `${url.support}/api/android-tester`);
 
 await builder.build().run();

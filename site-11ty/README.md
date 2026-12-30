@@ -88,7 +88,7 @@ Vite substitutes them, and only Vite: `%VITE_SIGNUP_URL%` in HTML and `import.me
 Templates must leave `%VITE_…%` placeholders untouched.
 
 Values come from environment variables (`VITE_SIGNUP_URL`, `VITE_HEALTHCHECK_URL`, `VITE_SUPPORT_URL`,
-`VITE_CHECKSUBSCRIPTION_URL`, `VITE_UNSUBSCRIBE_URL`), falling back to `env/<site>/.env`.
+`VITE_CHECKSUBSCRIPTION_URL`, `VITE_UNSUBSCRIBE_URL`, `VITE_FEEDBACK_URL`, `VITE_ANDROIDTEST_URL`), falling back to `env/<site>/.env`.
 Use `env/<site>/.env.local` (git-ignored) for local values, read by both `npm run dev` and `npm run build`.
 For a build only, `env/<site>/.env.production.local` takes precedence.
 
@@ -167,7 +167,7 @@ with the endpoints as environment variables) and one deployment job (`CopyFilesO
 `.htaccess` included, Azure environment `Azure`).
 
 Variables come from the variable groups `production` (fr) and `production-en` (en): `signUpUrl`,
-`healthCheckUrl`, `supportUrl`, `checkSubscriptionUrl`, `unsubscribeUrl`, `feedbackUrl`, `sshTargetFolder`. The build
+`healthCheckUrl`, `supportUrl`, `checkSubscriptionUrl`, `unsubscribeUrl`, `feedbackUrl`, `androidTestUrl`, `sshTargetFolder`. The build
 step maps the endpoints explicitly to `VITE_*` environment variables, which Vite reads.
 
 SSH service connections are named in `azure-pipelines.yml` (`sites` parameter, `sshEndpoint`), not in the

@@ -1,0 +1,106 @@
+---
+title: Tester l'application Android - Alerte gelées
+description: Aidez-nous à tester l'application Android et recevez les alertes gel en notification sur votre téléphone, avant tout le monde.
+noindex: true
+homeLabel: Accueil du site
+script: android-test
+---
+{% extends "layouts/base.njk" %}
+
+{% block main %}
+	<main>
+		<section class="container py-5">
+			<div class="row flex-lg-row-reverse align-items-center">
+				<article class="col-8 col-sm-6 col-lg-5 p-4 p-md-5">
+					<img src="./asset/undraw_mobile-testing_sm2l.svg" class="d-block mx-lg-auto img-fluid"
+						alt="Une personne teste une application sur un grand téléphone" width="600" height="455" />
+				</article>
+				<article class="col-lg-7 p-4 p-md-5">
+					<h1 class="fw-light mb-3">Aidez-nous à tester l'application Android</h1>
+					<p class="lead text-muted">Recevez les alertes gel en notification sur votre téléphone, avant tout
+						le monde.</p>
+					<p class="text-muted">Google exige que des volontaires testent l'application pendant 14 jours avant
+						sa publication. Votre aide compte vraiment.</p>
+					<p><strong>Déjà inscrit aux alertes par e-mail&nbsp;? Elles continuent comme avant.</strong></p>
+					<p><a href="#participer" class="btn btn-primary my-2">Participer au test</a></p>
+				</article>
+			</div>
+		</section>
+		<section class="container pb-5">
+			<div class="row align-items-center">
+				<article class="col-lg-6 p-4 p-md-5">
+					<h2 class="fw-light mb-3">Ce que fait l'application</h2>
+					<ul>
+						<li class="mb-2">Une notification avant le gel, avec le jour et la température minimale prévue</li>
+						<li class="mb-2">Sept jours de prévisions, avec les jours de gel mis en évidence</li>
+						<li class="mb-2">De quoi anticiper pour vos cultures, véhicules, canalisations, chantiers ou
+							plantes</li>
+					</ul>
+				</article>
+				<div class="col-lg-6 px-4 d-flex justify-content-center gap-3">
+					<img src="./asset/android-notification-fr.webp" class="app-screenshot border rounded-3" loading="lazy"
+						alt="Notification d'alerte gel pour Lyon, au-dessus de la liste des lieux et de leurs trois prochains jours."
+						width="540" height="960" />
+					<img src="./asset/android-forecast-fr.webp" class="app-screenshot border rounded-3" loading="lazy"
+						alt="Prévisions à sept jours pour Lyon, minimales et maximales, avec mardi et mercredi signalés comme jours de gel."
+						width="540" height="960" />
+				</div>
+			</div>
+		</section>
+		<section id="participer" class="py-5 bg-light">
+			<div class="container">
+				<div class="row">
+					<article class="col-lg-6 p-4 p-md-5">
+						<h2 class="fw-light mb-3">Ce qu'il vous faut</h2>
+						<ul>
+							<li class="mb-2"><strong>Un téléphone Android</strong> (version 7 ou plus récente). Pas de version iPhone pour
+								le moment.</li>
+							<li class="mb-2"><strong>Un compte Google</strong>, celui que vous utilisez sur le Play Store.</li>
+							<li class="mb-2"><strong>Une connexion internet</strong> (Wi-Fi ou forfait de données mobiles).</li>
+						</ul>
+					</article>
+					<article class="col-md-10 mx-auto col-lg-6">
+						<form id="tester-form" class="p-4 p-md-5 border rounded-3 bg-white" action="%VITE_ANDROIDTEST_URL%"
+							aria-label="Participer au test" method="post" enctype="application/x-www-form-urlencoded">
+							<div class="form-aside" inert aria-hidden="true">
+								<input type="text" name="comment" tabindex="-1" autocomplete="off">
+							</div>
+							<div class="form-floating">
+								<input type="email" class="form-control" id="email" name="email" maxlength="254"
+									placeholder="nom.prenom@exemple.com" required autocomplete="email"
+									aria-describedby="email-help" />
+								<label for="email">E-mail de votre compte Google</label>
+							</div>
+							<div id="email-help" class="form-text mb-3">Dans le Play Store, touchez votre photo de profil pour
+								la voir. Elle ne se termine pas forcément par @gmail.com.</div>
+							<div class="form-check mb-3">
+								<input class="form-check-input" type="checkbox" id="consent" name="consent" value="true" required />
+								<label class="form-check-label" for="consent">J'accepte que cette adresse soit ajoutée à la liste
+									des testeurs sur Google Play et utilisée pour me contacter au sujet du test.</label>
+							</div>
+							<input type="hidden" name="lang" value="{{ site.lang }}" />
+							<input type="hidden" name="duration" value="" />
+							<button class="w-100 btn btn-lg btn-primary" type="submit">Participer au test</button>
+							<p class="form-text mt-3 mb-0">Nous supprimons votre adresse de nos listes de testeurs au plus tard 30
+								jours après la fin du test. <a class="link-secondary" href="./legal.html">En savoir plus</a></p>
+						</form>
+					</article>
+				</div>
+			</div>
+		</section>
+		<section class="container py-5">
+			<div class="row">
+				<article class="col-lg-8 p-4 p-md-5">
+					<h2 class="fw-light mb-3">Et ensuite&nbsp;?</h2>
+					<ol>
+						<li class="mb-2">Sous quelques jours, vous recevez un e-mail avec votre lien d'invitation.</li>
+						<li class="mb-2">Vous acceptez l'invitation et installez l'application.</li>
+						<li class="mb-2">Vous la gardez au moins 14 jours et vous nous dites ce que vous en pensez.</li>
+					</ol>
+					<p class="text-muted mt-4">Vous testez déjà l'application&nbsp;? <a href="./feedback.html?src=android">Donnez-nous
+							votre avis</a>.</p>
+				</article>
+			</div>
+		</section>
+	</main>
+{%- endblock %}

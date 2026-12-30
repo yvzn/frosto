@@ -144,6 +144,19 @@ public class FeedbackEntity : EntityBase
     public bool? archived { get; set; }
 }
 
+/// <summary>Volunteer for the closed test of the Android app. Emails are deleted by hand after the test (privacy notice).</summary>
+public class AndroidTesterEntity : EntityBase
+{
+    /// <summary>SHA-256 of the normalized email: one row per address, however many times the form is sent.</summary>
+    public static string RowKeyFor(string normalizedEmail) => AuthCodeEntity.PartitionKeyFor(normalizedEmail);
+
+    public string? email { get; set; }
+    public bool consent { get; set; }
+    public string? lang { get; set; }
+    public int? duration { get; set; }
+    public DateTimeOffset? submittedAt { get; set; }
+}
+
 public class RestrictedEmailDomainEntity : EntityBase
 {
     public string? domain { get; set; }
