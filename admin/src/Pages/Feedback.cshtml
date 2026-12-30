@@ -124,11 +124,16 @@ else
 				<td>
 					@if (item.CanContact)
 					{
-						<span>@item.Email</span>
+						<div>@item.Email</div>
+						<small class="text-success">Agreed to be contacted about this feedback</small>
+					}
+					else if (item.Consent)
+					{
+						<span class="text-muted">Agreed to be contacted, but the email is no longer stored</span>
 					}
 					else
 					{
-						<span class="text-muted">No contact</span>
+						<strong class="text-danger">No consent: do not contact</strong>
 					}
 				</td>
 				<td>
@@ -145,7 +150,10 @@ else
 							<input type="hidden" name="action" value="triage" />
 							<input type="hidden" name="view" value="@Model.SelectedView" />
 							<input type="hidden" name="sentiment" value="@Model.SelectedSentiment" />
-							<label><input type="checkbox" name="needsReply" value="true" /> Needs reply</label>
+							@if (item.CanContact)
+							{
+								<label><input type="checkbox" name="needsReply" value="true" /> Needs reply</label>
+							}
 							<label><input type="checkbox" name="saveIdea" value="true" /> Save idea</label>
 							<button type="submit" class="btn btn-sm btn-primary">Save</button>
 						</form>
@@ -171,7 +179,7 @@ else
 							<ul class="dropdown-menu">
 								@if (!item.Archived)
 								{
-									@if (item.Triaged && item.Reply != ReplyState.NeedsReply) { <li><button class="dropdown-item" name="action" value="needReply">Needs reply</button></li> }
+									@if (item.CanContact && item.Triaged && item.Reply != ReplyState.NeedsReply) { <li><button class="dropdown-item" name="action" value="needReply">Needs reply</button></li> }
 									@if (item.Reply == ReplyState.NeedsReply) { <li><button class="dropdown-item" name="action" value="cancelReply">Cancel reply</button></li> }
 									@if (item.Triaged && item.Idea != IdeaState.Saved) { <li><button class="dropdown-item" name="action" value="saveIdea">Save idea</button></li> }
 									@if (item.Idea == IdeaState.Saved)

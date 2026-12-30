@@ -7,7 +7,7 @@ public class FeedbackWorkflowTests
 	[Fact]
 	public void Triage_BothActionsRemainIndependent()
 	{
-		var feedback = new Feedback();
+		var feedback = new Feedback { Email = "test@example.com", Consent = true };
 		feedback.Apply("triage", needsReply: true, saveIdea: true);
 
 		Assert.True(feedback.IsInView("reply"));
@@ -40,15 +40,28 @@ public class FeedbackWorkflowTests
 		Assert.False(feedback.NeedsAttention);
 	}
 
-	[Fact]
-	public void Reply_CanBeTrackedWithoutContactAndCancelled()
+	[Theory]
+	[InlineData("test@example.com", false)]
+	[InlineData("", true)]
+	[InlineData("", false)]
+	public void Reply_RequiresConsentAndEmail(string email, bool consent)
 	{
-		var feedback = new Feedback();
-		feedback.Apply("triage", needsReply: true);
-		Assert.False(feedback.CanContact);
-		feedback.Apply("cancelReply");
-		Assert.False(feedback.NeedsAttention);
-		feedback.Apply("needReply");
-		Assert.True(feedback.NeedsAttention);
+		var feedback = new Feedback { Email = email, Consent = consent };
+		Assert.Throws<InvalidOperationException>(() => feedback.Apply("triage", needsReply: true));
+		Assert.True(feedback.NeedsTriage);
+
+		feedback.Apply("triage", saveIdea: true);
+		Assert.Throws<InvalidOperationException>(() => feedback.Apply("needReply"));
+		Assert.Equal(ReplyState.None, feedback.Reply);
+	}
+
+	[Theory]
+	[InlineData("replied", ReplyState.Replied)]
+	[InlineData("cancelReply", ReplyState.None)]
+	public void Reply_PendingWithoutContactCanStillBeClosed(string action, ReplyState expected)
+	{
+		var feedback = new Feedback { Triaged = true, Reply = ReplyState.NeedsReply };
+		feedback.Apply(action);
+		Assert.Equal(expected, feedback.Reply);
 	}
 }
