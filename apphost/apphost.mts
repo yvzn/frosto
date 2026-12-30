@@ -241,6 +241,7 @@ const batch = await functionApp('batch', ports.batch, ['batch', 'src', 'batch.cs
   .withEnvironment('SCALEWAY_API_URL', await setting('scaleway', 'scaleway-api-url', `${mockUrl}/scaleway`))
   .withEnvironment('SCALEWAY_PROJECT_ID', await setting('scaleway', 'scaleway-project-id', 'mock'))
   .withEnvironment('SCALEWAY_API_KEY', await setting('scaleway', 'scaleway-api-key', 'mock', true))
+  .withEnvironment('ANDROID_TEST_INVITE', process.env.ANDROID_TEST_INVITE ?? '') // same name as the batch setting
   .withEnvironment('FCM_SERVICE_ACCOUNT_KEY', fcmServiceAccountKey)
   .withEnvironment('FCM_API_URL', fcmApiUrl);
 if (mocks) await batch.waitFor(mocks);
@@ -310,6 +311,7 @@ await builder
   .withEnvironment('VITE_SUPPORT_URL', `${url.support}/api/healthz`)
   .withEnvironment('VITE_CHECKSUBSCRIPTION_URL', `${url.support}/api/subscription/check`)
   .withEnvironment('VITE_UNSUBSCRIBE_URL', `${url.support}/api/unsubscribe`)
-  .withEnvironment('VITE_FEEDBACK_URL', `${url.support}/api/feedback`);
+  .withEnvironment('VITE_FEEDBACK_URL', `${url.support}/api/feedback`)
+  .withEnvironment('VITE_ANDROIDTEST_URL', `${url.support}/api/android-tester`);
 
 await builder.build().run();

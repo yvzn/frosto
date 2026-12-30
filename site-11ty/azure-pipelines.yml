@@ -3,7 +3,8 @@
 # One build job and one deployment job per site, each with the site's variable group:
 #   fr: "production"     en: "production-en"
 # Variables read from each group:
-#   signUpUrl, healthCheckUrl, supportUrl, checkSubscriptionUrl, unsubscribeUrl, feedbackUrl   form/API endpoints
+#   signUpUrl, healthCheckUrl, supportUrl, checkSubscriptionUrl, unsubscribeUrl, feedbackUrl,
+#   androidTestUrl                                                                 form/API endpoints
 #   sshTargetFolder                                                                folder on the host
 #
 # Every push to main touching site-11ty/ deploys both sites to production.
@@ -65,6 +66,7 @@ jobs:
         VITE_CHECKSUBSCRIPTION_URL: $(checkSubscriptionUrl)
         VITE_UNSUBSCRIBE_URL: $(unsubscribeUrl)
         VITE_FEEDBACK_URL: $(feedbackUrl)
+        VITE_ANDROIDTEST_URL: $(androidTestUrl)
 
     - task: PublishPipelineArtifact@1
       inputs:

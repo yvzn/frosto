@@ -9,6 +9,13 @@
   max-width: 60%;
 }
 
+/* Phone screenshots of the Android app, side by side. */
+.app-screenshot {
+  width: calc(50% - 0.5rem);
+  max-width: 240px;
+  height: auto;
+}
+
 /* Secondary form field, kept out of the form layout. */
 .form-aside {
   position: absolute;

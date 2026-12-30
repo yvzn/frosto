@@ -45,6 +45,10 @@ internal static class AppSettings
 	private static readonly string siteEnUrl = TryGetEnvironmentVariable("SITE_EN_URL");
 	public static string SiteEnUrl => siteEnUrl;
 
+	/// <summary>Optional, temporary: "true" replaces the feedback links of the alert mails with an invitation to test the Android app.</summary>
+	public static bool AndroidTestInvite
+		=> bool.TryParse(Environment.GetEnvironmentVariable("ANDROID_TEST_INVITE"), out var enabled) && enabled;
+
 	// Fixed epoch date shared across all Function App instances. Never change after go-live.
 	public static readonly DateTime EpochDate = new(1980, 9, 11, 1, 0, 0, DateTimeKind.Utc);
 
