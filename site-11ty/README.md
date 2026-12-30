@@ -32,7 +32,9 @@ For each site, in its own process (`SITE=fr` or `SITE=en`):
 2. **Vite** builds `.11ty/build/<site>/` into `dist/<site>/`: bundles JS and Bootstrap CSS, hashes file names,
    copies `public/` to the output root. Every `.html` file Eleventy produced is a Vite input: there is no page list to maintain.
 3. **PurgeCSS** removes unused CSS.
-4. **Email check**: the build fails if the contact address appears unobfuscated in the output
+4. **CSS rename**: the file name is hashed again, from the purged content. Vite's hash is taken before the purge,
+   and assets are cached as immutable.
+5. **Email check**: the build fails if the contact address appears unobfuscated in the output
    (see [Email obfuscation](#email-obfuscation)).
 
 In dev, Eleventy watches `src/` and a Vite dev server serves `.11ty/<site>/`. Any edit re-renders the site

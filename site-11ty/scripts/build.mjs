@@ -2,7 +2,8 @@
 //   1. Eleventy  src/                  -> .11ty/build/<site>/
 //   2. Vite      .11ty/build/<site>/   -> dist/<site>/   (bundles JS and Bootstrap CSS, hashes file names)
 //   3. PurgeCSS  dist/<site>/assets/*.css                (unused CSS removed)
-//   4. Check     no plain email address in dist/<site>/ (see lib/email-guard.mjs)
+//   4. Rename  dist/<site>/assets/*.css                (hash of the purged content, see lib/rehash-css.mjs)
+//   5. Check     no plain email address in dist/<site>/ (see lib/email-guard.mjs)
 //
 // .11ty/build/ is not the .11ty/<site>/ of npm run dev: a build can run while the dev server is up.
 //
@@ -51,7 +52,11 @@ const purged = await new PurgeCSS().purge({
 });
 for (const { file, css } of purged) writeFileSync(file, css);
 
-// 4. The contact address must stay obfuscated (see lib/email-guard.mjs).
+// 4. The file name must follow the purged content (see lib/rehash-css.mjs).
+const { rehashCss } = await import('./lib/rehash-css.mjs');
+rehashCss(distDir(site));
+
+// 5. The contact address must stay obfuscated (see lib/email-guard.mjs).
 const { findPlainEmails } = await import('./lib/email-guard.mjs');
 const emails = findPlainEmails(distDir(site));
 if (emails.length) {
