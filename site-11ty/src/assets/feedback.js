@@ -23,5 +23,17 @@ if (feedbackForm) {
 		feedbackForm.elements.namedItem('locationRowKey').value = parameters.get('r') || '';
 	}
 
+	// The server rejects an email without consent, and consent without an email.
+	var email = feedbackForm.elements.namedItem('email');
+	var consent = feedbackForm.elements.namedItem('consent');
+	var pairEmailAndConsent = function () {
+		consent.required = email.value !== '';
+		email.required = consent.checked;
+	};
+	feedbackForm.addEventListener('input', pairEmailAndConsent);
+	feedbackForm.addEventListener('change', pairEmailAndConsent);
+	// The browser may restore values when the user comes back to the page.
+	window.addEventListener('pageshow', pairEmailAndConsent);
+
 	warmUp(import.meta.env.VITE_SUPPORT_URL, feedbackForm);
 }
