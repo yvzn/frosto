@@ -34,7 +34,7 @@ public class FeedbackServiceTests
 	{
 		var date = DateTimeOffset.UtcNow.AddDays(-12);
 		var etag = new ETag("test-etag");
-		var entity = new FeedbackEntity { PartitionKey = "p", RowKey = "r", text = "comment", Timestamp = date, ETag = etag };
+		var entity = new FeedbackEntity { PartitionKey = "p", RowKey = "r", text = "comment", email = "test@example.com", consent = true, Timestamp = date, ETag = etag };
 		var client = new Mock<TableClient>();
 		client.Setup(x => x.GetEntityAsync<FeedbackEntity>("p", "r", null, It.IsAny<CancellationToken>()))
 			.ReturnsAsync(Response.FromValue(entity, Mock.Of<Response>()));
@@ -61,7 +61,7 @@ public class FeedbackServiceTests
 		client.Setup(x => x.GetEntityAsync<FeedbackEntity>("p", "r", null, It.IsAny<CancellationToken>()))
 			.ReturnsAsync(Response.FromValue(new FeedbackEntity
 			{
-				PartitionKey = "p", RowKey = "r", text = "comment", Timestamp = DateTimeOffset.UtcNow, ETag = etag,
+				PartitionKey = "p", RowKey = "r", text = "comment", email = "test@example.com", consent = true, Timestamp = DateTimeOffset.UtcNow, ETag = etag,
 			}, Mock.Of<Response>()));
 		client.Setup(x => x.UpdateEntityAsync(It.IsAny<TableEntity>(), etag, TableUpdateMode.Merge, It.IsAny<CancellationToken>()))
 			.ThrowsAsync(new RequestFailedException(412, "Changed"));

@@ -38,6 +38,9 @@ public class Feedback : ModelBase
 		if (Archived && action != "restore")
 			throw new InvalidOperationException("Restore this feedback before changing it.");
 
+		if (!CanContact && (action == "needReply" || (action == "triage" && needsReply)))
+			throw new InvalidOperationException("The sender did not agree to be contacted about this feedback.");
+
 		switch (action)
 		{
 			case "triage" when NeedsTriage && (needsReply || saveIdea):
