@@ -24,7 +24,7 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "eslint": "^10.0.3",
-    "nodemon": "^3.1.14",
+    "nodemon": "^3.1.15",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.57.1"
