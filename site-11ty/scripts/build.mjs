@@ -49,6 +49,8 @@ const dist = path.relative(PROJECT_ROOT, distDir(site)).split(path.sep).join('/'
 const purged = await new PurgeCSS().purge({
 	content: [`${dist}/*.html`, `${dist}/assets/*.js`],
 	css: [`${dist}/assets/*.css`],
+	// Bootstrap builds this class name at run time (bs-tooltip-auto): no file contains it.
+	safelist: { greedy: [/bs-tooltip/] },
 });
 for (const { file, css } of purged) writeFileSync(file, css);
 
