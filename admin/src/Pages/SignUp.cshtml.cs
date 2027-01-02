@@ -14,6 +14,7 @@ public class SignUpModel(
 	GeocodingService geocodingService,
 	GeographicalDataService geographicalDataService,
 	SignUpService signUpService,
+	SignUpDiscardService discardService,
 	ActivationNotifier activationNotifier,
 	IConfiguration configuration,
 	ILogger<SignUpModel> logger) : PageModel
@@ -31,6 +32,9 @@ public class SignUpModel(
 
 	[BindProperty]
 	public bool ConfirmDuplicate { get; set; }
+
+	[BindProperty]
+	public bool CleanUpLocationAndUsers { get; set; }
 
 	public string? ValidLocationExists { get; set; }
 
@@ -126,8 +130,15 @@ public class SignUpModel(
 	public async Task<IActionResult> OnPostDiscardAsync()
 	{
 		logger.LogInformation("Discarding sign-up {LocationId}", ValidLocation?.Id);
-		await signUpService.DeleteSignUpAsync(ValidLocation?.Id, HttpContext.RequestAborted);
-		TempData.SetStatusMessage($"Discarded sign-up {ValidLocation?.city} ({ValidLocation?.RowKey}).");
+		var result = await discardService.DiscardAsync(ValidLocation?.Id ?? string.Empty, CleanUpLocationAndUsers, HttpContext.RequestAborted);
+		var message = $"Discarded sign-up {ValidLocation?.city} ({ValidLocation?.RowKey}).";
+		if (CleanUpLocationAndUsers)
+		{
+			message += result.CleanUpActions.Count == 0
+				? " No location or user records to clean up."
+				: " Clean-up: " + string.Join("; ", result.CleanUpActions) + ".";
+		}
+		TempData.SetStatusMessage(message);
 		return RedirectToPage("./Index");
 	}
 

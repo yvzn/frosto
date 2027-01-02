@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace admin.Pages;
 
-public class ProcessMultipleModel(SignUpService signUpService) : PageModel
+public class ProcessMultipleModel(SignUpService signUpService, SignUpDiscardService discardService) : PageModel
 {
 	public IList<SignUp> SelectedItems { get; private set; } = [];
 
@@ -18,6 +18,7 @@ public class ProcessMultipleModel(SignUpService signUpService) : PageModel
 		public required SignUp SignUp { get; set; }
 		public bool Success { get; set; }
 		public string? ErrorMessage { get; set; }
+		public IReadOnlyList<string> CleanUpActions { get; set; } = [];
 	}
 
 	public async Task<IActionResult> OnPostAsync(string selectedIds)
@@ -49,7 +50,7 @@ public class ProcessMultipleModel(SignUpService signUpService) : PageModel
 		return Page();
 	}
 
-	public async Task<IActionResult> OnPostDiscardAsync(string selectedIds)
+	public async Task<IActionResult> OnPostDiscardAsync(string selectedIds, bool cleanUpLocationAndUsers = false)
 	{
 		if (string.IsNullOrWhiteSpace(selectedIds))
 		{
@@ -80,12 +81,13 @@ public class ProcessMultipleModel(SignUpService signUpService) : PageModel
 		{
 			try
 			{
-				var success = await signUpService.DeleteSignUpAsync(item.Id, HttpContext.RequestAborted);
+				var result = await discardService.DiscardAsync(item.Id, cleanUpLocationAndUsers, HttpContext.RequestAborted);
 				discardResults.Add(new DiscardResult
 				{
 					SignUp = item,
-					Success = success,
-					ErrorMessage = success ? null : "Delete operation returned error"
+					Success = result.Deleted,
+					ErrorMessage = result.Deleted ? null : "Delete operation returned error",
+					CleanUpActions = result.CleanUpActions
 				});
 			}
 			catch (Exception ex)

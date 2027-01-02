@@ -59,6 +59,7 @@
 									<th>City</th>
 									<th>Country</th>
 									<th>Language</th>
+									<th>Clean-up</th>
 									<th>Error</th>
 								</tr>
 							</thead>
@@ -84,6 +85,7 @@
 										<td>@result.SignUp.city</td>
 										<td>@result.SignUp.country</td>
 										<td>@result.SignUp.lang</td>
+										<td>@string.Join("; ", result.CleanUpActions)</td>
 										<td>@result.ErrorMessage</td>
 									</tr>
 								}
@@ -133,6 +135,10 @@ else if (Model.SelectedItems.Count > 0)
 		<div class="py-5 my-5">
 			<form method="post" asp-page-handler="Discard">
 				<input type="hidden" name="selectedIds" value="@string.Join(',', Model.SelectedItems.Select(s => s.Id))" />
+				<div class="form-check mb-3">
+					<input type="checkbox" name="cleanUpLocationAndUsers" value="true" class="form-check-input" id="clean-up-location-and-users" />
+					<label for="clean-up-location-and-users" class="form-check-label">Also clean up the location and user records (clear the location's user and disable the user account).</label>
+				</div>
 				<div class="btn-toolbar gap-2">
 					<button type="submit" class="btn btn-danger">Discard Selected Sign-ups</button>
 					<a asp-page="./Index" class="btn btn-outline-secondary">Cancel</a>
