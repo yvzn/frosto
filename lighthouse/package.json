@@ -9,6 +9,6 @@
 		"audit:en": "lhci autorun --collect.url=https://www.frostalert.net/"
 	},
 	"devDependencies": {
-		"@lhci/cli": "0.16.1"
+		"@lhci/cli": "0.18.0"
 	}
 }
