@@ -75,7 +75,7 @@ internal static class EnglishHtmlFormatter
 
 <p>The temperature forecast for the coming days ({0}, {1}):
 
-{2}{3}
+{2}
 
 <p>Best regards,
 <br>Yvan from FrostAlert.net
@@ -85,12 +85,7 @@ internal static class EnglishHtmlFormatter
 <hr>
 
 <p style=""font-size:12px""><|unsubscribe_link|> or reply STOP • Reply CELSIUS or FAHRENHEIT to change units
-<br><a href=""{4}"" target=""_blank"" rel=""noopener noreferrer"">Weather data by Open-Meteo.com</a>";
-
-	private static readonly string applicationInviteTemplate =
-	@"
-
-<p>You can also visit our application to <a href=""{0}"" target=""_blank"">add the alerts to your calendar</a>.";
+<br><a href=""{3}"" target=""_blank"" rel=""noopener noreferrer"">Weather data by Open-Meteo.com</a>";
 
 	private static readonly string unsubscribeLinkTemplate = @"<a href=""{0}"" target=""_blank"" rel=""noopener noreferrer"">Unsubscribe</a>";
 
@@ -125,23 +120,12 @@ internal static class EnglishHtmlFormatter
 
 		table.Append(tableFooterTemplate);
 
-		var applicationInvite = "";
-		if (location.appEnabled is true)
-		{
-			applicationInvite = string.Format(
-				EnglishFormatter.EnglishCultureInfo,
-				applicationInviteTemplate,
-				$"{AppSettings.SiteEnUrl}app/weather-forecast/{location.PartitionKey}/{location.RowKey}"
-			);
-		}
-
 		return string.Format(
 				EnglishFormatter.EnglishCultureInfo,
 				messageTemplate,
 				location.city,
 				location.country,
 				table.ToString(),
-				applicationInvite,
 				$"{AppSettings.SiteEnUrl}open-meteo.html"
 			);
 	}
@@ -184,7 +168,7 @@ internal static class EnglishTextFormatter
 
 The temperature forecast for the coming days ({0}, {1}):
 
-{2}{3}
+{2}
 
 Best regards,
 Yvan from FrostAlert.net
@@ -250,21 +234,12 @@ Weather data by Open-Meteo.com";
 			previousMinimum = forecast.Minimum;
 		}
 
-		var applicationInvite = new StringBuilder();
-		if (location.appEnabled is true)
-		{
-			applicationInvite.AppendLine();
-			applicationInvite.AppendLine("You can also visit our application to add the alerts to your calendar:");
-			applicationInvite.Append($"{AppSettings.SiteEnUrl}app/weather-forecast/{location.PartitionKey}/{location.RowKey}");
-		}
-
 		return preheader + Environment.NewLine + Environment.NewLine + string.Format(
 				EnglishFormatter.EnglishCultureInfo,
 				textTemplate,
 				location.city,
 				location.country,
-				table.ToString(),
-				applicationInvite.ToString()
+				table.ToString()
 			);
 	}
 }
