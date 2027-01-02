@@ -241,8 +241,13 @@ public partial class LocationService(IAzureClientFactory<TableClient> azureClien
 	{
 		var userDates = new Dictionary<string, DateTimeOffset>(StringComparer.Ordinal);
 		// Only these columns are read: no email
-		await foreach (var user in _userTableClient.QueryAsync<TableEntity>(select: ["PartitionKey", "Timestamp", "created"], cancellationToken: cancellationToken))
+		await foreach (var user in _userTableClient.QueryAsync<TableEntity>(select: ["PartitionKey", "Timestamp", "created", "disabled"], cancellationToken: cancellationToken))
 		{
+			if (GetProperty<bool>(user, "disabled"))
+			{
+				continue;
+			}
+
 			var created = GetProperty<string>(user, "created") is { } text
 				&& DateTimeOffset.TryParse(text, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var parsed)
 					? parsed
