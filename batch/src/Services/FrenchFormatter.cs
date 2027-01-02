@@ -61,7 +61,7 @@ internal static class FrenchHtmlFormatter
 
 <p>Les prévisions de température des prochains jours ({0}, {1}):
 
-{2}{3}
+{2}
 
 <p>Cordialement,
 <br>Yvan de Alertegelee.fr
@@ -71,12 +71,7 @@ internal static class FrenchHtmlFormatter
 <hr>
 
 <p style=""font-size:12px""><|unsubscribe_link|> ou répondez STOP
-<br><a href=""{4}"" target=""_blank"" rel=""noopener noreferrer"">Weather data by Open-Meteo.com</a>";
-
-	private static readonly string applicationInviteTemplate =
-	@"
-
-<p>Vous pouvez également visiter notre application pour <a href=""{0}"" target=""_blank"">ajouter les alertes à votre calendrier</a>.";
+<br><a href=""{3}"" target=""_blank"" rel=""noopener noreferrer"">Weather data by Open-Meteo.com</a>";
 
 	internal static readonly string unsubscribeLinkPlaceholder = "<|unsubscribe_link|>";
 
@@ -107,23 +102,12 @@ internal static class FrenchHtmlFormatter
 
 		table.Append(tableFooterTemplate);
 
-		var applicationInvite = "";
-		if (location.appEnabled is true)
-		{
-			applicationInvite = string.Format(
-				FrenchFormatter.FrenchCultureInfo,
-				applicationInviteTemplate,
-				$"{AppSettings.SiteFrUrl}app/weather-forecast/{location.PartitionKey}/{location.RowKey}"
-			);
-		}
-
 		return string.Format(
 				FrenchFormatter.FrenchCultureInfo,
 				messageTemplate,
 				location.city,
 				location.country,
 				table.ToString(),
-				applicationInvite,
 				$"{AppSettings.SiteFrUrl}open-meteo.html"
 			);
 	}
@@ -166,7 +150,7 @@ internal static class TextFormatter
 
 Les prévisions de température des prochains jours ({0}, {1}):
 
-{2}{3}
+{2}
 
 Cordialement,
 Yvan de Alertegelee.fr
@@ -226,21 +210,12 @@ Weather data by Open-Meteo.com";
 			previousMinimum = forecast.Minimum;
 		}
 
-		var applicationInvite = new StringBuilder();
-		if (location.appEnabled is true)
-		{
-			applicationInvite.AppendLine();
-			applicationInvite.AppendLine("Vous pouvez également visiter notre application pour ajouter les alertes à votre calendrier:");
-			applicationInvite.Append($"{AppSettings.SiteFrUrl}app/weather-forecast/{location.PartitionKey}/{location.RowKey}");
-		}
-
 		return preheader + Environment.NewLine + Environment.NewLine + string.Format(
 				FrenchFormatter.FrenchCultureInfo,
 				textTemplate,
 				location.city,
 				location.country,
-				table.ToString(),
-				applicationInvite.ToString()
+				table.ToString()
 			);
 	}
 }

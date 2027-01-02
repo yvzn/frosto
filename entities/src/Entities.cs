@@ -37,7 +37,6 @@ public class LocationEntity : ILocation, ITableEntity
     public double? minThreshold { get; set; }
     public double? minTemperatureAdjustment { get; set; }
     public string? weatherApiUrl { get; set; }
-    public bool? appEnabled { get; set; }
     public int? utc_offset_minutes { get; set; }
     public int? preferred_local_time_minutes { get; set; }
     public string? hemisphere { get; set; }
