@@ -34,6 +34,7 @@ builder.Services.AddAzureClients(clientBuilder =>
 builder.Services.AddScoped<LocationService>();
 builder.Services.AddScoped<GeographicalDataService>();
 builder.Services.AddScoped<SignUpService>();
+builder.Services.AddScoped<SignUpDiscardService>();
 builder.Services.AddScoped<CheckSubscriptionService>();
 builder.Services.AddScoped<BatchService>();
 builder.Services.AddScoped<GeocodingService>();
