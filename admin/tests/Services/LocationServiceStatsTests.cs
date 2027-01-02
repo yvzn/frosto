@@ -83,6 +83,32 @@ public class LocationServiceStatsTests
 	}
 
 	[Fact]
+	public async Task NewLocationsPerMonth_IgnoresDisabledUsers()
+	{
+		var service = CreateService(
+			validLocations: [Entity("France", "loc1", timestamp: new DateTimeOffset(2026, 9, 30, 23, 0, 0, TimeSpan.Zero))],
+			users: [User("loc1", timestamp: Now, created: "2026-11-05T08:00:00Z", disabled: true)]);
+
+		var result = await service.GetNewLocationsPerMonthAsync(3, Now, CancellationToken.None);
+
+		Assert.Equal([("2026-10", 0), ("2026-11", 0), ("2026-12", 0)], Pairs(result));
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(null)]
+	public async Task NewLocationsPerMonth_KeepsUsersNotDisabled(bool? disabled)
+	{
+		var service = CreateService(
+			validLocations: [Entity("France", "loc1", timestamp: Now)],
+			users: [User("loc1", timestamp: Now, created: "2026-11-05T08:00:00Z", disabled: disabled)]);
+
+		var result = await service.GetNewLocationsPerMonthAsync(3, Now, CancellationToken.None);
+
+		Assert.Equal([("2026-10", 0), ("2026-11", 1), ("2026-12", 0)], Pairs(result));
+	}
+
+	[Fact]
 	public async Task NewLocationsPerMonth_SpansYearBoundary()
 	{
 		var service = CreateService(validLocations: [], users: []);
@@ -101,12 +127,16 @@ public class LocationServiceStatsTests
 	private static TableEntity Entity(string partitionKey, string rowKey, DateTimeOffset timestamp)
 		=> new(partitionKey, rowKey) { Timestamp = timestamp };
 
-	private static TableEntity User(string locationRowKey, DateTimeOffset timestamp, string? created)
+	private static TableEntity User(string locationRowKey, DateTimeOffset timestamp, string? created, bool? disabled = null)
 	{
 		var entity = new TableEntity(locationRowKey, Guid.NewGuid().ToString()) { Timestamp = timestamp };
 		if (created is not null)
 		{
 			entity["created"] = created;
+		}
+		if (disabled is not null)
+		{
+			entity["disabled"] = disabled.Value;
 		}
 		return entity;
 	}
